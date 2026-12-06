@@ -1,0 +1,10 @@
+const L = require("./logic"), assert = require("assert");
+assert.strictEqual(L.addMonth("2026-12", 1), "2027-01");
+assert.strictEqual(L.addMonth("2026-01", 11), "2026-12");
+assert.deepStrictEqual(L.monthsToCover("2026-12", 3, new Set(["2026-12"])), ["2027-01", "2027-02", "2027-03"]);
+assert.deepStrictEqual(L.monthsToCover("2026-11", 2, new Set()), ["2026-11", "2026-12"]);
+assert.deepStrictEqual(L.splitPrice(270000, 3), [90000, 90000, 90000]);
+const s = L.splitPrice(100000, 3); assert.strictEqual(s.reduce((a, b) => a + b, 0), 100000);
+assert.strictEqual(L.pkgLabel({ unit: "month", n: 3 }), "3 сар");
+assert.match(L.todayMN(), /^\d{4}-\d{2}-\d{2}$/);
+console.log("logic ok");

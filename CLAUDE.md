@@ -42,6 +42,15 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 ### Other features already live
 Exam result delete buttons; "Алдар түвшин" yearly points levels (0/30/80/160/280/450, reset on 1 January) and monthly leaderboard; YouTube event tagging, match report (scoreboard, timeline linked to the video, body map); "Сургалт" page (`courses/{c}/lessons/{l}`, YouTube lessons in sets, athletes mark lessons as seen in `athletes/{id}/meta/learn`).
 
+## Анги, Ирц, Төлбөр, QPay (branch `claude/classes`, not published yet)
+Owner said: prepare everything, publish only when he says "нийтэл". Keep this work off `main` until then.
+- `#classes` (coach): classes/{id} {name, desc, coaches, hall, type, durationMin, capacity, sessions, startDate, endDate, days{mon..sun:"hh:mm"}, prices[{unit month|count|day, n, price}], free, qpay, showPrice, open, members[], past[], offDays[{date,note}], order}.
+- `CONFIG.trackAttendance/trackPayments` are now true. Ирц tabs follow the classes meeting that weekday; Төлбөр expected = child's class "1 сар" price, else belt fee; grouped by class.
+- Owner decision: **payments only by QPay, no bank transfers.** `#qpay` (athlete, parent): pick class + package -> `qpayCreate` -> QR + bank app links, polls `qpayCheck`. On payment the server adds the child to the class, writes `athletes/{id}/payments/{YYYY-MM}` (method QPay; an "N сар" package covers N unpaid months from this month), `passes/{inv}` for count/day packages, and a `notifications` doc shown to coaches on Төлбөр.
+- Server: `functions/` (Firebase Functions v2, region asia-east2): qpayCreate, qpayCheck, qpayCallback. Price is always read from classes/{id} on the server. QPay API v2 (`/v2/auth/token`, `/v2/invoice`, `/v2/payment/check`). `npm test` in functions/ checks the month logic. Demo mode simulates the server in `demoPayApi()`.
+- To go live the owner must: (1) get a QPay merchant contract with API from his bank: client_id, client_secret, invoice_code; (2) switch Firebase to the Blaze plan (set a budget alert); (3) set secrets `QPAY_CLIENT_ID`, `QPAY_CLIENT_SECRET`, `QPAY_INVOICE_CODE` (`firebase functions:secrets:set ...`); (4) `firebase deploy --only functions,firestore:rules`. For a sandbox test set param `QPAY_BASE=https://merchant-sandbox.qpay.mn`.
+- Later: push notifications (FCM), then the App Store / Play Store app (Capacitor wrapper of this site; Google Play $25 once, Apple $99/year).
+
 ## Deploying
 - Netlify free plan: 300 credits per month, a production deploy costs about 15. The period resets on the 30th. In November the credits ran out and the site could not be updated for three weeks, so **batch changes into few deploys**.
 - Recommended: connect this GitHub repo to the Netlify site (Site configuration → Build & deploy → Link repository), publish directory `site`, no build command. Then a push to `main` deploys. Until then, deploy with the Netlify CLI (`netlify deploy --prod --dir site`) after the owner logs in.

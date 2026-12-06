@@ -144,6 +144,17 @@ service cloud.firestore {
       }
     }
 
+    // QPay нэхэмжлэх: зөвхөн сервер (Cloud Functions) бичнэ; төлсөн хүн өөрийнхөө, багш бүгдийг харна
+    match /invoices/{i} {
+      allow read: if isCoach() || (signedIn() && resource.data.createdBy == request.auth.uid);
+      allow write: if false;
+    }
+    // Багшид очих мэдэгдэл (төлбөр орсон гэх мэт): сервер бичнэ, багш уншиж "уншсан" болгоно
+    match /notifications/{n} {
+      allow read, update: if isCoach();
+      allow create, delete: if false;
+    }
+
     // Чансаа — багш тооцоолж хадгална, зөвшөөрөгдсөн тамирчид харна
     match /leaderboard/{year} {
       allow read: if isCoach() || isActiveAthlete() || isActiveParent();
