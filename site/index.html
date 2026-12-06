@@ -320,6 +320,13 @@ details.add summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .qpqr{width:240px;height:240px;margin:10px auto;display:block;image-rendering:pixelated}.qpdemo{display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;font-weight:700;color:var(--muted)}
 .qpbanks{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:8px 0}.qpbank{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px}.qpbank img{width:40px;height:40px;border-radius:8px}
 .pushbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.pushbox p{margin:0;flex:1 1 220px}
+.wide2{grid-column:span 2}@media(max-width:700px){.wide2{grid-column:auto}}
+.tcmp-h,.tcmp-r{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.tcmp-h span:last-child{text-align:left}.tcmp-h span:first-child{text-align:right}
+.tcmp-r{margin:6px 0}.tcmp-t{font-size:.82rem;text-align:center;min-width:96px}.tcmp-l,.tcmp-rr{display:flex;align-items:center;gap:6px;height:14px}.tcmp-l{justify-content:flex-end}
+.tcmp-l i,.tcmp-rr i{display:block;height:12px;border-radius:6px;min-width:2px}.tcmp-l i{background:var(--red)}.tcmp-rr i{background:#1C3170}.tcmp b{font-size:.85rem;min-width:18px}.tcmp-l b{text-align:right}
+.rcmp-r{margin:8px 0}.rcmp-r>span{font-size:.85rem;font-weight:600}.rcmp .bar{grid-template-columns:52px 1fr 34px}.rcmp small{color:var(--muted)}.fill.coachf{background:var(--red)}
+.prog{width:100%;height:auto;color:var(--ink);display:block}.prog-x{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.prog-x div{display:grid;max-width:33%}
+.tips{border-left:4px solid var(--ok)}.rep summary{cursor:pointer}.reptxt{white-space:pre-wrap;font:inherit;font-size:.9rem;background:var(--bg,#F4F5F7);padding:12px;border-radius:8px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -615,6 +622,12 @@ function seedDemo(){
   m["parents"]={"demo-parent":{name:"Д.Оюун",relation:"Ээж",phone:"9911-2233",emergency:"8811-2233",email:"parent@demo",children:["demo-a3","demo-a1"],requests:[],status:"active",createdAt:d(30)},
     "demo-parent2":{name:"С.Ганбат",relation:"Аав",phone:"9900-4455",email:"ganbat@demo",children:[],requests:[{name:"Г.Анужин",birthYear:y-15}],status:"pending",createdAt:d(1)}};
   m.athletes["demo-a3"].parents=["demo-parent"]; m.athletes["demo-a1"].parents=["demo-parent"];
+  Object.assign(m["athletes/demo-a1/matches"],{
+    t3:{date:d(110),competition:"Хотын аварга",bout:1,corner:"Хөх",opponent:"Т.Энхжин",rounds:[[2,7],[3,8],[4,5]],tech:{punch:2,body:3,head:0,tbody:0,thead:0},techAg:{punch:2,body:4,head:4,tbody:0,thead:0},initPts:3,counter:1,frontLeg:1,backLeg:4,gjMine:5,gjOpp:1,gjWhy:{out:3,knee:2},self:{speed:3,stamina:2,tactic:2,mind:2},improve:"Талбайгаас их гарсан",result:"Ялагдсан",checked:true,coachNote:"Ирмэг дээр эргэлдэж гар.",coachRate:{speed:3,stamina:2,tactic:2,mind:2}},
+    t4:{date:d(110),competition:"Хотын аварга",bout:2,corner:"Улаан",opponent:"Б.Сүх",rounds:[[5,4],[4,6],[3,5]],tech:{punch:3,body:4,head:0,tbody:0,thead:0},techAg:{punch:2,body:4,head:2,tbody:0,thead:0},initPts:6,counter:1,frontLeg:1,backLeg:5,gjMine:3,gjOpp:2,gjWhy:{out:2},self:{speed:3,stamina:2,tactic:3,mind:3},result:"Ялагдсан",checked:true,coachRate:{speed:3,stamina:2,tactic:2,mind:3}},
+    t5:{date:d(12),competition:"Клубуудын аварга",bout:1,corner:"Хөх",opponent:"Б.Сүх",rounds:[[8,3],[6,5],[9,4]],tech:{punch:4,body:7,head:2,tbody:1,thead:0},techAg:{punch:2,body:3,head:1,tbody:0,thead:0},initPts:9,counter:6,frontLeg:5,backLeg:7,gjMine:1,gjOpp:2,gjWhy:{out:1},self:{speed:4,stamina:4,tactic:4,mind:4},good:"3-р раундад хүч хүрсэн",result:"Ялсан",checked:false}});
+  m["athletes/demo-a1/mental"].m3={date:d(114),context:"Тэмцээний өмнө",competition:"Хотын аварга",scores:{anx:4.0,conf:2.7,focus:2.7,mot:4.0,fat:3.0}};
+  m["athletes/demo-a1/mental"].m4={date:d(15),context:"Тэмцээний өмнө",competition:"Клубуудын аварга",scores:{anx:2.0,conf:4.3,focus:3.7,mot:4.7,fat:2.0}};
   m["classes"]={
     k1:{name:"Бага нас, анхан шат",desc:"6–9 нас, Цагаан–Шар бүс",coaches:"Х.Билгүүн",hall:"Алдар спорт хороо, 4-р давхар",type:"fixed",durationMin:60,capacity:20,startDate:d(120),days:{mon:"17:00",wed:"17:00",fri:"17:00"},prices:[{unit:"month",n:1,price:100000},{unit:"month",n:3,price:270000}],showPrice:true,open:true,members:["demo-a3"],past:[],offDays:[{date:d(-10),note:"Улсын баяр"}],order:1},
     k2:{name:"Өсвөр, тулааны бэлтгэл",desc:"10–17 нас, тэмцээнд оролцогчид",coaches:"Х.Билгүүн",hall:"Алдар спорт хороо, 4-р давхар",type:"fixed",durationMin:90,capacity:25,startDate:d(200),days:{tue:"18:00",thu:"18:00",sat:"10:00"},prices:[{unit:"month",n:1,price:100000}],showPrice:true,open:true,members:["demo-a1","demo-a2"],past:[],offDays:[],order:2},
@@ -654,7 +667,7 @@ function renderNav(route){
   if(S.role==="guest") items.push(["join","Элсэлт"],["fees","Төлбөр"]);
   if(S.role==="athlete") items.push(["belts","Бүс ба тууз"]);
   if(S.role==="athlete") items.push(["me","Миний самбар"],["qpay","Төлбөр төлөх"],["news","Мэдэгдэл"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
-  if(S.role==="coach") items.push(["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Тулааны судалгаа"],["research","Судалгаа"],["exams","Бүсний шалгалт"]);
+  if(S.role==="coach") items.push(["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Клубын шинжилгээ"],["exams","Бүсний шалгалт"]);
   if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],["pfees","Үнэ, төлбөр"],["qpay","Төлбөр төлөх"],["news","Мэдэгдэл"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
   if(S.role==="guest") items.push(["login","Нэвтрэх"]);
   $("#nav").innerHTML = items.map(([h,t])=>`<a href="#${h}" class="${route===h?"on":""}">${t}</a>`).join("");
@@ -1407,6 +1420,7 @@ function analyzeMatches(list){
   list.forEach(t=>{ TECH.forEach(([k])=>{ tech[k]=(tech[k]||0)+(+t.tech?.[k]||0); techAg[k]=(techAg[k]||0)+(+t.techAg?.[k]||0); });
     GJ.forEach(([k])=>gj[k]=(gj[k]||0)+(+t.gjWhy?.[k]||0));
     rnds(t).forEach((r,i)=>{ if(+r[0]||+r[1]){ rd[i][0]+=+r[0]; rd[i][1]+=+r[1]; rd[i][2]++; } }); });
+  const coachN=list.filter(t=>t.coachRate); const coach=Object.fromEntries(SELF.map(([k])=>[k, coachN.length? coachN.reduce((s,t)=>s+(+t.coachRate[k]||0),0)/coachN.length||null : null]));
   const selfN=list.filter(t=>t.self); const self=Object.fromEntries(SELF.map(([k])=>[k, selfN.length? selfN.reduce((s,t)=>s+(+t.self[k]||0),0)/selfN.length : null]));
   const init=sum(t=>t.initPts), counter=sum(t=>t.counter), front=sum(t=>t.frontLeg), back=sum(t=>t.backLeg);
   const insights=[];
@@ -1430,7 +1444,7 @@ function analyzeMatches(list){
     if(eff!==null&&tries>=10) insights.push(`Довтолгооны үр ашиг ${eff}% (${tries} оролдлогоос ${myS.length} оноо).${eff<25?" Оролдлого олон ч оноо бага — зай, цаг хугацааг сайжруул.":""}`);
     const tp=Object.values(tac).reduce((a,b)=>a+b,0); if(tp>=8&&tac.antic/tp<0.1) insights.push("Урьдчилан эсрэг довтолгоогоор (өрсөлдөгч хөдлөх агшинд) оноо бараг авдаггүй — дэлхийн шилдгүүдийн гол зэвсгийн нэг.");
   }
-  return {n,wins:list.filter(t=>t.result==="Ялсан").length,tech,techAg,gj,rd,self,init,counter,front,back,tac,tm,eff,tries,evN:EV.length,
+  return {n,wins:list.filter(t=>t.result==="Ялсан").length,tech,techAg,gj,rd,self,coach,init,counter,front,back,tac,tm,eff,tries,evN:EV.length,
     pts:sum(t=>matchSummary(t).pts),ptsAg:sum(t=>matchSummary(t).ptsAg),gjMine:sum(t=>t.gjMine),insights};
 }
 function analysisPanels(A){
@@ -1444,16 +1458,16 @@ function analysisPanels(A){
     <div class="panel stat"><b>${avg(A.gjMine)}</b><span>Тулаанд дундаж сануулга</span></div>
   </div>
   ${A.insights.length?`<div class="panel" style="margin-top:14px"><h3>Дүгнэлт</h3>${A.insights.map(x=>`<p class="small" style="margin:.3em 0">• ${x}</p>`).join("")}</div>`:""}
+  ${tipsPanel(A)}
   <div class="grid" style="margin-top:14px">
     <div class="panel"><h3>Онооны байршил</h3><div class="bodies" style="color:var(--ink)">${(()=>{const m=hitZones(A.tech),o=hitZones(A.techAg);return bodySvg(m.head,m.trunk,"#1C3170","Миний оноо оруулсан")+bodySvg(o.head,o.trunk,"#C8102E","Надад оноо орсон");})()}</div><p class="small muted" style="margin:6px 0 0">Тоо — хэдэн удаа оноо орсон (толгой, их бие).</p></div>
-    <div class="panel"><h3>Оноо авсан техник</h3>${techBars(A.tech)}</div>
-    <div class="panel"><h3>Оноо алдсан техник</h3>${techBars(A.techAg,true)}</div>
+    <div class="panel wide2"><h3>Техник: алдсан ↔ авсан</h3>${techCompare(A)}</div>
     <div class="panel"><h3>Раунд бүрийн дундаж зөрүү</h3>${rdHtml}<p class="small muted">Цэнхэр — тухайн раундад илүү оноо авсан, улаан — өрсөлдөгч илүү авсан.</p></div>
     <div class="panel"><h3>Тактик</h3>${simpleBars([["Эхэлж довтолж",A.init],["Эсрэг довтолгоогоор",A.counter],["Урд хөлөөр",A.front],["Хойд хөлөөр",A.back]])}</div>
     <div class="panel"><h3>Сануулгын шалтгаан</h3>${Object.values(A.gj).some(v=>v)?simpleBars(GJ.map(([k,t])=>[t,A.gj[k]||0]).filter(x=>x[1]),true):`<p class="small muted">Бүртгэгдээгүй.</p>`}</div>
     ${A.evN?`<div class="panel"><h3>Тактикаар авсан оноо</h3>${simpleBars(TAC.map(([k,t])=>[t,A.tac[k]||0]))}${A.eff!==null?`<p class="small muted" style="margin:8px 0 0">Довтолгооны үр ашиг: <b>${A.eff}%</b> (${A.tries} оролдлого)</p>`:""}</div>
     <div class="panel"><h3>Раунд дотор хэзээ</h3>${A.tm.some(x=>x[0]||x[1])?`<div class="bars">${["Эхний 40с","Дунд 40с","Сүүлийн 40с"].map((l,i)=>`<div class="bar"><span>${l}</span><div class="track" style="display:flex"><div class="fill" style="width:${A.tm[i][0]/Math.max(1,...A.tm.flat())*50}%"></div><div class="fill neg" style="width:${A.tm[i][1]/Math.max(1,...A.tm.flat())*50}%"></div></div><b class="num">${A.tm[i][0]}:${A.tm[i][1]}</b></div>`).join("")}</div><p class="small muted">Цэнхэр — миний авсан, улаан — алдсан оноо. ⏱ товчоор раундын эхлэлийг тэмдэглэсэн тулаанаар тооцно.</p>`:`<p class="small muted">Раундын эхлэлийг ⏱ товчоор тэмдэглээгүй байна.</p>`}</div>`:""}
-    <div class="panel"><h3>Өөрийн үнэлгээ (1–5)</h3>${SELF.some(([k])=>A.self[k])?simpleBars(SELF.map(([k,t])=>[t,A.self[k]||0,A.self[k]?A.self[k].toFixed(1):"—"])):`<p class="small muted">Бөглөөгүй.</p>`}</div>
+    <div class="panel wide2"><h3>Үнэлгээ (1–5): өөрийн ↔ багшийн</h3>${rateCompare(A)}</div>
   </div>`;
 }
 function matchForm(a, pf={}){
@@ -1625,8 +1639,14 @@ function matchCard(t, coach, aid){
       ${t._no?`<button class="btn link sm" data-edit="${esc(t.id)}">Засах</button>`:""}<button class="btn link sm" data-del="${esc(t.id)}">Устгах</button></div></div>`;
 }
 function bindCoachNote(root, after){
-  root.querySelectorAll("[data-note]").forEach(b=>b.onclick=async()=>{ const txt=prompt("Тамирчинд өгөх санал (хоосон бол зөвхөн шалгасан гэж тэмдэглэнэ):","");
-    if(txt===null) return; await store.set(`athletes/${b.dataset.aid}/matches/${b.dataset.note}`,{coachNote:txt||"",checked:true}); toast("Шалгасан гэж тэмдэглэлээ"); after(); });
+  root.querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>{ const card=b.closest(".item"); let f=card.querySelector(".cnf"); if(f){ f.remove(); return; }
+    card.insertAdjacentHTML("beforeend",`<form class="cnf f" style="margin-top:10px"><label class="l">Тамирчинд өгөх санал<textarea name="note" placeholder="Хоосон бол зөвхөн шалгасан гэж тэмдэглэнэ"></textarea></label>
+      <div class="small muted" style="margin:6px 0 2px">Багшийн үнэлгээ (1–5), тамирчны өөрийн үнэлгээтэй зэрэгцэж харагдана</div>
+      <div class="row">${SELF.map(([k,t])=>`<label class="l">${t}<select name="r_${k}"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join("")}</select></label>`).join("")}</div>
+      <div class="cta"><button class="btn sm" type="submit">Хадгалах</button></div></form>`);
+    f=card.querySelector(".cnf"); f.querySelector("textarea").focus();
+    f.onsubmit=async e=>{ e.preventDefault(); const d=formData(f), rate={}; SELF.forEach(([k])=>{ if(d["r_"+k]) rate[k]=+d["r_"+k]; });
+      await store.set(`athletes/${b.dataset.aid}/matches/${b.dataset.note}`,{coachNote:d.note||"",checked:true,...(Object.keys(rate).length?{coachRate:rate}:{})}); toast("Хадгаллаа"); after(); }; });
 }
 /* Булан (Хөх/Улаан) сонгоход шошго, өнгө солих */
 function bindCorner(f){
@@ -1763,6 +1783,7 @@ async function compsPanel(ctx, box){
     const P=preOf(g.key);
     box.innerHTML=`${back}
       <h2 style="margin:8px 0 2px">${esc(g.name)}</h2><div class="muted small">${esc(g.from)}${g.to!==g.from?" – "+esc(g.to):""} · ${g.list.length} тулаан · ${g.wins} ялалт, ${g.list.length-g.wins} ялагдал</div>
+      ${reportPanel(a,g,analyzeMatches(g.list))}
       ${preCard(P)}
       <div class="panel" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Сэтгэлзүйн асуулга</h3>
         ${S.role!=="parent"?`<a class="btn link sm" href="#" id="mentGo">+ Энэ тэмцээнд бөглөх</a>`:""}</div>
@@ -1772,11 +1793,14 @@ async function compsPanel(ctx, box){
       ${dups.map(([o,L])=>`<div class="alert warn small"><b>${esc(L[0].opponent)}</b>-тэй хийсэн тулаан ${L.length} тусдаа бичлэг болж хадгалагдсан байна. Нэг тулаан бол <button class="btn sm navy" data-merge="${esc(o)}">Нэг тулаан болгож нэгтгэх</button> дарна уу. Давхар оруулсан бол илүүг нь "Устгах"-аар устгана.</div>`).join("")}
       ${noData?`<div class="alert info small">Энэ тэмцээний тулаануудад оноо, техникийн тоо оруулаагүй тул дүгнэлт хоосон байна. Доорх тулаан бүрийн <b>Засах</b> товчоор раундын оноо, техникээ нөхөж оруулна уу.</div>`:""}
       ${analysisPanels(analyzeMatches(g.list))}
+      ${compareToPrev(g,G)}
+      ${oppHistory(g,list)}
       ${g.list.some(t=>t.lossWhy)?`<div class="panel" style="margin-top:14px"><h3>Ялагдсан шалтгаан (тамирчны бодлоор)</h3>${g.list.filter(t=>t.lossWhy).map(t=>`<p class="small" style="margin:.3em 0">• <b>${t._no}-р тулаан${t.opponent?", "+esc(t.opponent):""}:</b> ${esc(t.lossWhy)}</p>`).join("")}</div>`:""}
       <h3 style="margin-top:22px">Тулаанууд</h3>
       <div class="list">${g.list.map(t=>matchCard(t,S.role==="coach",id)).join("")}</div>
       ${addForm(false,{competition:g.name,date:g.to,bout:Math.min(6,Math.max(0,...g.list.map(t=>t._no))+1)})}`;
     $("#pcEdit").onclick=()=>{ const b=$("#pcBox"); b.hidden=!b.hidden; };
+    bindReport(box,a,g,analyzeMatches(g.list));
     const mg=$("#mentGo"); if(mg) mg.onclick=e=>{ e.preventDefault(); sessionStorage.setItem("mentalComp",g.name); sessionStorage.setItem("mentalCtx","Тэмцээний өмнө"); location.hash=(S.role==="coach"?`#athlete/${id}/`:"#me/")+"mental"; };
     $("#pcf").onsubmit=async e=>{ e.preventDefault(); const f=e.target, d=formData(f), num=k=>d[k]===""||d[k]==null?null:Number(d[k]);
       const rec={key:g.key,competition:g.name,date:g.from,hrPre:num("hrPre"),hrMorning:num("hrMorning"),sleep:num("sleep"),cogAnx:num("cogAnx"),somAnx:num("somAnx"),conf:num("conf"),
@@ -1785,7 +1809,9 @@ async function compsPanel(ctx, box){
       catch(err){ alert("Хадгалж чадсангүй.\n"+(err&&err.message||err)); } };
   } else if(showAll){
     box.innerHTML=`${back}<h2 style="margin:8px 0 2px">Нийт дүгнэлт</h2><div class="muted small">Бүх ${G.length} тэмцээний ${list.length} тулааны дундаж</div>
-      <div style="margin-top:12px">${analysisPanels(analyzeMatches(list))}</div>${preTrend(pre,G)}`;
+      ${progressPanel(G)}
+      ${mindPanel(G,ment,pre,mentOf)}
+      <div style="margin-top:12px">${analysisPanels(analyzeMatches(list))}</div>`;
   } else {
     box.innerHTML=`${G.length?`<div class="list">
         ${list.length?`<a class="item comp sum" href="#" data-comp="__all"><div><h3>📊 Нийт дүгнэлт</h3><div class="small muted">Бүх тэмцээний дундаж · ${G.length} тэмцээн, ${list.length} тулаан</div></div><div style="white-space:nowrap">›</div></a>`:""}
@@ -1883,12 +1909,14 @@ async function hrPanel(ctx, box){
 }
 
 /* ---- Клубын тулааны судалгаа (багш) ---- */
+const clubSeg=on=>`<nav class="seg" style="margin-bottom:12px">${[["fight","Тулаан"],["research","Жин, сэтгэлзүй"]].map(([k,t])=>`<a href="#${k}" class="${on===k?"on":""}">${t}</a>`).join("")}</nav>`;
 async function viewFightResearch(app){
   app.innerHTML=`<div class="spin">Тамирчдын оруулсан шинжилгээг нэгтгэж байна…</div>`;
   const all=await loadAll();
   let div=sessionStorage.getItem("frDiv")||"Бүгд";
   const divs=["Бүгд","Бага нас","Өсвөр","Залуучууд","Насанд хүрэгчид"];
-  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Тулааны судалгаа</h2><p>Тамирчид бичлэгээ үзэж оруулсан шинжилгээний нэгтгэл. Бичлэг бүрийг үзэх шаардлагагүйгээр клубын давуу болон сул талыг харна.</p></div></div>
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Клубын шинжилгээ</h2><p>Тамирчид бичлэгээ үзэж оруулсан шинжилгээний нэгтгэл. Бичлэг бүрийг үзэх шаардлагагүйгээр клубын давуу болон сул талыг харна.</p></div></div>
+    ${clubSeg("fight")}
     <nav class="tabs" id="frd">${divs.map(d=>`<a href="#fight" data-d="${d}" class="${d===div?"on":""}">${d}</a>`).join("")}</nav><div id="frb"></div></section>`;
   const draw=()=>{
     const L=all.filter(a=>div==="Бүгд"||ageDiv(a.birthYear)===div);
@@ -1981,7 +2009,7 @@ async function viewResearch(app){
   app.innerHTML=`<div class="spin">Бүх тамирчны өгөгдлийг нэгтгэж байна…</div>`;
   const all=await loadAll();
   const divs=["Бага нас","Өсвөр","Залуучууд","Насанд хүрэгчид"];
-  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Судалгаа</h2><p>Клубын бүх тамирчны тулаан, жин, сэтгэлзүйн өгөгдлийн нэгтгэл.</p></div>
+  app.innerHTML=`${clubSeg("research")}<section class="sec"><div class="sec-head"><div><h2>Жин, сэтгэлзүй</h2><p>Клубын бүх тамирчны тулаан, жин, сэтгэлзүйн өгөгдлийн нэгтгэл.</p></div>
     <div class="cta"><select id="fd" style="width:auto"><option value="">Бүх насны ангилал</option>${divs.map(d=>`<option>${d}</option>`).join("")}</select><button class="btn sm navy" id="csv">CSV татах</button></div></div>
     <div id="rs"></div></section>`;
   const draw=(div)=>{
@@ -2522,6 +2550,116 @@ function demoNotifyApi(){
     send: async({title,body,classId})=>{ const c=classId?await store.get("classes/"+classId):null;
       await store.add("announcements",{title,body,classId:classId||null,className:c?.name||null,by:S.user.email,at:new Date().toISOString(),sent:0}); return {sent:0}; }
   };
+}
+
+/* ---- Шинжилгээ v2: ахиц, сэтгэл ↔ үр дүн, техник харьцуулалт, бэлтгэлийн зөвлөмж, өрсөлдөгч, тайлан ---- */
+const avgOf=(L,f)=>{ const v=L.map(f).filter(x=>x!=null&&x!==""&&!isNaN(x)).map(Number); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
+// Техник: авсан (цэнхэр, баруун) ↔ алдсан (улаан, зүүн) нэг дор
+function techCompare(A){
+  const max=Math.max(1,...TECH.map(([k])=>Math.max(A.tech[k]||0,A.techAg[k]||0)));
+  return `<div class="tcmp"><div class="tcmp-h small muted"><span>Алдсан</span><span></span><span>Авсан</span></div>
+    ${TECH.map(([k,t])=>{ const m=A.tech[k]||0, o=A.techAg[k]||0; return `<div class="tcmp-r"><div class="tcmp-l"><b class="num">${o}</b><i style="width:${o/max*100}%"></i></div>
+      <span class="tcmp-t">${t}</span><div class="tcmp-rr"><i style="width:${m/max*100}%"></i><b class="num">${m}</b></div></div>`; }).join("")}
+    <p class="small muted" style="margin:8px 0 0">Тоо — хэдэн удаа. ${(()=>{ const net=TECH.map(([k,t])=>[t,(A.tech[k]||0)-(A.techAg[k]||0)]).sort((a,b)=>a[1]-b[1]); return net[0][1]<0?`Хамгийн их алдагдалтай: <b>${net[0][0]}</b> (${net[0][1]}).`:""; })()}</p></div>`;
+}
+// Өөрийн ба багшийн үнэлгээ зэрэгцүүлэх
+function rateCompare(A){
+  const has=SELF.some(([k])=>A.self[k]||A.coach[k]);
+  if(!has) return `<p class="small muted">Бөглөөгүй.</p>`;
+  const row=(v,c)=>`<div class="track"><div class="fill ${c}" style="width:${(v||0)/5*100}%"></div></div><b class="num">${v?v.toFixed(1):"—"}</b>`;
+  const gaps=SELF.filter(([k])=>A.self[k]&&A.coach[k]&&A.self[k]-A.coach[k]>=1).map(([,t])=>t);
+  return `<div class="rcmp">${SELF.map(([k,t])=>`<div class="rcmp-r"><span>${t}</span><div class="bar"><small>Өөрөө</small>${row(A.self[k],"")}</div><div class="bar"><small>Багш</small>${row(A.coach[k],"coachf")}</div></div>`).join("")}</div>
+    ${gaps.length?`<p class="small" style="margin:8px 0 0">• Өөрийгөө багшаас өндөр үнэлсэн: <b>${gaps.join(", ")}</b>. Бичлэгээ хамт үзэж ярилцаарай.</p>`:""}`;
+}
+// Дараагийн бэлтгэлд: сул талаас дасгал санал болгох
+function trainingTips(A){
+  if(!A.n) return [];
+  const T=[], net=k=>(A.tech[k]||0)-(A.techAg[k]||0);
+  const worst=TECH.map(([k,t])=>[k,t,(A.techAg[k]||0)]).sort((a,b)=>b[2]-a[2])[0];
+  if(worst[2]>=2){ const d={punch:"цохилтоос зай барих, хамгаалалттайгаа хариу цохих",body:"их биеийн хамгаалалт: гараа доош буулгахгүй, хажуу тийш гарах алхам",head:"толгой хамгаалалт: гараа өндөр барих, хойш нь хазайж зайлсхийх, өндөр өшиглөлтийн дараах эсрэг довтолгоо",tbody:"эргэлттэй өшиглөлтийн дохиог таних, эргэх агшинд урагш орох",thead:"эргэлттэй өндөр өшиглөлтөөс зай авах, хамгаалалтаа өндөр барих"}[worst[0]];
+    T.push(`<b>${worst[1]}</b>-өөр хамгийн их оноо алдсан → ${d}.`); }
+  const rd=A.rd.map(r=>r[2]?(r[0]-r[1])/r[2]:null);
+  if(rd[2]!=null&&rd[0]!=null&&rd[2]<rd[0]-1.5) T.push("3-р раундад муудаж байна → тэсвэрийн интервал дасгал (30с хүчтэй / 30с амралт × 8), 3-р раундыг загварчилсан спарринг.");
+  if(rd[0]!=null&&rd[0]<-1&&(rd[2]??0)>0) T.push("1-р раунд удаан эхэлдэг → халаалтын дараа шууд идэвхтэй эхлэх дасгал, эхний 20 секундэд 2 довтолгоо хийх зорилт.");
+  const top=Object.entries(A.gj).sort((a,b)=>b[1]-a[1])[0];
+  if(top&&top[1]>=2){ const d={out:"талбайн ирмэгийн дасгал: ирмэг дээр эргэлдэж гарах, ар тал руугаа алхахгүй байх",fall:"тэнцвэр, суурь байрлалын дасгал",grab:"барихгүйгээр ойрын зайнаас гарах дасгал",knee:"өвдөг өргөж хаах зуршлыг алхамаар солих",low:"өшиглөлтийн өндрийг хянах дасгал",avoid:"идэвхтэй байх, шахалт үзүүлэх дасгал",other:"дүрмийн тайлбар, бичлэг үзэх"}[top[0]]||"";
+    T.push(`Сануулга: <b>${(GJ.find(x=>x[0]===top[0])||[0,top[0]])[1]}</b> ${top[1]} удаа → ${d}.`); }
+  if(A.init+A.counter>=5&&A.counter/(A.init+A.counter)<0.2) T.push("Эсрэг довтолгоо бараг алга → хос дасгал: өрсөлдөгч довтлоход хариу их бие өшиглөлт.");
+  if(A.front+A.back>=6&&A.front/(A.front+A.back)<0.25) T.push("Урд хөлөөр бараг оноо авдаггүй → урд хөлийн хурдан өшиглөлт (cut kick, fast kick) өдөр бүр 3×20.");
+  if(A.eff!=null&&A.tries>=10&&A.eff<25) T.push(`Довтолгооны үр ашиг ${A.eff}% → зай, цаг хугацааг сайжруулах: дэвсгэр дээр хөдөлгөөнт зорилт руу өшиглөх.`);
+  return T.slice(0,4);
+}
+function tipsPanel(A){ const T=trainingTips(A); return T.length?`<div class="panel tips" style="margin-top:14px"><h3>Дараагийн бэлтгэлд</h3>${T.map(x=>`<p class="small" style="margin:.35em 0">• ${x}</p>`).join("")}</div>`:""; }
+// Тэмцээн бүрийн ахиц: оноо (шугам), ялалт (тоо)
+function compStats(g){ const A=analyzeMatches(g.list); return {g,A,win:Math.round(A.wins/A.n*100),pts:A.pts/A.n,ag:A.ptsAg/A.n,gj:A.gjMine/A.n}; }
+function progressPanel(G){
+  const R=[...G].sort((a,b)=>String(a.from).localeCompare(String(b.from))).map(compStats);
+  if(R.length<2) return `<div class="panel" style="margin-top:14px"><h3>Ахиц</h3><p class="small muted">2-оос дээш тэмцээн оруулсны дараа ахицын график гарна.</p></div>`;
+  const W=640,H=170,P=30, mx=Math.max(4,...R.map(r=>Math.max(r.pts,r.ag)))*1.15, x=i=>P+i*(W-2*P)/(R.length-1), y=v=>H-18-(v/mx)*(H-30);
+  const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="3" points="${R.map((r,i)=>x(i)+","+y(r[k])).join(" ")}"/>${R.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r[k])}" r="4.5" fill="${c}"><title>${esc(r.g.name)}: ${r[k].toFixed(1)}</title></circle>`).join("")}`;
+  const first=R[0], last=R[R.length-1], dlt=(a,b,neg,dg=1)=>{ const d=b-a; if(Math.abs(d)<0.05) return `<span class="muted">өөрчлөлтгүй</span>`; const good=neg?d<0:d>0; return `<b style="color:var(${good?"--ok":"--bad"})">${d>0?"+":""}${d.toFixed(dg)}</b>`; };
+  return `<div class="panel" style="margin-top:14px"><h3>Ахиц: тэмцээн бүрээр</h3>
+    <svg viewBox="0 0 ${W} ${H}" class="prog" role="img" aria-label="Тэмцээн бүрийн дундаж авсан, алдсан оноо">
+      ${[0,.5,1].map(f=>`<line x1="${P}" x2="${W-P}" y1="${y(mx*f/1.15)}" y2="${y(mx*f/1.15)}" stroke="currentColor" opacity=".12"/><text x="4" y="${y(mx*f/1.15)+4}" font-size="11" fill="currentColor" opacity=".6">${(mx*f/1.15).toFixed(0)}</text>`).join("")}
+      ${line("ag","#C8102E")}${line("pts","#1C3170")}
+    </svg>
+    <div class="prog-x">${R.map(r=>`<div><b class="small">${esc(r.g.name)}</b><span class="small muted">${esc(String(r.g.from).slice(0,7))} · ${r.A.wins}–${r.A.n-r.A.wins} (${r.win}%)</span></div>`).join("")}</div>
+    <p class="small muted" style="margin:6px 0 0"><span style="color:#1C3170">●</span> тулаанд дундаж авсан оноо, <span style="color:#C8102E">●</span> алдсан оноо</p>
+    <p class="small" style="margin:8px 0 0">Эхний тэмцээнээс сүүлийнх хүртэл: авсан оноо ${dlt(first.pts,last.pts)}, алдсан оноо ${dlt(first.ag,last.ag,true)}, сануулга ${dlt(first.gj,last.gj,true)}, ялалтын хувь ${dlt(first.win,last.win,false,0)}%.</p></div>`;
+}
+// Энэ тэмцээнийг өмнөхүүдтэй харьцуулах
+function compareToPrev(g, G){
+  const prev=G.filter(x=>String(x.from)<String(g.from)); if(!prev.length) return "";
+  const C=compStats(g), Pl=prev.flatMap(x=>x.list), PA=analyzeMatches(Pl), pp=PA.pts/PA.n, pa=PA.ptsAg/PA.n, pg=PA.gjMine/PA.n, pw=Math.round(PA.wins/PA.n*100);
+  const cell=(t,v,p,neg,suf="")=>{ const d=v-p, good=neg?d<0:d>0; return `<div class="panel stat"><b>${v.toFixed(suf?0:1)}${suf} <small style="font-size:.8rem;color:var(${Math.abs(d)<0.05?"--muted":good?"--ok":"--bad"})">${d>0?"▲":d<0?"▼":""}${Math.abs(d).toFixed(suf?0:1)}</small></b><span>${t} (өмнө нь ${p.toFixed(suf?0:1)}${suf})</span></div>`; };
+  return `<h3 style="margin-top:20px">Өмнөх тэмцээнүүдтэй харьцуулахад</h3><div class="grid stats">
+    ${cell("Ялалтын хувь",C.win,pw,false,"%")}${cell("Дундаж авсан оноо",C.pts,pp)}${cell("Дундаж алдсан оноо",C.ag,pa,true)}${cell("Дундаж сануулга",C.gj,pg,true)}</div>`;
+}
+// Сэтгэлзүйн асуулга, тэмцээний өмнөх зүрх ↔ ялалт
+function mindPanel(G, ment, pre, mentOf){
+  const rows=G.map(g=>{ const M=mentOf(g).filter(m=>/өмнө|Бэлтгэл/.test(m.context||"")).pop(), P=pre.find(p=>p.key===g.key);
+    return {g,anx:M?.scores?.anx??null,conf:M?.scores?.conf??null,hr:P?.hrPre??null,pAnx:P?.cogAnx??null,pConf:P?.conf??null,win:g.wins/g.list.length}; })
+    .filter(r=>r.anx!=null||r.conf!=null||r.hr!=null||r.pAnx!=null||r.pConf!=null);
+  if(!rows.length) return `<div class="panel" style="margin-top:14px"><h3>Сэтгэл, зүрх ↔ үр дүн</h3><p class="small muted">Тэмцээний өмнө сэтгэлзүйн асуулга эсвэл "Тэмцээний өмнөх байдал"-ыг бөглөвөл аль байдалд хамгийн сайн тулалддагийг энд тооцоолно.</p></div>`;
+  const tips=[], split=(f,th,lab,hiGood,adv)=>{ const L=rows.filter(r=>f(r)!=null); if(L.length<2) return; const hi=L.filter(r=>f(r)>=th), lo=L.filter(r=>f(r)<th); if(!hi.length||!lo.length) return;
+    const w=X=>Math.round(X.reduce((s,r)=>s+r.win,0)/X.length*100), wh=w(hi), wl=w(lo); if(Math.abs(wh-wl)<15) return;
+    tips.push(`${lab} өндөр үед ялалт <b>${wh}%</b>, бага үед <b>${wl}%</b>${(wh>wl)===hiGood?" → "+adv:" (хүлээгдэж буйгаас эсрэг: өгөгдөл нэмэгдэхээр дахин харна)"}.`); };
+  const calmAdv="тэмцээний өмнө тайвшрах дэглэм (амьсгал, төсөөлөл, тогтмол халаалт) хамгийн чухал";
+  split(r=>r.anx,3.2,"Түгшүүр (асуулга)",false,calmAdv); split(r=>r.conf,3.5,"Өөртөө итгэл (асуулга)",true,"итгэлийг бэлтгэлээр өсгөх нь ялалтад шууд нөлөөлдөг: амжилттай үйлдлээ бичлэгээр эргэн харах");
+  split(r=>r.pAnx,6,"Тулааны өмнөх санаа зовнил",false,calmAdv); split(r=>r.pConf,7,"Тулааны өмнөх итгэл",true,"тулааны өмнө өөртөө итгэх үг, төлөвлөгөөгөө давтах"); split(r=>r.hr,140,"Тулааны өмнөх зүрхний цохилт",false,"халаалтын дараа удаан амьсгалж (4с авч, 6с гаргах) цохилтоо буулгах");
+  const v=x=>x==null?"—":(+x).toFixed(x%1?1:0);
+  return `<div class="panel" style="margin-top:14px"><h3>Сэтгэл, зүрх ↔ үр дүн</h3>
+    ${tips.length?tips.map(x=>`<p class="small" style="margin:.3em 0">• ${x}</p>`).join(""):`<p class="small muted">Дүгнэлт гаргахад дор хаяж 2 тэмцээний өгөгдөл, өөр өөр түвшин хэрэгтэй. Доорх хүснэгт бөглөгдөх тусам тодорхой болно.</p>`}
+    <div class="tbl-wrap"><table style="min-width:0"><thead><tr><th>Тэмцээн</th><th class="num">Түгшүүр</th><th class="num">Итгэл</th><th class="num">Цохилт</th><th class="num">Ялалт</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${esc(r.g.name)}<div class="small muted">${esc(r.g.from)}</div></td><td class="num">${r.anx!=null?v(r.anx)+"/5":r.pAnx!=null?v(r.pAnx)+"/10":"—"}</td><td class="num">${r.conf!=null?v(r.conf)+"/5":r.pConf!=null?v(r.pConf)+"/10":"—"}</td><td class="num">${v(r.hr)}</td><td class="num">${r.g.wins}/${r.g.list.length}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+// Өрсөлдөгчийн түүх: энэ тэмцээний өрсөлдөгчидтэй өмнө нь таарсан эсэх
+function oppHistory(g, list){
+  const nrm=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," ");
+  const items=[...new Set(g.list.map(t=>nrm(t.opponent)).filter(Boolean))].map(o=>{ const L=list.filter(t=>nrm(t.opponent)===o&&!g.list.includes(t)); return {o,name:g.list.find(t=>nrm(t.opponent)===o).opponent,L}; }).filter(x=>x.L.length);
+  if(!items.length) return "";
+  return `<div class="panel" style="margin-top:14px"><h3>Өрсөлдөгчийн түүх</h3>${items.map(x=>{ const A=analyzeMatches(x.L), top=Object.entries(A.techAg).sort((a,b)=>b[1]-a[1])[0];
+    return `<p class="small" style="margin:.35em 0">• <b>${esc(x.name)}</b>: өмнө нь ${x.L.length} удаа тулалдсан, <b>${A.wins}–${A.n-A.wins}</b> (${x.L.map(t=>esc(t.competition)+" "+esc(String(t.date).slice(0,7))).join("; ")})${top&&top[1]?`. Энэ өрсөлдөгч голдуу <b>${TECH.find(z=>z[0]===top[0])[1]}</b>-өөр оноо авдаг`:""}.</p>`; }).join("")}</div>`;
+}
+// Эцэг эхэд зориулсан товч тайлан
+function compReport(a, g, A){
+  const best=Object.entries(A.tech).sort((x,y)=>y[1]-x[1])[0], weak=Object.entries(A.techAg).sort((x,y)=>y[1]-x[1])[0];
+  const notes=g.list.filter(t=>t.coachNote).map(t=>`${t._no}-р тулаан: ${t.coachNote}`), tips=trainingTips(A).map(x=>x.replace(/<[^>]+>/g,""));
+  const lines=[`${a.name} — ${g.name} (${g.from})`,`Дүн: ${g.list.length} тулаан, ${A.wins} ялалт, ${A.n-A.wins} ялагдал.`,
+    ...g.list.map(t=>`${t._no}-р тулаан${t.opponent?" ("+t.opponent+")":""}: ${t.result}${rnds(t).some(r=>+r[0]||+r[1])?", раунд "+rnds(t).filter(r=>+r[0]||+r[1]).map(r=>r[0]+":"+r[1]).join(", "):""}`),
+    best&&best[1]?`Сайн тал: ${TECH.find(x=>x[0]===best[0])[1]}-өөр хамгийн их оноо авсан.`:"", weak&&weak[1]?`Анхаарах: ${TECH.find(x=>x[0]===weak[0])[1]}-өөр хамгийн их оноо алдсан.`:"",
+    ...(notes.length?["Багшийн үг:",...notes]:[]), ...(tips.length?["Дараагийн бэлтгэлд:",...tips.map(x=>"– "+x)]:[]),"Алдар Таеквондо Клуб"].filter(Boolean);
+  return lines.join("\n");
+}
+function reportPanel(a, g, A){
+  const txt=compReport(a,g,A);
+  return `<details class="panel rep" ${S.role==="parent"?"open":""} style="margin-top:14px"><summary><b>Товч тайлан${S.role==="parent"?"":" (эцэг эхэд илгээх)"}</b></summary>
+    <pre class="reptxt">${esc(txt)}</pre><div class="cta"><button class="btn sm" id="repCopy">Хуулах</button><button class="btn sm ghost" id="repPrint">Хэвлэх</button></div></details>`;
+}
+function bindReport(box, a, g, A){
+  const c=box.querySelector("#repCopy"); if(c) c.onclick=async()=>{ try{ await navigator.clipboard.writeText(compReport(a,g,A)); toast("Хуулагдлаа: Messenger-т буулгаж илгээнэ үү"); }catch(e){ toast("Хуулж чадсангүй"); } };
+  const p=box.querySelector("#repPrint"); if(p) p.onclick=()=>{ const w=window.open("","_blank"); if(!w) return toast("Хэвлэх цонх нээгдсэнгүй");
+    w.document.write(`<meta charset="utf-8"><title>${esc(a.name)} — ${esc(g.name)}</title><pre style="font:15px/1.6 system-ui;white-space:pre-wrap;max-width:680px;margin:32px auto">${esc(compReport(a,g,A))}</pre>`); w.document.close(); w.print(); };
 }
 
 /* ---------------- CLUB CHALLENGES (сар бүрийн клубын тэмцээн) ---------------- */
