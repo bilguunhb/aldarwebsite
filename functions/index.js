@@ -5,6 +5,7 @@
    Төлөгдмөгц: хүүхэд ангид нэмэгдэж, тухайн сар(ууд)ын төлбөр "Төлсөн" болж, багшид мэдэгдэл бичигдэнэ.
    Үнийг үргэлж серверт classes/{id}-ээс уншина: хэрэглэгчийн илгээсэн дүнд итгэхгүй. */
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { defineSecret, defineString } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const L = require("./logic");
@@ -69,6 +70,36 @@ exports.qpayCreate = onCall({ region: REGION, secrets: SECRETS }, async req => {
 });
 
 // Ask QPay whether the invoice is paid; if so apply it once (transaction makes it safe to call many times).
+/* ---------- Push мэдэгдэл ---------- */
+const SITE = "https://aldar-taekwondo.netlify.app/";
+// Хүлээн авагчид: багш нар ("coaches"), эсвэл тамирчдын id-аар (тэд өөрсдөө + холбогдсон эцэг эх)
+async function uidsFor(athleteIds) {
+  const set = new Set(athleteIds);
+  (await db.collection("parents").where("status", "==", "active").get()).forEach(p => {
+    if ((p.data().children || []).some(c => set.has(c))) set.add(p.id); });
+  return set;
+}
+async function push(target, title, body, link = "") {
+  const ts = await db.collection("tokens").get();
+  let toks;
+  if (target === "coaches") toks = ts.docs.filter(d => d.data().role === "coach");
+  else { const u = await uidsFor(target); toks = ts.docs.filter(d => u.has(d.data().uid)); }
+  if (!toks.length) return 0;
+  let sent = 0;
+  for (let i = 0; i < toks.length; i += 500) {
+    const part = toks.slice(i, i + 500);
+    const r = await admin.messaging().sendEachForMulticast({ tokens: part.map(d => d.id),
+      webpush: { notification: { title, body, icon: SITE + "icon-192.png" }, fcmOptions: { link: SITE + link }, data: { link: SITE + link } } });
+    sent += r.successCount;
+    await Promise.all(r.responses.map((x, j) => !x.success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test(x.error?.code || "") ? part[j].ref.delete() : null));
+  }
+  return sent;
+}
+async function activeAthleteIds(classId) {
+  if (classId) { const c = await db.doc("classes/" + classId).get(); return c.exists ? (c.data().members || []) : []; }
+  return (await db.collection("athletes").get()).docs.filter(d => (d.data().status || "active") === "active").map(d => d.id);
+}
+
 async function settle(invId) {
   const ref = db.doc("invoices/" + invId), snap = await ref.get();
   if (!snap.exists) return "missing";
@@ -76,7 +107,7 @@ async function settle(invId) {
   const chk = await qpay("/v2/payment/check", { object_type: "INVOICE", object_id: inv.qpayInvoiceId, offset: { page_number: 1, page_limit: 100 } });
   const paid = (chk.rows || []).filter(r => r.payment_status === "PAID").reduce((s, r) => s + Number(r.payment_amount || 0), 0) || Number(chk.paid_amount || 0);
   if (paid < inv.amount) return "pending";
-  return db.runTransaction(async tx => {
+  const res = await db.runTransaction(async tx => {
     const cur = await tx.get(ref); if (cur.data().status === "paid") return "paid";
     const today = L.todayMN(), ym = today.slice(0, 7), aid = inv.athleteId, P = inv.pkg;
     const n = P.unit === "month" ? P.n : 1;
@@ -94,8 +125,13 @@ async function settle(invId) {
     tx.update(ref, { status: "paid", paidAt: FV.serverTimestamp(), paidAmount: paid, months });
     tx.set(db.collection("notifications").doc(), { to: "coaches", kind: "payment", athleteId: aid, invoice: invId,
       text: `${inv.athleteName}: ${inv.className}, ${L.pkgLabel(P)} — ${inv.amount.toLocaleString("en-US")}₮ QPay-ээр төлөгдлөө`, at: FV.serverTimestamp(), read: false });
-    return "paid";
+    return "applied";
   });
+  if (res === "applied") {
+    const t = `${inv.athleteName}: ${inv.className}, ${L.pkgLabel(inv.pkg)} — ${inv.amount.toLocaleString("en-US")}₮`;
+    await Promise.all([push("coaches", "QPay төлбөр орлоо", t, "#pay"), push([inv.athleteId], "Төлбөр амжилттай", t, "#qpay")]).catch(e => console.error("push", e));
+  }
+  return "paid";
 }
 
 exports.qpayCheck = onCall({ region: REGION, secrets: SECRETS }, async req => {
@@ -113,4 +149,33 @@ exports.qpayCallback = onRequest({ region: REGION, secrets: SECRETS }, async (re
   if (!/^[A-Za-z0-9]{10,40}$/.test(id)) { res.status(400).send("bad"); return; }
   try { await settle(id); } catch (e) { console.error(e); }
   res.status(200).send("SUCCESS");
+});
+
+/* Багш мэдэгдэл илгээнэ: бүх гишүүд эсвэл нэг анги. announcements-д хадгалж, push явуулна. */
+exports.sendNotice = onCall({ region: REGION }, async req => {
+  const { title, body, classId } = req.data || {};
+  if (!req.auth || !req.auth.token.email || !(await db.doc("coaches/" + req.auth.token.email).get()).exists) throw new HttpsError("permission-denied", "Зөвхөн багш");
+  if (typeof title !== "string" || !title.trim() || title.length > 120 || typeof (body || "") !== "string" || (body || "").length > 1000) throw new HttpsError("invalid-argument", "Гарчиг, текстээ шалгана уу");
+  const cls = classId ? await db.doc("classes/" + classId).get() : null;
+  if (classId && !cls.exists) throw new HttpsError("not-found", "Анги олдсонгүй");
+  const ref = await db.collection("announcements").add({ title: title.trim(), body: (body || "").trim(), classId: classId || null,
+    className: cls ? cls.data().name : null, by: req.auth.token.email, at: FV.serverTimestamp() });
+  const sent = await push(await activeAthleteIds(classId || null), title.trim(), (body || "").trim(), "#news");
+  await ref.update({ sent });
+  return { id: ref.id, sent };
+});
+
+/* Өдөр бүр 10:00 (Улаанбаатар): сарын 1, 5-нд энэ сарын төлбөрөө төлөөгүй ангийн гишүүдэд сануулна. */
+exports.payReminder = onSchedule({ region: REGION, schedule: "0 10 * * *", timeZone: "Asia/Ulaanbaatar" }, async () => {
+  const today = L.todayMN(), day = +today.slice(8), ym = today.slice(0, 7);
+  if (![1, 5].includes(day)) return;
+  const cls = (await db.collection("classes").get()).docs.map(d => d.data()).filter(c => !c.free && (!c.endDate || c.endDate >= today));
+  const ids = [...new Set(cls.flatMap(c => c.members || []))];
+  const unpaid = [];
+  for (const id of ids) {
+    const p = await db.doc(`athletes/${id}/payments/${ym}`).get();
+    if (!(p.exists && +p.data().amount > 0 && +p.data().amount >= +p.data().expected)) unpaid.push(id);
+  }
+  if (unpaid.length) await push(unpaid, "Сарын төлбөр", `${+ym.slice(5)}-р сарын төлбөрөө QPay-ээр төлнө үү.`, "#qpay");
+  console.log("reminded", unpaid.length);
 });

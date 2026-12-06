@@ -155,6 +155,18 @@ service cloud.firestore {
       allow create, delete: if false;
     }
 
+    // Push мэдэгдлийн токен: хэрэглэгч өөрийнхөө утсыг бүртгэнэ; "coach" үүргийг зөвхөн багш тавина
+    match /tokens/{t} {
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid
+        && (request.resource.data.role != 'coach' || isCoach());
+      allow read, delete: if isCoach() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    // Багшийн мэдэгдэл: сервер (sendNotice) бичнэ, гишүүд уншина
+    match /announcements/{a} {
+      allow read: if isCoach() || isActiveAthlete() || isActiveParent();
+      allow write: if false;
+    }
+
     // Чансаа — багш тооцоолж хадгална, зөвшөөрөгдсөн тамирчид харна
     match /leaderboard/{year} {
       allow read: if isCoach() || isActiveAthlete() || isActiveParent();

@@ -319,6 +319,7 @@ details.add summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .qpmodal{max-width:420px;width:100%;text-align:center;max-height:92vh;overflow:auto}.qpmodal .cta{justify-content:center;flex-wrap:wrap}
 .qpqr{width:240px;height:240px;margin:10px auto;display:block;image-rendering:pixelated}.qpdemo{display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;font-weight:700;color:var(--muted)}
 .qpbanks{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:8px 0}.qpbank{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px}.qpbank img{width:40px;height:40px;border-radius:8px}
+.pushbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.pushbox p{margin:0;flex:1 1 220px}
 </style>
 </head>
 <body>
@@ -480,6 +481,7 @@ const CONFIG = {
   // Ирц, төлбөрийг Алдарын апп хариуцдаг тул сайтад унтраасан. true болговол цэс, самбар дээр гарна.
   trackAttendance: true,
   trackPayments: true,
+  push: { vapidKey: "" }, // Firebase → Project settings → Cloud Messaging → Web Push certificates → Key pair
   qpayAccounts: [], // Жишээ: ["Х.Билгүүн Хаан банк"]. QPay холбогдсоны дараа бөглөнө.
   awardCats: ["Ирц","Хичээл зүтгэл","Сахилга бат","Бусдад тусалсан","Ахиц дэвшил","Клубын арга хэмжээ"]
 };
@@ -503,7 +505,7 @@ function toast(msg){ const d=document.createElement("div"); d.textContent=msg;
 const formData = f => Object.fromEntries(new FormData(f).entries());
 
 /* ---------------- data layer: Firebase or demo ---------------- */
-let store, auth, MODE, payApi;
+let store, auth, MODE, payApi, notifyApi;
 const S = { user:null, role:"guest", athleteId:null };
 
 async function initBackend(){
@@ -525,6 +527,18 @@ async function initBackend(){
     const call = async (name, data) => { const ff=await import(base+"firebase-functions.js");
       try{ return (await ff.httpsCallable(ff.getFunctions(app,"asia-east2"),name)(data)).data; }catch(e){ throw new Error(e.message||String(e)); } };
     payApi = { create: d => call("qpayCreate", d), check: id => call("qpayCheck", {id}) };
+    notifyApi = {
+      enable: async () => {
+        if(!CONFIG.push?.vapidKey) throw new Error("Мэдэгдлийн тохиргоо хараахан хийгдээгүй байна");
+        if(await Notification.requestPermission()!=="granted") throw new Error("Мэдэгдлийг зөвшөөрөөгүй");
+        const fm=await import(base+"firebase-messaging.js");
+        const reg=await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready;
+        const token=await fm.getToken(fm.getMessaging(app),{vapidKey:CONFIG.push.vapidKey,serviceWorkerRegistration:reg});
+        await store.set("tokens/"+token,{uid:S.user.uid,role:S.role,ua:navigator.userAgent.slice(0,120),at:new Date().toISOString()});
+        localStorage.setItem("aldar-push",token);
+      },
+      send: d => call("sendNotice", d)
+    };
     auth = {
       signIn: async () => { const pr=new fauth.GoogleAuthProvider();
         try{ await fauth.signInWithPopup(A,pr); }catch(e){ if(String(e.code).includes("popup")) await fauth.signInWithRedirect(A,pr); else throw e; } },
@@ -537,7 +551,7 @@ async function initBackend(){
     const KEY="aldar-demo-v11"; let mem;
     try{ mem = JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ mem=null; }
     if(!mem) mem = seedDemo();
-    payApi = demoPayApi();
+    payApi = demoPayApi(); notifyApi = demoNotifyApi();
     const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} };
     const split = p => { const i=p.lastIndexOf("/"); return [p.slice(0,i), p.slice(i+1)]; };
     const uid = () => Math.random().toString(36).slice(2,10);
@@ -639,9 +653,9 @@ function renderNav(route){
   const items=[["home","Клуб"]];
   if(S.role==="guest") items.push(["join","Элсэлт"],["fees","Төлбөр"]);
   if(S.role==="athlete") items.push(["belts","Бүс ба тууз"]);
-  if(S.role==="athlete") items.push(["me","Миний самбар"],["qpay","Төлбөр төлөх"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
-  if(S.role==="coach") items.push(["athletes","Гишүүд"],["classes","Анги"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Тулааны судалгаа"],["research","Судалгаа"],["exams","Бүсний шалгалт"]);
-  if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],["pfees","Үнэ, төлбөр"],["qpay","Төлбөр төлөх"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
+  if(S.role==="athlete") items.push(["me","Миний самбар"],["qpay","Төлбөр төлөх"],["news","Мэдэгдэл"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
+  if(S.role==="coach") items.push(["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Тулааны судалгаа"],["research","Судалгаа"],["exams","Бүсний шалгалт"]);
+  if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],["pfees","Үнэ, төлбөр"],["qpay","Төлбөр төлөх"],["news","Мэдэгдэл"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
   if(S.role==="guest") items.push(["login","Нэвтрэх"]);
   $("#nav").innerHTML = items.map(([h,t])=>`<a href="#${h}" class="${route===h?"on":""}">${t}</a>`).join("");
   const cur=items.find(([h])=>h===route); $("#mcur").textContent=cur?cur[1]:"Цэс";
@@ -676,6 +690,7 @@ async function router(){
       if(route==="kid" && S.myIds.includes(id)) return viewAthlete(app, id, tab||"overview");
       if(route==="pfees") return viewParentFees(app);
       if(route==="qpay") return viewQpay(app);
+      if(route==="news") return viewNews(app);
       if(route==="belts") return viewBelts(app);
       if(route==="learn") return viewLearn(app);
       if(route==="comps") return viewComps(app, id);
@@ -688,6 +703,7 @@ async function router(){
       if(me.status==="pending") return viewPending(app, me);
       if(route==="me") return viewAthlete(app, S.athleteId, id||"overview");
       if(route==="qpay") return viewQpay(app);
+      if(route==="news") return viewNews(app);
       if(route==="comps") return viewComps(app, id);
       if(route==="club") return viewChallenges(app, id);
       if(route==="rank") return viewRank(app);
@@ -704,6 +720,7 @@ async function router(){
     if(route==="belts") return viewBelts(app);
       if(route==="learn") return viewLearn(app);
     if(route==="classes") return viewClasses(app, id);
+    if(route==="news") return viewNews(app);
     if(route==="att") return viewAttendance(app);
     if(route==="pay") return viewPayments(app);
     if(route==="athletes") return viewAthletes(app);
@@ -2256,6 +2273,7 @@ async function classDetail(app, id){
   </section>
   <section class="sec"><h3>Ажиллахгүй өдөр</h3><p class="small muted">Баяр, тэмцээн, заал завгүй зэргээр хичээл орохгүй өдрийг тэмдэглэнэ.</p>
     <form class="row" id="coff"><label class="l">Огноо<input type="date" name="date" required value="${today()}"></label><label class="l">Тайлбар<input name="note" placeholder="Жишээ: Цагаан сар"></label>
+      <label style="align-self:end"><input type="checkbox" name="notify" checked> Гишүүдэд мэдэгдэл илгээх</label>
       <div style="align-self:end"><button class="btn sm" type="submit">Нэмэх</button></div></form>
     ${off.length?`<ul class="coff">${off.map(o=>`<li><b>${esc(o.date)}</b> ${esc(o.note||"")} <button class="btn sm ghost" data-offdel="${esc(o.date)}">Хасах</button></li>`).join("")}</ul>`:""}
   </section>`;
@@ -2263,7 +2281,9 @@ async function classDetail(app, id){
   $("#caddb").onclick=()=>{ const v=$("#cadd").value; if(!v) return toast("Тамирчин сонгоно уу"); save({members:[...mem,v],past:(c.past||[]).filter(x=>x!==v)}); };
   app.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>save({members:mem.filter(x=>x!==b.dataset.out),past:[...new Set([...(c.past||[]),b.dataset.out])]}));
   app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>save({members:[...mem,b.dataset.back],past:(c.past||[]).filter(x=>x!==b.dataset.back)}));
-  $("#coff").onsubmit=e=>{ e.preventDefault(); const f=formData(e.target); save({offDays:[...(c.offDays||[]).filter(o=>o.date!==f.date),{date:f.date,note:f.note.trim()}]}); };
+  $("#coff").onsubmit=e=>{ e.preventDefault(); const f=formData(e.target);
+    if(f.notify) notifyApi.send({title:`${c.name}: ${f.date}-нд хичээл орохгүй`,body:f.note.trim(),classId:id}).then(()=>toast("Гишүүдэд мэдэгдэл илгээлээ")).catch(()=>toast("Мэдэгдэл илгээж чадсангүй"));
+    save({offDays:[...(c.offDays||[]).filter(o=>o.date!==f.date),{date:f.date,note:f.note.trim()}]}); };
   app.querySelectorAll("[data-offdel]").forEach(b=>b.onclick=()=>save({offDays:(c.offDays||[]).filter(o=>o.date!==b.dataset.offdel)}));
 }
 
@@ -2455,6 +2475,52 @@ function demoPayApi(){
       await store.set("classes/"+inv.classId,{members:[...new Set([...(c.members||[]),inv.athleteId])],past:(c.past||[]).filter(x=>x!==inv.athleteId)});
       await store.set("invoices/"+id,{status:"paid",months});
       await store.add("notifications",{to:"coaches",kind:"payment",athleteId:inv.athleteId,text:`${inv.athleteName}: ${inv.className}, ${qpLabel(P)} — ${fmt(inv.amount)}₮ QPay-ээр төлөгдлөө`,at:new Date().toISOString(),read:false}); }
+  };
+}
+
+/* ---------------- МЭДЭГДЭЛ: багш илгээнэ, эцэг эх, тамирчин утсандаа авна ---------------- */
+const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent), isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function pushState(){
+  if(MODE==="demo") return localStorage.getItem("aldar-push-demo")?"on":"off";
+  if(!("Notification" in window)||!("serviceWorker" in navigator)) return isIOS()&&!isStandalone()?"ios":"no";
+  return Notification.permission==="granted"&&localStorage.getItem("aldar-push")?"on":Notification.permission==="denied"?"denied":"off";
+}
+function pushBox(){
+  const st=pushState();
+  const msg={on:"Энэ утсанд мэдэгдэл ирнэ ✓",off:"Төлбөр, хичээл орохгүй өдөр зэрэг мэдэгдлийг утсандаа авах уу?",denied:"Мэдэгдлийг хориглосон байна. Утасныхаа тохиргоонд энэ сайтын мэдэгдлийг зөвшөөрнө үү.",
+    ios:"iPhone дээр: Safari-ийн доод талын Share (⬆) товч → \"Add to Home Screen\" дарж нүүр дэлгэцэндээ нэмээд, тэндээс нээгээд энд дахин орно уу.",no:"Энэ хөтөч мэдэгдэл дэмжихгүй байна."}[st];
+  return `<div class="panel pushbox"><p>${msg}</p>${st==="off"?`<button class="btn" id="pushon">Мэдэгдэл асаах</button>`:""}</div>`;
+}
+async function viewNews(app){
+  app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
+  const [all, cls]=await Promise.all([store.list("announcements").catch(()=>[]), store.list("classes").catch(()=>[])]);
+  const myIds=S.role==="parent"?(S.myIds||[]):S.role==="athlete"?[S.athleteId]:null;
+  const myCls=new Set(cls.filter(c=>myIds&&(c.members||[]).some(m=>myIds.includes(m))).map(c=>c.id));
+  const at=n=>n.at?.seconds?new Date(n.at.seconds*1000).toISOString():String(n.at||"");
+  const list=all.filter(n=>!myIds||!n.classId||myCls.has(n.classId)).sort((a,b)=>at(b).localeCompare(at(a))).slice(0,50);
+  const coach=S.role==="coach";
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Мэдэгдэл</h2><p>${coach?"Эцэг эх, тамирчдын утсанд мэдэгдэл илгээнэ. Мөн энд хадгалагдана.":"Клубын мэдэгдэл энд хадгалагдана."}</p></div></div>
+    ${pushBox()}
+    ${coach?`<form class="f panel" id="nf" style="margin-top:14px"><h3>Шинэ мэдэгдэл</h3>
+      <label class="l">Хэнд<select name="classId"><option value="">Бүх гишүүд, эцэг эх</option>${cls.filter(c=>classStatus(c)[0]!=="done").map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></label>
+      <label class="l">Гарчиг *<input name="title" required maxlength="120" placeholder="Жишээ: Маргааш хичээл орохгүй"></label>
+      <label class="l">Текст<textarea name="body" maxlength="1000" placeholder="Дэлгэрэнгүй"></textarea></label>
+      <div class="cta"><button class="btn" type="submit">Илгээх</button></div></form>`:""}
+  </section>
+  <section class="sec"><h3>Ирсэн мэдэгдлүүд</h3>
+    ${list.length?`<div class="list">${list.map(n=>`<div class="item" style="display:block"><h3>${esc(n.title)}</h3>${n.body?`<p style="white-space:pre-line;margin:.3em 0">${esc(n.body)}</p>`:""}
+      <p class="small muted">${esc(at(n).slice(0,16).replace("T"," "))}${n.className?" · "+esc(n.className):" · Бүх гишүүд"}${coach&&n.sent!=null?` · ${n.sent} утсанд хүрсэн`:""}</p></div>`).join("")}</div>`:`<div class="empty">Мэдэгдэл алга.</div>`}
+  </section>`;
+  const on=$("#pushon"); if(on) on.onclick=async()=>{ on.disabled=true; try{ await notifyApi.enable(); toast("Мэдэгдэл асаалаа"); }catch(e){ toast(e.message||String(e)); } viewNews(app); };
+  const f=$("#nf"); if(f) f.onsubmit=async e=>{ e.preventDefault(); const d=formData(f); const b=f.querySelector("button"); b.disabled=true;
+    try{ const r=await notifyApi.send({title:d.title,body:d.body,classId:d.classId||null}); toast(`Илгээлээ${r.sent!=null?": "+r.sent+" утсанд":""}`); viewNews(app); }
+    catch(err){ b.disabled=false; toast("Илгээж чадсангүй: "+(err.message||err)); } };
+}
+function demoNotifyApi(){
+  return {
+    enable: async()=>{ localStorage.setItem("aldar-push-demo","1"); },
+    send: async({title,body,classId})=>{ const c=classId?await store.get("classes/"+classId):null;
+      await store.add("announcements",{title,body,classId:classId||null,className:c?.name||null,by:S.user.email,at:new Date().toISOString(),sent:0}); return {sent:0}; }
   };
 }
 
