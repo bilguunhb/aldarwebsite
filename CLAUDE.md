@@ -9,11 +9,13 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 
 ## What is where
 - Live site (since 2026-12-07): **Cloudflare Pages** project `aldar-taekwondo` → https://aldar-taekwondo.pages.dev, built from GitHub `main`, output directory `site`, no build command (Cloudflare account bilguunhb777@gmail.com, free plan: unlimited bandwidth, 500 builds per month). Every push to `main` deploys automatically.
-- Custom domain: `www.aldartkd.mn` added to the Pages project; it goes live once Датаком has `CNAME www → aldar-taekwondo.pages.dev`. The apex `aldartkd.mn` still points to Netlify (A 75.2.60.5) until it is redirected to www or the domain's DNS moves to Cloudflare.
+- Custom domain: `www.aldartkd.mn` is on the Pages project (Датаком record `CNAME www → aldar-taekwondo.pages.dev`, TTL 7200). On 2026-12-07 07:37 the owner confirmed the new site shows, and a check of both https://aldartkd.mn and https://www.aldartkd.mn found the new version ("☰ Цэс" menu, no Netlify badge). Still to confirm in Cloudflare (Pages → aldar-taekwondo → Custom domains): that www is Active and how the apex `aldartkd.mn` is routed (it was A 75.2.60.5 = Netlify).
 - Old host, being retired: Netlify site `aldar-taekwondo` (https://aldar-taekwondo.netlify.app, id `878ab794-5321-4554-8342-71c5b5ca79b5`). It still serves the 2026-12-02 version; do not deploy to it any more.
-- New domain bought by the owner: **aldartkd.mn**, registrar **Датаком** (manage.datacom.mn), not connected yet (see "Next tasks").
+- Domain: **aldartkd.mn**, registrar **Датаком** (manage.datacom.mn), nameservers ns1-4.dns.mn.
 - `site/` holds the deployed files, fetched 2026-12-06 with `node fetch-live-site.mjs` (all 17 match the live deploy; `_headers` is not served publicly and was rebuilt to the same SHA-1).
 - `netlify.toml`: left over from Netlify; Cloudflare ignores it.
+- Two services, two jobs: **Cloudflare Pages** serves the pages (what you see at aldartkd.mn); **Firebase** `aldar-taekwondo-club` holds the data (sign-in, athletes, bouts, attendance, payments, mental questionnaires). The belt-exam app uses its own Firebase project `aldar-belt-test`. Netlify is no longer used.
+- Limits: Cloudflare free = 500 deploys/month, unlimited visitors, no credits. Firebase is on the free Spark plan (about 50 000 reads and 20 000 writes per day), enough for the club now; Blaze is only needed for QPay/Cloud Functions.
 - `firestore.rules`: the rules currently published in Firebase project `aldar-taekwondo-club` (verified identical on 2026-12-06).
 
 ## Files in site/
@@ -62,7 +64,7 @@ Exam result delete buttons; "Алдар түвшин" yearly points levels (0/30
 
 ## Next tasks (agreed with the owner, in order)
 1. ~~Bring the files in~~ done 2026-12-06.
-2. aldartkd.mn on Cloudflare (2026-12-07): owner changes the Датаком record to `CNAME www → aldar-taekwondo.pages.dev`; then check in Cloudflare (Pages → aldar-taekwondo → Custom domains) that www.aldartkd.mn is Active. For the apex either set a Датаком URL redirect aldartkd.mn → https://www.aldartkd.mn, or move the domain's nameservers to Cloudflare (free) and add `aldartkd.mn` to the Pages project. After that, delete the Netlify site.
+2. aldartkd.mn on Cloudflare: www CNAME changed at Датаком and the new site shows on both aldartkd.mn and www (2026-12-07). Remaining: confirm in Cloudflare that www.aldartkd.mn is Active; if the apex still goes through Netlify, either set a Датаком URL redirect aldartkd.mn → https://www.aldartkd.mn or move the nameservers to Cloudflare and add `aldartkd.mn` to the Pages project. Then, after a few days without problems, delete the Netlify site (and its CORS `_headers` rule).
 3. QPay payments: owner wants parents to pay monthly fees by QPay instead of the 150 000₮/month app he uses now. He may use a personal bank merchant account (bank QPay merchant contract). Start with showing his merchant QR + payment reference and a coach "Төлсөн" button; full automatic confirmation needs QPay's API (invoice + callback) and a server function.
 4. Messages to parents (announcements, payment reminders): web push or SMS gateway, not started.
 5. Fight-style analysis: owner chose the FREE way (2026-12-06), no paid AI. The coach tags the YouTube video (tactic, distance, mat position for both fighters); `styleStats/stylePanel/styleInsights` show initiate vs counter %, points by distance and by mat position, with text advice, in each bout report, each competition and the club page (branch `claude/classes`). Paid automatic AI analysis (Claude vision, ~4 500₮ per bout) is not approved; do not build it unless he asks.
