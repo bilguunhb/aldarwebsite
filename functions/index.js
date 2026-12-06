@@ -71,7 +71,7 @@ exports.qpayCreate = onCall({ region: REGION, secrets: SECRETS }, async req => {
 
 // Ask QPay whether the invoice is paid; if so apply it once (transaction makes it safe to call many times).
 /* ---------- Push мэдэгдэл ---------- */
-const SITE = "https://aldar-taekwondo.netlify.app/";
+const SITE = "https://aldartkd.mn/";
 // Хүлээн авагчид: багш нар ("coaches"), эсвэл тамирчдын id-аар (тэд өөрсдөө + холбогдсон эцэг эх)
 async function uidsFor(athleteIds) {
   const set = new Set(athleteIds);
