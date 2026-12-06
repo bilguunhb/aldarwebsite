@@ -1,6 +1,6 @@
 # Алдар Таеквондо Клуб — club website
 
-Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From now on this repository (GitHub `bilguunhb/alsarwebsite`) is the single source of truth for the site. Make every site change here; do not also edit it in the chat.
+Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From now on this repository (GitHub `bilguunhb/aldarwebsite`) is the single source of truth for the site. Make every site change here; do not also edit it in the chat.
 
 ## Talking to the owner
 - Owner: Bilguun (Х.Билгүүн), head coach. He writes Mongolian, often in Latin transliteration. Answer in Mongolian (Cyrillic), short and practical.
