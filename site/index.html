@@ -303,6 +303,17 @@ details.add summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 }
 @media print{.top,.demo-bar,.btn,details.add,.noprint{display:none!important} body{background:#fff} .panel,.tbl-wrap{break-inside:avoid} .print-only{display:block!important}}
 .print-only{display:none}
+.cgrid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.ccard{display:flex;flex-direction:column;gap:6px}.ccard h3{margin:0;font-size:1.05rem}.ccard h3 a{color:var(--navy);text-decoration:none}.ccard p{margin:0}
+.ctop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.cdays{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.cday{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:.82rem;min-width:46px}.cday b{color:var(--red);font-size:.78rem}
+.cprice{width:100%;min-width:0;border-collapse:collapse;font-size:.9rem}.cprice td{padding:4px 0;border-bottom:1px dashed var(--line)}.cprice .num{text-align:right;font-weight:600}
+.cbtns{margin-top:auto;flex-wrap:wrap;gap:6px}.btn.danger{color:var(--bad)}
+.cfilter{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cfilter .tabs{flex:1;margin:10px 0}.cfilter input{max-width:220px}
+.cfs{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}.cfs legend{font-weight:600;padding:0 6px}
+.cweek{display:grid;grid-template-columns:repeat(7,minmax(80px,1fr));gap:8px;overflow-x:auto}
+.coff{list-style:none;padding:0}.coff li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+@media(max-width:640px){.cweek{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -464,6 +475,7 @@ const CONFIG = {
   // Ирц, төлбөрийг Алдарын апп хариуцдаг тул сайтад унтраасан. true болговол цэс, самбар дээр гарна.
   trackAttendance: false,
   trackPayments: false,
+  qpayAccounts: [], // Жишээ: ["Х.Билгүүн Хаан банк"]. QPay холбогдсоны дараа бөглөнө.
   awardCats: ["Ирц","Хичээл зүтгэл","Сахилга бат","Бусдад тусалсан","Ахиц дэвшил","Клубын арга хэмжээ"]
 };
 
@@ -579,6 +591,10 @@ function seedDemo(){
   m["parents"]={"demo-parent":{name:"Д.Оюун",relation:"Ээж",phone:"9911-2233",emergency:"8811-2233",email:"parent@demo",children:["demo-a3","demo-a1"],requests:[],status:"active",createdAt:d(30)},
     "demo-parent2":{name:"С.Ганбат",relation:"Аав",phone:"9900-4455",email:"ganbat@demo",children:[],requests:[{name:"Г.Анужин",birthYear:y-15}],status:"pending",createdAt:d(1)}};
   m.athletes["demo-a3"].parents=["demo-parent"]; m.athletes["demo-a1"].parents=["demo-parent"];
+  m["classes"]={
+    k1:{name:"Бага нас, анхан шат",desc:"6–9 нас, Цагаан–Шар бүс",coaches:"Х.Билгүүн",hall:"Алдар спорт хороо, 4-р давхар",type:"fixed",durationMin:60,capacity:20,startDate:d(120),days:{mon:"17:00",wed:"17:00",fri:"17:00"},prices:[{unit:"month",n:1,price:100000},{unit:"month",n:3,price:270000}],showPrice:true,open:true,members:["demo-a3"],past:[],offDays:[{date:d(-10),note:"Улсын баяр"}],order:1},
+    k2:{name:"Өсвөр, тулааны бэлтгэл",desc:"10–17 нас, тэмцээнд оролцогчид",coaches:"Х.Билгүүн",hall:"Алдар спорт хороо, 4-р давхар",type:"fixed",durationMin:90,capacity:25,startDate:d(200),days:{tue:"18:00",thu:"18:00",sat:"10:00"},prices:[{unit:"month",n:1,price:100000}],showPrice:true,open:true,members:["demo-a1","demo-a2"],past:[],offDays:[],order:2},
+    k3:{name:"Зуны бааз",desc:"Бүх нас",coaches:"Х.Билгүүн",type:"period",durationMin:120,capacity:30,startDate:d(-20),endDate:d(-50),days:{mon:"10:00",tue:"10:00",wed:"10:00",thu:"10:00",fri:"10:00"},prices:[{unit:"count",n:20,price:250000}],showPrice:true,open:true,members:[],past:[],offDays:[],order:3}};
   return m;
 }
 
@@ -614,7 +630,7 @@ function renderNav(route){
   if(S.role==="guest") items.push(["join","Элсэлт"],["fees","Төлбөр"]);
   if(S.role==="athlete") items.push(["belts","Бүс ба тууз"]);
   if(S.role==="athlete") items.push(["me","Миний самбар"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
-  if(S.role==="coach") items.push(["athletes","Гишүүд"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Тулааны судалгаа"],["research","Судалгаа"],["exams","Бүсний шалгалт"]);
+  if(S.role==="coach") items.push(["athletes","Гишүүд"],["classes","Анги"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Тулааны судалгаа"],["research","Судалгаа"],["exams","Бүсний шалгалт"]);
   if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],["pfees","Үнэ, төлбөр"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
   if(S.role==="guest") items.push(["login","Нэвтрэх"]);
   $("#nav").innerHTML = items.map(([h,t])=>`<a href="#${h}" class="${route===h?"on":""}">${t}</a>`).join("");
@@ -675,6 +691,7 @@ async function router(){
     if(route==="report") return viewReport(app);
     if(route==="belts") return viewBelts(app);
       if(route==="learn") return viewLearn(app);
+    if(route==="classes") return viewClasses(app, id);
     if(route==="att") return viewAttendance(app);
     if(route==="pay") return viewPayments(app);
     if(route==="athletes") return viewAthletes(app);
@@ -2112,6 +2129,132 @@ async function activeAthletes(){
   return (await store.list("athletes")).filter(a=>a.status!=="pending")
     .sort((a,b)=>ageDiv(a.birthYear).localeCompare(ageDiv(b.birthYear))||(a.name||"").localeCompare(b.name||"","mn"));
 }
+/* ---------------- CLASSES (анги, хуваарь, багцын үнэ) ---------------- */
+const WD=[["mon","Да"],["tue","Мя"],["wed","Лх"],["thu","Пү"],["fri","Ба"],["sat","Бя"],["sun","Ня"]];
+const PUNITS=[["month","сар"],["count","удаа"],["day","өдөр"]];
+const pLabel=p=>`${esc(p.n)} ${(PUNITS.find(u=>u[0]===(p.unit||"count"))||PUNITS[1])[1]}`;
+const CTYPES=[["fixed","Хатуу хуваарьтай"],["period","Хугацааны хязгаартай"],["count","Оролтын хязгаартай"]];
+function classStatus(c){ const t=today();
+  if(c.closed||(c.endDate&&c.endDate<t)) return ["done","Дууссан, идэвхгүй"];
+  if(c.startDate&&c.startDate>t) return ["soon","Эхлээгүй"];
+  return ["on","Хичээллэж байгаа"]; }
+const classDays = c => WD.filter(([k])=>c.days?.[k]).map(([k,l])=>`<span class="cday"><b>${l}</b>${esc(c.days[k])}</span>`).join("");
+async function viewClasses(app, id){
+  app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
+  if(id==="new") return classForm(app, null);
+  if(id&&location.hash.endsWith("/edit")) return classForm(app, await store.get("classes/"+id));
+  if(id) return classDetail(app, id);
+  const [list, ath]=await Promise.all([store.list("classes"), activeAthletes()]);
+  let flt=sessionStorage.getItem("clsF")||"on", q="";
+  const draw=()=>{
+    const rows=list.filter(c=>(flt==="all"||classStatus(c)[0]===flt)&&(!q||(c.name+" "+(c.desc||"")+" "+(c.coaches||"")).toLowerCase().includes(q)))
+      .sort((a,b)=>(a.order??99)-(b.order??99)||(a.name||"").localeCompare(b.name||""));
+    $("#clist").innerHTML=rows.length?rows.map(c=>{ const [sk,sl]=classStatus(c), n=(c.members||[]).filter(m=>ath.some(a=>a.id===m)).length;
+      return `<article class="panel ccard">
+        <div class="ctop"><h3><a href="#classes/${esc(c.id)}">${esc(c.name)}</a></h3><span class="chip ${sk==="on"?"ok":sk==="soon"?"warn":""}">${sl}</span></div>
+        ${c.desc?`<p class="small">${esc(c.desc)}</p>`:""}
+        ${c.coaches?`<p><b>${esc(c.coaches)}</b></p>`:""}
+        <p class="small muted">${[c.hall,c.durationMin?c.durationMin+" минут":"",`${n}${c.capacity?" / "+c.capacity:""} хүүхэд`].filter(Boolean).map(esc).join(" · ")}</p>
+        <div class="cdays">${classDays(c)||'<span class="small muted">Хуваарь оруулаагүй</span>'}</div>
+        ${c.free?`<p class="small">Үнэгүй</p>`:(c.prices||[]).length?`<table class="cprice">${c.prices.map(p=>`<tr><td>${pLabel(p)}</td><td class="num">${fmt(p.price)}₮</td></tr>`).join("")}</table>`:""}
+        ${c.open===false?`<p class="small"><span class="chip bad">Элсэлт хаалттай</span></p>`:""}
+        <div class="cta cbtns"><a class="btn sm" href="#classes/${esc(c.id)}">Дэлгэрэнгүй</a><a class="btn sm ghost" href="#classes/${esc(c.id)}/edit">Засах</a>
+        <button class="btn sm ghost" data-copy="${esc(c.id)}">Хуулбарлах</button><button class="btn sm ghost danger" data-del="${esc(c.id)}">Устгах</button></div>
+      </article>`; }).join(""):`<div class="empty">Энэ төлөвт анги алга. "Анги нэмэх" дарж үүсгэнэ үү.</div>`;
+    app.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{ const c=list.find(x=>x.id===b.dataset.copy); const {id:_,...rest}=c;
+      await store.add("classes",{...rest,name:c.name+" (хуулбар)",members:[],past:[],offDays:[],createdAt:today()}); toast("Хуулбар үүслээ"); viewClasses(app); });
+    app.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ const c=list.find(x=>x.id===b.dataset.del);
+      if(!confirmBox(`"${c.name}" ангийг устгах уу? Ангийн хуваарь, гишүүдийн жагсаалт устна. Тамирчдын бүртгэл хэвээр үлдэнэ.`)) return;
+      await store.del("classes/"+c.id); toast("Устгалаа"); viewClasses(app); });
+  };
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Анги</h2><p>Анги, хуваарь, багцын үнэ. Ангид тамирчдаа оноож, ажиллахгүй өдрөө тэмдэглэнэ.</p></div>
+    <a class="btn" href="#classes/new">Анги нэмэх</a></div>
+    <div class="cfilter"><nav class="tabs" id="cf">${[["on","Хичээллэж байгаа"],["soon","Эхлээгүй"],["done","Дууссан, идэвхгүй"],["all","Бүгд"]].map(([k,l])=>`<a href="#classes" data-f="${k}" class="${k===flt?"on":""}">${l}</a>`).join("")}</nav>
+    <input type="search" id="cq" placeholder="Хайх" aria-label="Анги хайх"></div>
+    <div class="grid cgrid" id="clist"></div></section>`;
+  app.querySelectorAll("#cf a").forEach(a=>a.onclick=e=>{ e.preventDefault(); flt=a.dataset.f; sessionStorage.setItem("clsF",flt); app.querySelectorAll("#cf a").forEach(x=>x.classList.toggle("on",x===a)); draw(); });
+  $("#cq").oninput=e=>{ q=e.target.value.trim().toLowerCase(); draw(); };
+  draw();
+}
+// confirm() is blocked in some embedded browsers; fall back to "yes"
+function confirmBox(msg){ try{ return window.confirm(msg); }catch(e){ return true; } }
+function classForm(app, c){
+  const v=c||{type:"fixed",durationMin:90,startDate:today(),days:{},prices:[{unit:"month",n:1,price:100000}],showPrice:true,open:true,members:[],past:[],offDays:[]};
+  const pr=(v.prices||[]).concat([{},{}]).slice(0,Math.max(3,(v.prices||[]).length+1));
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>${c?"Анги засах":"Анги нэмэх"}</h2><p>Од (*) тэмдэгтэй талбарыг заавал бөглөнө.</p></div><a class="btn sm ghost" href="#classes${c?"/"+esc(c.id):""}">Буцах</a></div>
+  <form class="f panel" id="cfm">
+    <div class="row"><label class="l">Ангийн нэр *<input name="name" required value="${esc(v.name)}" placeholder="Жишээ: Бага нас, анхан шат"></label>
+      <label class="l">Багш нар<input name="coaches" value="${esc(v.coaches)}" placeholder="Х.Билгүүн, ..."></label></div>
+    <div class="row"><label class="l">Заал, байршил<input name="hall" value="${esc(v.hall)}" placeholder="Алдар спорт хороо, 4-р давхар"></label>
+      <label class="l">Төрөл<select name="type">${CTYPES.map(([k,l])=>`<option value="${k}" ${v.type===k?"selected":""}>${l}</option>`).join("")}</select></label></div>
+    <label class="l">Тайлбар<textarea name="desc" placeholder="Насны ангилал, түвшин, анхаарах зүйл">${esc(v.desc)}</textarea></label>
+    <div class="row"><label class="l">Хичээлийн хугацаа (минут) *<input name="durationMin" type="number" min="10" required value="${esc(v.durationMin)}"></label>
+      <label class="l">Ангийн дүүргэлт (хүн)<input name="capacity" type="number" min="1" value="${esc(v.capacity)}"></label>
+      <label class="l">Оролтын тоо<input name="sessions" type="number" min="1" value="${esc(v.sessions)}"></label></div>
+    <div class="row"><label class="l">Эхлэх огноо *<input name="startDate" type="date" required value="${esc(v.startDate)}"></label>
+      <label class="l">Дуусах огноо<input name="endDate" type="date" value="${esc(v.endDate)}"></label></div>
+    <fieldset class="cfs"><legend>Хуваарь: орох гараг, эхлэх цаг *</legend>
+      <div class="cweek">${WD.map(([k,l])=>`<label class="l">${l}<input type="time" name="d_${k}" value="${esc(v.days?.[k])}"></label>`).join("")}</div></fieldset>
+    <fieldset class="cfs"><legend>Багцын үнэ</legend>
+      <label><input type="checkbox" name="free" ${v.free?"checked":""}> Үнэгүй</label>
+      <div id="cpr">${pr.map((p,i)=>`<div class="row cprow"><label class="l">Сараар / удаагаар<select name="pu_${i}">${PUNITS.map(([k,l])=>`<option value="${k}" ${(p.unit||"month")===k?"selected":""}>${l}аар</option>`).join("")}</select></label><label class="l">Хэдэн<input type="number" min="1" name="pn_${i}" value="${esc(p.n)}"></label><label class="l">Үнэ (₮)<input type="number" min="0" step="1000" name="pp_${i}" value="${esc(p.price)}"></label></div>`).join("")}</div>
+      <label class="l">QPay данс<select name="qpay"><option value="">Сонгох</option>${(CONFIG.qpayAccounts||[]).map(q=>`<option ${v.qpay===q?"selected":""}>${esc(q)}</option>`).join("")}</select></label>
+      <label><input type="checkbox" name="showPrice" ${v.showPrice!==false?"checked":""}> Үнийг эцэг эх, тамирчдад харуулах</label></fieldset>
+    <label><input type="checkbox" name="open" ${v.open!==false?"checked":""}> Элсэлт нээлттэй</label>
+    <div class="cta"><button class="btn" type="submit">Хадгалах</button><a class="btn ghost" href="#classes${c?"/"+esc(c.id):""}">Болих</a></div>
+    <p class="small" id="cerr" role="alert"></p>
+  </form></section>`;
+  $("#cfm").onsubmit=async e=>{ e.preventDefault(); const f=formData(e.target);
+    const days={}; WD.forEach(([k])=>{ if(f["d_"+k]) days[k]=f["d_"+k]; });
+    if(!Object.keys(days).length){ $("#cerr").textContent="Дор хаяж нэг гарагт эхлэх цаг оруулна уу."; return; }
+    const prices=pr.map((_,i)=>({unit:f["pu_"+i]||"month",n:+f["pn_"+i]||0,price:+f["pp_"+i]||0})).filter(p=>p.n>0);
+    const d={name:f.name.trim(),coaches:f.coaches.trim(),hall:f.hall.trim(),type:f.type,desc:f.desc.trim(),durationMin:+f.durationMin||0,
+      capacity:+f.capacity||null,sessions:+f.sessions||null,startDate:f.startDate,endDate:f.endDate||"",days,prices,free:!!f.free,qpay:f.qpay||"",showPrice:!!f.showPrice,open:!!f.open,updatedAt:today()};
+    if(c){ await store.set("classes/"+c.id,d); toast("Хадгаллаа"); location.hash="#classes/"+c.id; }
+    else { const nid=await store.add("classes",{...d,members:[],past:[],offDays:[],createdAt:today()}); toast("Анги нэмэгдлээ"); location.hash="#classes/"+nid; }
+  };
+}
+async function classDetail(app, id){
+  const [c, ath]=await Promise.all([store.get("classes/"+id), activeAthletes()]);
+  if(!c){ app.innerHTML=`<div class="empty">Анги олдсонгүй. <a href="#classes">Буцах</a></div>`; return; }
+  const by=Object.fromEntries(ath.map(a=>[a.id,a]));
+  const mem=(c.members||[]).filter(m=>by[m]), past=(c.past||[]).filter(m=>by[m]&&!mem.includes(m));
+  const free=ath.filter(a=>!mem.includes(a.id)).sort((a,b)=>a.name.localeCompare(b.name));
+  const off=(c.offDays||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const [sk,sl]=classStatus(c);
+  const save=async patch=>{ await store.set("classes/"+id,patch); classDetail(app,id); };
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><p class="small"><a href="#classes">← Анги</a></p><h2>${esc(c.name)}</h2>
+      <p><span class="chip ${sk==="on"?"ok":sk==="soon"?"warn":""}">${sl}</span> ${c.open===false?'<span class="chip bad">Элсэлт хаалттай</span>':'<span class="chip ok">Элсэлт нээлттэй</span>'}</p></div>
+    <div class="cta"><button class="btn sm ghost" id="copen">${c.open===false?"Элсэлт нээх":"Элсэлт хаах"}</button><a class="btn sm" href="#classes/${esc(id)}/edit">Засах</a></div></div>
+    <div class="grid">
+      <div class="panel"><h3>Мэдээлэл</h3>${c.desc?`<p>${esc(c.desc)}</p>`:""}
+        <p class="small muted">${[c.coaches&&"Багш: "+c.coaches,c.hall,(CTYPES.find(t=>t[0]===c.type)||[])[1],c.durationMin&&c.durationMin+" минут",c.sessions&&c.sessions+" оролт",c.startDate&&"Эхэлсэн: "+c.startDate,c.endDate&&"Дуусах: "+c.endDate].filter(Boolean).map(esc).join("<br>")}</p>
+        <div class="cdays">${classDays(c)}</div></div>
+      <div class="panel"><h3>Багцын үнэ</h3>${c.free?"<p>Үнэгүй</p>":(c.prices||[]).length?`<table class="cprice">${c.prices.map(p=>`<tr><td>${pLabel(p)}</td><td class="num">${fmt(p.price)}₮</td></tr>`).join("")}</table>`:'<p class="small muted">Үнэ оруулаагүй</p>'}
+        ${c.qpay?`<p class="small muted">QPay: ${esc(c.qpay)}</p>`:""}${c.showPrice===false?'<p class="small muted">Үнэ эцэг эхэд харагдахгүй</p>':""}</div>
+    </div></section>
+  <section class="sec"><div class="sec-head"><div><h3>Одоогийн гишүүд (${mem.length}${c.capacity?" / "+c.capacity:""})</h3></div>
+    <div class="cta"><select id="cadd" aria-label="Ангид тамирчин нэмэх" style="width:auto"><option value="">Тамирчин сонгох…</option>${free.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} · ${esc(a.belt||"")} · ${esc(ageDiv(a.birthYear))}</option>`).join("")}</select>
+    <button class="btn sm" id="caddb">Ангид нэмэх</button></div></div>
+    ${c.capacity&&mem.length>=c.capacity?'<div class="alert">Анги дүүрсэн байна.</div>':""}
+    ${mem.length?`<div class="tbl-wrap"><table><thead><tr><th>Нэр</th><th>Бүс</th><th>Ангилал</th><th></th></tr></thead><tbody>
+      ${mem.map(m=>{const a=by[m]; return `<tr><td><a href="#athlete/${esc(a.id)}">${esc(a.name)}</a></td><td>${beltChip(a.belt)}</td><td>${esc(ageDiv(a.birthYear))}</td><td class="num"><button class="btn sm ghost" data-out="${esc(a.id)}">Ангиас гаргах</button></td></tr>`;}).join("")}
+    </tbody></table></div>`:`<div class="empty">Ангид тамирчин нэмээгүй байна.</div>`}
+    ${past.length?`<details class="add"><summary>Өмнө суралцаж байсан (${past.length})</summary><ul>${past.map(m=>`<li>${esc(by[m].name)} <button class="btn sm ghost" data-back="${esc(m)}">Буцааж нэмэх</button></li>`).join("")}</ul></details>`:""}
+  </section>
+  <section class="sec"><h3>Ажиллахгүй өдөр</h3><p class="small muted">Баяр, тэмцээн, заал завгүй зэргээр хичээл орохгүй өдрийг тэмдэглэнэ.</p>
+    <form class="row" id="coff"><label class="l">Огноо<input type="date" name="date" required value="${today()}"></label><label class="l">Тайлбар<input name="note" placeholder="Жишээ: Цагаан сар"></label>
+      <div style="align-self:end"><button class="btn sm" type="submit">Нэмэх</button></div></form>
+    ${off.length?`<ul class="coff">${off.map(o=>`<li><b>${esc(o.date)}</b> ${esc(o.note||"")} <button class="btn sm ghost" data-offdel="${esc(o.date)}">Хасах</button></li>`).join("")}</ul>`:""}
+  </section>`;
+  $("#copen").onclick=()=>save({open:c.open===false});
+  $("#caddb").onclick=()=>{ const v=$("#cadd").value; if(!v) return toast("Тамирчин сонгоно уу"); save({members:[...mem,v],past:(c.past||[]).filter(x=>x!==v)}); };
+  app.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>save({members:mem.filter(x=>x!==b.dataset.out),past:[...new Set([...(c.past||[]),b.dataset.out])]}));
+  app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>save({members:[...mem,b.dataset.back],past:(c.past||[]).filter(x=>x!==b.dataset.back)}));
+  $("#coff").onsubmit=e=>{ e.preventDefault(); const f=formData(e.target); save({offDays:[...(c.offDays||[]).filter(o=>o.date!==f.date),{date:f.date,note:f.note.trim()}]}); };
+  app.querySelectorAll("[data-offdel]").forEach(b=>b.onclick=()=>save({offDays:(c.offDays||[]).filter(o=>o.date!==b.dataset.offdel)}));
+}
+
 async function viewAttendance(app){
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
   const date=sessionStorage.getItem("attDate")||today(), month=date.slice(0,7);

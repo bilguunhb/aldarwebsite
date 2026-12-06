@@ -117,6 +117,12 @@ service cloud.firestore {
       }
     }
 
+    // Анги — багш үүсгэж засна, тамирчин, эцэг эх хуваарийг харна
+    match /classes/{c} {
+      allow read: if isCoach() || isActiveAthlete() || isActiveParent();
+      allow write: if isCoach();
+    }
+
     // Ирц — багш бүртгэнэ, тамирчид өөрсдийн ирцээ харахад уншина
     match /attendance/{d} {
       allow read: if isCoach() || isActiveAthlete();
