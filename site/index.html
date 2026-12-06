@@ -473,8 +473,8 @@ const CONFIG = {
   // Алдар түвшин: тухайн жилийн оноогоор. 1-р сарын 1-нд бүгд 0 оноо, Цагаан түвшнээс дахин эхэлнэ.
   levels: [["Цагаан",0],["Шар",30],["Ногоон",80],["Цэнхэр",160],["Улаан",280],["Хар",450]],
   // Ирц, төлбөрийг Алдарын апп хариуцдаг тул сайтад унтраасан. true болговол цэс, самбар дээр гарна.
-  trackAttendance: false,
-  trackPayments: false,
+  trackAttendance: true,
+  trackPayments: true,
   qpayAccounts: [], // Жишээ: ["Х.Билгүүн Хаан банк"]. QPay холбогдсоны дараа бөглөнө.
   awardCats: ["Ирц","Хичээл зүтгэл","Сахилга бат","Бусдад тусалсан","Ахиц дэвшил","Клубын арга хэмжээ"]
 };
@@ -2258,31 +2258,39 @@ async function classDetail(app, id){
 async function viewAttendance(app){
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
   const date=sessionStorage.getItem("attDate")||today(), month=date.slice(0,7);
-  const [ath, allAtt]=await Promise.all([activeAthletes(), store.list("attendance")]);
+  const [ath, allAtt, cls]=await Promise.all([activeAthletes(), store.list("attendance"), store.list("classes").catch(()=>[])]);
   const doc=allAtt.find(x=>x.id===date);
+  const wk=["sun","mon","tue","wed","thu","fri","sat"][new Date(date+"T12:00").getDay()];
+  const liveC=cls.filter(c=>classStatus(c)[0]==="on"||(c.startDate<=date&&(!c.endDate||c.endDate>=date)))
+    .sort((a,b)=>(a.days?.[wk]?0:1)-(b.days?.[wk]?0:1)||(a.days?.[wk]||"").localeCompare(b.days?.[wk]||"")||(a.order??99)-(b.order??99));
+  const offs=liveC.map(c=>[c,(c.offDays||[]).find(o=>o.date===date)]).filter(x=>x[1]&&x[0].days?.[wk]);
   const present=new Set(doc?.present||[]);
   const mAtt=allAtt.filter(x=>x.id.startsWith(month));
   const cnt={}; mAtt.forEach(x=>(x.present||[]).forEach(id=>cnt[id]=(cnt[id]||0)+1));
-  let div=sessionStorage.getItem("attDiv")||"Бүгд";
-  const divs=["Бүгд",...new Set(ath.map(a=>ageDiv(a.birthYear)))];
+  const tabsC=liveC.length?[["Бүгд","Бүгд"],...liveC.map(c=>[c.id,c.name+(c.days?.[wk]?" "+c.days[wk]:"")])]:[["Бүгд","Бүгд"],...[...new Set(ath.map(a=>ageDiv(a.birthYear)))].map(d=>[d,d])];
+  const inTab=(a,k)=>k==="Бүгд"||(liveC.length?(liveC.find(c=>c.id===k)?.members||[]).includes(a.id):ageDiv(a.birthYear)===k);
+  let div=sessionStorage.getItem("attDiv"); if(!tabsC.some(t=>t[0]===div)) div=(liveC.find(c=>c.days?.[wk])||{}).id||"Бүгд";
   app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Ирц</h2><p>Ирсэн хүүхдүүдийг товшиж тэмдэглээд хадгална.</p></div>
     <input type="date" id="ad" value="${date}" style="width:auto"></div>
-    <nav class="tabs" id="adv">${divs.map(d=>`<a href="#att" data-d="${esc(d)}" class="${d===div?"on":""}">${esc(d)}</a>`).join("")}</nav>
+    ${liveC.length?`<p class="small muted">Энэ өдөр хичээлтэй анги эхэндээ, цагтайгаа харагдана.</p>`:""}
+    ${offs.map(([c,o])=>`<div class="alert" style="background:#FFF4E5">${esc(c.name)}: энэ өдөр хичээл орохгүй${o.note?" ("+esc(o.note)+")":""}</div>`).join("")}
+    <nav class="tabs" id="adv">${tabsC.map(([k,l])=>`<a href="#att" data-d="${esc(k)}" class="${k===div?"on":""}">${esc(l)}</a>`).join("")}</nav>
     <div class="cta" style="margin-bottom:10px"><button class="btn sm ghost" id="allOn">Бүгдийг чагтлах</button><button class="btn sm ghost" id="allOff">Цэвэрлэх</button></div>
-    ${ath.length?`<div class="attlist" id="al">${ath.map(a=>`<label class="attrow" data-div="${esc(ageDiv(a.birthYear))}"><input type="checkbox" value="${esc(a.id)}" ${present.has(a.id)?"checked":""}>
+    ${ath.length?`<div class="attlist" id="al">${ath.map(a=>`<label class="attrow" data-id="${esc(a.id)}"><input type="checkbox" value="${esc(a.id)}" ${present.has(a.id)?"checked":""}>
       <span class="nm">${esc(a.name)}</span>${beltChip(a.belt)}<span class="small muted">${cnt[a.id]||0} удаа</span></label>`).join("")}</div>`
       :`<div class="empty">Тамирчин алга.</div>`}
     <div class="savebar"><span id="acnt"></span><button class="btn" id="asave">Ирц хадгалах</button></div>
   </section>
   <section class="sec"><h3>${Number(month.slice(5))}-р сарын ирц (${mAtt.length} бэлтгэл бүртгэгдсэн)</h3>
-    ${mAtt.length?`<div class="tbl-wrap"><table><thead><tr><th>Нэр</th><th>Ангилал</th><th class="num">Ирсэн</th><th class="num">Хувь</th></tr></thead><tbody>
-    ${ath.map(a=>{ const n=cnt[a.id]||0, pct=Math.round(n/mAtt.length*100); return `<tr><td>${esc(a.name)}</td><td>${ageDiv(a.birthYear)}</td><td class="num">${n}</td><td class="num"><span class="chip ${pct>=80?"ok":pct>=50?"warn":"bad"}">${pct}%</span></td></tr>`; }).join("")}
-    </tbody></table></div><p class="small muted">Хувийг тухайн сард бүртгэгдсэн нийт бэлтгэлийн тоонд харьцуулсан. Бүлгээрээ өөр өдөр хичээллэдэг бол хувь бага гарч болно.</p>`:`<div class="empty">Энэ сард ирц бүртгэгдээгүй байна.</div>`}
+    ${mAtt.length?`<div class="tbl-wrap"><table><thead><tr><th>Нэр</th><th>${liveC.length?"Анги":"Ангилал"}</th><th class="num">Ирсэн</th><th class="num">Хувь</th></tr></thead><tbody>
+    ${ath.map(a=>{ const n=cnt[a.id]||0, my=liveC.filter(c=>(c.members||[]).includes(a.id)), pct=Math.round(n/(my.length?Math.max(1,mAtt.filter(x=>my.some(c=>c.days?.[["sun","mon","tue","wed","thu","fri","sat"][new Date(x.id+"T12:00").getDay()]])).length):mAtt.length)*100); return `<tr><td>${esc(a.name)}</td><td>${my.length?my.map(c=>esc(c.name)).join(", "):esc(ageDiv(a.birthYear))}</td><td class="num">${n}</td><td class="num"><span class="chip ${pct>=80?"ok":pct>=50?"warn":"bad"}">${pct}%</span></td></tr>`; }).join("")}
+    </tbody></table></div><p class="small muted">Хувийг тухайн сард ангийнх нь хичээлтэй өдрүүдэд ирц бүртгэгдсэн тоонд харьцуулсан. Ангигүй хүүхдийнхийг бүх бүртгэлтэй өдөрт харьцуулна.</p>`:`<div class="empty">Энэ сард ирц бүртгэгдээгүй байна.</div>`}
   </section>`;
   const boxes=()=>[...app.querySelectorAll("#al input")];
   const vis=()=>boxes().filter(b=>b.closest(".attrow").style.display!=="none");
   const upd=()=>{ const n=boxes().filter(b=>b.checked).length; $("#acnt").textContent=`Ирсэн: ${n} / ${ath.length}`; };
-  const applyDiv=()=>app.querySelectorAll(".attrow").forEach(r=>r.style.display=(div==="Бүгд"||r.dataset.div===div)?"":"none");
+  const byId=Object.fromEntries(ath.map(a=>[a.id,a]));
+  const applyDiv=()=>app.querySelectorAll(".attrow").forEach(r=>r.style.display=inTab(byId[r.dataset.id],div)?"":"none");
   applyDiv(); upd();
   app.querySelectorAll("#al input").forEach(b=>b.onchange=upd);
   app.querySelectorAll("#adv a").forEach(a=>a.onclick=e=>{ e.preventDefault(); div=a.dataset.d; sessionStorage.setItem("attDiv",div); app.querySelectorAll("#adv a").forEach(x=>x.classList.toggle("on",x===a)); applyDiv(); });
@@ -2296,27 +2304,32 @@ async function viewAttendance(app){
 
 /* ---------------- PAYMENTS (төлбөр) ---------------- */
 const feeFor = b => (CONFIG.fees.find(f=>f.belt===b)||CONFIG.fees[CONFIG.fees.length-1]).month;
+// Сарын төлбөр: хүүхдийн ангийн "1 сар" үнэ, анги байхгүй бол бүсний үнэ
+const classOf = (a,cls) => cls.find(c=>classStatus(c)[0]==="on"&&(c.members||[]).includes(a.id)&&!c.free) || cls.find(c=>(c.members||[]).includes(a.id));
+const monthFee = (a,cls) => { const c=classOf(a,cls); if(c?.free) return 0; const p=(c?.prices||[]).find(p=>(p.unit||"count")==="month"&&+p.n===1); return p?+p.price:feeFor(a.belt); };
 const payStatus = p => !p||!(+p.amount) ? ["Төлөөгүй","bad"] : (+p.amount)>=(+p.expected) ? ["Төлсөн","ok"] : ["Дутуу","warn"];
 async function viewPayments(app){
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
   const month=sessionStorage.getItem("payMonth")||today().slice(0,7);
-  const ath=await activeAthletes();
+  const [ath, cls]=await Promise.all([activeAthletes(), store.list("classes").catch(()=>[])]);
   const pays=Object.fromEntries(await Promise.all(ath.map(async a=>[a.id, await store.get(`athletes/${a.id}/payments/${month}`)])));
   let filt=sessionStorage.getItem("payFilt")||"Бүгд";
   const draw=()=>{
-    const rows=ath.map(a=>{ const p=pays[a.id]; const exp=p?.expected??feeFor(a.belt); return {a,p,exp,amt:+(p?.amount||0),st:payStatus(p?{...p,expected:exp}:null)}; });
+    const rows=ath.map(a=>{ const p=pays[a.id]; const exp=p?.expected??monthFee(a,cls); return {a,c:classOf(a,cls),p,exp,amt:+(p?.amount||0),st:payStatus(p?{...p,expected:exp}:null)}; });
     const tot=rows.reduce((s,r)=>s+r.exp,0), got=rows.reduce((s,r)=>s+r.amt,0), unpaid=rows.filter(r=>r.st[0]!=="Төлсөн");
     const shown=rows.filter(r=>filt==="Бүгд"||r.st[0]===filt);
-    const byBelt={}; shown.forEach(r=>{ const b=r.a.belt||"Цагаан"; (byBelt[b]=byBelt[b]||[]).push(r); });
+    const byBelt={}, useC=cls.length>0, gkeys=useC?[...cls.slice().sort((a,b)=>(a.order??99)-(b.order??99)).map(c=>c.id),"_none"]:CONFIG.belts;
+    shown.forEach(r=>{ const b=useC?(r.c?.id||"_none"):(r.a.belt||"Цагаан"); (byBelt[b]=byBelt[b]||[]).push(r); });
+    const gHead=b=>{ if(!useC) return beltChip(b); const c=cls.find(x=>x.id===b); return c?`${esc(c.name)}${c.qpay?` <span class="small muted">· QPay: ${esc(c.qpay)}</span>`:""}`:"Ангид ороогүй"; };
     $("#pbody").innerHTML=`<div class="grid stats">
       <div class="panel stat"><b>${fmt(got)}₮</b><span>Орсон</span></div>
       <div class="panel stat"><b>${fmt(Math.max(0,tot-got))}₮</b><span>Үлдэгдэл</span></div>
       <div class="panel stat"><b>${rows.length-unpaid.length} / ${rows.length}</b><span>Бүрэн төлсөн</span></div>
     </div>
     <nav class="tabs" id="pf">${["Бүгд","Төлсөн","Дутуу","Төлөөгүй"].map(x=>`<a href="#pay" data-f="${x}" class="${x===filt?"on":""}">${x}</a>`).join("")}</nav>
-    ${CONFIG.belts.filter(b=>byBelt[b]).map(b=>`<h3 style="margin-top:14px">${beltChip(b)} <span class="muted small">${byBelt[b].length} хүүхэд</span></h3>
+    ${gkeys.filter(b=>byBelt[b]).map(b=>`<h3 style="margin-top:14px">${gHead(b)} <span class="muted small">${byBelt[b].length} хүүхэд</span></h3>
       <div class="list">${byBelt[b].map(r=>`<div class="item payrow"><div style="flex:1 1 150px;min-width:0"><h3>${esc(r.a.name)}</h3>
-        <span class="chip ${r.st[1]}">${r.st[0]}</span>${r.p?.paidAt?` <span class="small muted">${esc(r.p.paidAt)}</span>`:""}</div>
+        <span class="chip ${r.st[1]}">${r.st[0]}</span>${useC?" "+beltChip(r.a.belt):""}${r.p?.paidAt?` <span class="small muted">${esc(r.p.paidAt)}</span>`:""}</div>
         <div class="payin"><label class="l">Төлөх<input type="number" min="0" step="1000" data-exp="${esc(r.a.id)}" value="${r.exp}"></label>
         <label class="l">Төлсөн<input type="number" min="0" step="1000" data-amt="${esc(r.a.id)}" value="${r.amt||""}" placeholder="0"></label>
         <button class="btn sm navy" data-full="${esc(r.a.id)}">Бүтэн</button></div></div>`).join("")}</div>`).join("") || `<div class="empty">Энэ шүүлтүүрт тохирох хүүхэд алга.</div>`}`;
@@ -2328,11 +2341,11 @@ async function viewPayments(app){
     app.querySelectorAll("[data-full]").forEach(b=>b.onclick=()=>{ const id=b.dataset.full; app.querySelector(`[data-amt="${id}"]`).value=app.querySelector(`[data-exp="${id}"]`).value; save(id); });
     $("#ulist").onclick=async()=>{ const txt=unpaid.map(r=>`${r.a.name} — ${fmt(Math.max(0,r.exp-r.amt))}₮`).join("\n");
       try{ await navigator.clipboard.writeText(txt); toast(`${unpaid.length} хүүхдийн жагсаалт хуулагдлаа`); }catch(e){ prompt("Хуулж аваарай:",txt); } };
-    $("#pcsv").onclick=()=>{ const rs=[["Нэр","Бүс","Төлөх","Төлсөн","Үлдэгдэл","Төлөв","Огноо"],...rows.map(r=>[r.a.name,r.a.belt,r.exp,r.amt,Math.max(0,r.exp-r.amt),r.st[0],r.p?.paidAt||""])];
+    $("#pcsv").onclick=()=>{ const rs=[["Нэр","Анги","Бүс","Төлөх","Төлсөн","Үлдэгдэл","Төлөв","Огноо"],...rows.map(r=>[r.a.name,r.c?.name||"",r.a.belt,r.exp,r.amt,Math.max(0,r.exp-r.amt),r.st[0],r.p?.paidAt||""])];
       const csv="\ufeff"+rs.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\n");
       const u=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); const l=document.createElement("a"); l.href=u; l.download=`tulbur-${month}.csv`; l.click(); setTimeout(()=>URL.revokeObjectURL(u),1000); };
   };
-  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Сарын төлбөр</h2><p>Дүнг оруулмагц хадгалагдана. Төлөх дүн бүсээс хамаарч автоматаар бөглөгдөнө, хөнгөлөлттэй бол засна.</p></div>
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Сарын төлбөр</h2><p>Дүнг оруулмагц хадгалагдана. Төлөх дүн хүүхдийн ангийн сарын үнээр (анги байхгүй бол бүсээр) бөглөгдөнө, хөнгөлөлттэй бол засна.</p></div>
     <input type="month" id="pm" value="${month}" style="width:auto"></div>
     <div class="cta" style="margin-bottom:12px"><button class="btn sm ghost" id="ulist">Төлөөгүй жагсаалт хуулах</button><button class="btn sm navy" id="pcsv">CSV татах</button></div>
     <div id="pbody"></div></section>`;
