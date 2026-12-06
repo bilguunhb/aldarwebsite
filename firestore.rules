@@ -161,10 +161,12 @@ service cloud.firestore {
         && (request.resource.data.role != 'coach' || isCoach());
       allow read, delete: if isCoach() || (signedIn() && resource.data.uid == request.auth.uid);
     }
-    // Багшийн мэдэгдэл: сервер (sendNotice) бичнэ, гишүүд уншина
+    // Багшийн мэдэгдэл: багш (эсвэл сервер sendNotice) бичнэ, гишүүд уншина
     match /announcements/{a} {
       allow read: if isCoach() || isActiveAthlete() || isActiveParent();
-      allow write: if false;
+      allow create: if isCoach() && request.resource.data.by == request.auth.token.email;
+      allow delete: if isCoach();
+      allow update: if false;
     }
 
     // Чансаа — багш тооцоолж хадгална, зөвшөөрөгдсөн тамирчид харна

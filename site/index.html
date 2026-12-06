@@ -494,6 +494,10 @@ const CONFIG = {
   trackAttendance: true,
   trackPayments: true,
   push: { vapidKey: "" }, // Firebase → Project settings → Cloud Messaging → Web Push certificates → Key pair
+  // Түр: үнэ, төлбөрийн хуудсыг тамирчин, эцэг эх, зочдод нуух (багш харна). Үнийг харуулах бол false.
+  hidePrices: true,
+  // QPay, push илгээх сервер (Cloud Functions) суусан эсэх. Суулгасны дараа true болгоно.
+  serverReady: false,
   qpayAccounts: [], // Жишээ: ["Х.Билгүүн Хаан банк"]. QPay холбогдсоны дараа бөглөнө.
   awardCats: ["Ирц","Хичээл зүтгэл","Сахилга бат","Бусдад тусалсан","Ахиц дэвшил","Клубын арга хэмжээ"]
 };
@@ -539,6 +543,7 @@ async function initBackend(){
     const call = async (name, data) => { const ff=await import(base+"firebase-functions.js");
       try{ return (await ff.httpsCallable(ff.getFunctions(app,"asia-east2"),name)(data)).data; }catch(e){ throw new Error(e.message||String(e)); } };
     payApi = { create: d => call("qpayCreate", d), check: id => call("qpayCheck", {id}) };
+    PUSH_ON=!!CONFIG.push?.vapidKey;
     notifyApi = {
       enable: async () => {
         if(!CONFIG.push?.vapidKey) throw new Error("Мэдэгдлийн тохиргоо хараахан хийгдээгүй байна");
@@ -549,7 +554,11 @@ async function initBackend(){
         await store.set("tokens/"+token,{uid:S.user.uid,role:S.role,ua:navigator.userAgent.slice(0,120),at:new Date().toISOString()});
         localStorage.setItem("aldar-push",token);
       },
-      send: d => call("sendNotice", d)
+      send: async d => { if(CONFIG.serverReady) return call("sendNotice", d);
+        // Сервер суугаагүй үед: мэдэгдлийг шууд хадгална (сайтын "Мэдэгдэл" хэсэгт харагдана, утсанд push очихгүй)
+        const c=d.classId?await store.get("classes/"+d.classId):null;
+        await store.add("announcements",{title:String(d.title||"").trim(),body:String(d.body||"").trim(),classId:d.classId||null,className:c?.name||null,by:S.user.email,at:new Date().toISOString(),sent:0});
+        return {sent:0}; }
     };
     auth = {
       signIn: async () => { const pr=new fauth.GoogleAuthProvider();
@@ -674,11 +683,11 @@ function notifyCoach(msg){
 }
 function renderNav(route){
   const items=[["home","Клуб"]];
-  if(S.role==="guest") items.push(["join","Элсэлт"],["fees","Төлбөр"]);
+  if(S.role==="guest") items.push(["join","Элсэлт"],...(CONFIG.hidePrices?[]:[["fees","Төлбөр"]]));
   if(S.role==="athlete") items.push(["belts","Бүс ба тууз"]);
-  if(S.role==="athlete") items.push(["me","Миний самбар"],["qpay","Төлбөр төлөх"],["news","Мэдэгдэл"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
+  if(S.role==="athlete") items.push(["me","Миний самбар"],...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
   if(S.role==="coach") items.push(["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Клубын шинжилгээ"],["exams","Бүсний шалгалт"]);
-  if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],["pfees","Үнэ, төлбөр"],["qpay","Төлбөр төлөх"],["news","Мэдэгдэл"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
+  if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],...(CONFIG.hidePrices?[]:[["pfees","Үнэ, төлбөр"]]),...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
   if(S.role==="guest") items.push(["login","Нэвтрэх"]);
   $("#nav").innerHTML = items.map(([h,t])=>`<a href="#${h}" class="${route===h?"on":""}">${t}</a>`).join("");
   const cur=items.find(([h])=>h===route); $("#mcur").textContent=cur?cur[1]:"Цэс";
@@ -702,6 +711,7 @@ async function router(){
   try{
     if(route==="home") return viewHome(app);
     if(route==="login") return viewLogin(app);
+    if(["fees","pfees","qpay"].includes(route) && S.role!=="coach" && (CONFIG.hidePrices || (route==="qpay"&&!PAY_ON()))){ location.hash="#home"; return; }
     if(route==="fees") return viewFees(app);
     if(route==="join") return viewJoin(app);
     if(!S.user){ location.hash="#login"; return; }
@@ -797,7 +807,7 @@ function viewHome(app){
     <div class="grid quick">
       <a class="panel qlink" href="#join"><h3>Элсэлт ба журам</h3><p class="small muted">Элсэх 5 алхам, бүрдүүлэх материал, хувцас, клубын дотоод журам.</p></a>
       ${S.role!=="guest"?`<a class="panel qlink" href="#belts"><h3>Бүс ба тууз</h3><p class="small muted">Туузны чадварын систем, бүс бүрийн шалгалтын агуулга.</p></a>`:""}
-      <a class="panel qlink" href="#fees"><h3>Төлбөр</h3><p class="small muted">Төлбөрийг Алдарын апп-аас тушаана.</p></a>
+      ${CONFIG.hidePrices?"":`<a class="panel qlink" href="#fees"><h3>Төлбөр</h3><p class="small muted">Төлбөрийг Алдарын апп-аас тушаана.</p></a>`}
     </div>
   </section>
 
@@ -1230,7 +1240,7 @@ async function tabOverview({id,a,el}){
   const mo=today().slice(0,7);
   const [att, pays]=await Promise.all([CONFIG.trackAttendance?store.list("attendance").catch(()=>[]):[], CONFIG.trackPayments?store.list(`athletes/${id}/payments`).catch(()=>[]):[]]);
   const mAtt=att.filter(x=>x.id.startsWith(mo)), came=mAtt.filter(x=>(x.present||[]).includes(id)).length;
-  pays.sort((a,b)=>b.id.localeCompare(a.id)); const pNow=pays.find(p=>p.id===mo); const st=payStatus(pNow);
+  pays.sort((a,b)=>b.id.localeCompare(a.id)); const pNow=pays.find(p=>p.id===mo); const st=payStatus(pNow); const amtOK=S.role==="coach"||!CONFIG.hidePrices;
   const wins=t.filter(x=>x.result==="Ялсан").length;
   const lastW=w[0], lastM=m[0];
   el.innerHTML=`${levelCard(lvTot, mrows[mpos], mpos, dv)}<div class="grid stats">
@@ -1239,10 +1249,10 @@ async function tabOverview({id,a,el}){
     <div class="panel stat"><b>${t.length?wins+"–"+(t.length-wins):"—"}</b><span>Тулаан: ялалт–ялагдал</span></div>
     <div class="panel stat"><b>${ex[0]?esc(ex[0].toBelt):"—"}</b><span>Сүүлийн шалгалт${ex[0]?(ex[0].pass?" (тэнцсэн)":" (тэнцээгүй)"):""}</span></div>
     ${CONFIG.trackAttendance?`<div class="panel stat"><b>${came}${mAtt.length?" / "+mAtt.length:""}</b><span>Энэ сарын ирц</span></div>`:""}
-    ${CONFIG.trackPayments?`<div class="panel stat"><b><span class="chip ${st[1]}" style="font-size:.95rem">${st[0]}</span></b><span>Энэ сарын төлбөр${pNow&&+pNow.amount<+pNow.expected?`, үлдэгдэл ${fmt(pNow.expected-pNow.amount)}₮`:""}</span></div>`:""}
+    ${CONFIG.trackPayments?`<div class="panel stat"><b><span class="chip ${st[1]}" style="font-size:.95rem">${st[0]}</span></b><span>Энэ сарын төлбөр${amtOK&&pNow&&+pNow.amount<+pNow.expected?`, үлдэгдэл ${fmt(pNow.expected-pNow.amount)}₮`:""}</span></div>`:""}
   </div>
-  ${CONFIG.trackPayments&&pays.length?`<section class="sec" style="margin-top:18px"><h3>Төлбөрийн түүх</h3><div class="tbl-wrap"><table style="min-width:0"><thead><tr><th>Сар</th><th class="num">Төлсөн</th><th>Төлөв</th></tr></thead><tbody>
-    ${pays.slice(0,6).map(p=>{const s2=payStatus(p); return `<tr><td>${esc(p.id)}</td><td class="num">${fmt(+p.amount||0)}₮ / ${fmt(+p.expected||0)}₮</td><td><span class="chip ${s2[1]}">${s2[0]}</span></td></tr>`;}).join("")}</tbody></table></div></section>`:""}
+  ${CONFIG.trackPayments&&pays.length?`<section class="sec" style="margin-top:18px"><h3>Төлбөрийн түүх</h3><div class="tbl-wrap"><table style="min-width:0"><thead><tr><th>Сар</th>${amtOK?`<th class="num">Төлсөн</th>`:""}<th>Төлөв</th></tr></thead><tbody>
+    ${pays.slice(0,6).map(p=>{const s2=payStatus(p); return `<tr><td>${esc(p.id)}</td>${amtOK?`<td class="num">${fmt(+p.amount||0)}₮ / ${fmt(+p.expected||0)}₮</td>`:""}<td><span class="chip ${s2[1]}">${s2[0]}</span></td></tr>`;}).join("")}</tbody></table></div></section>`:""}
   <section class="sec" style="margin-top:22px"><h3>Сүүлийн сэтгэлзүйн дүн</h3>${lastM?mentalBars(lastM.scores)+`<p class="small muted">${esc(lastM.date)}, ${esc(lastM.context)}</p>`:`<div class="empty">Асуулга бөглөөгүй байна.</div>`}</section>`;
 }
 
@@ -2566,6 +2576,7 @@ function pushState(){
   return Notification.permission==="granted"&&localStorage.getItem("aldar-push")?"on":Notification.permission==="denied"?"denied":"off";
 }
 function pushBox(){
+  if(!PUSH_ON) return "";
   const st=pushState();
   const msg={on:"Энэ утсанд мэдэгдэл ирнэ ✓",off:"Төлбөр, хичээл орохгүй өдөр зэрэг мэдэгдлийг утсандаа авах уу?",denied:"Мэдэгдлийг хориглосон байна. Утасныхаа тохиргоонд энэ сайтын мэдэгдлийг зөвшөөрнө үү.",
     ios:"iPhone дээр: Safari-ийн доод талын Share (⬆) товч → \"Add to Home Screen\" дарж нүүр дэлгэцэндээ нэмээд, тэндээс нээгээд энд дахин орно уу.",no:"Энэ хөтөч мэдэгдэл дэмжихгүй байна."}[st];
@@ -2596,6 +2607,9 @@ async function viewNews(app){
     try{ const r=await notifyApi.send({title:d.title,body:d.body,classId:d.classId||null}); toast(`Илгээлээ${r.sent!=null?": "+r.sent+" утсанд":""}`); viewNews(app); }
     catch(err){ b.disabled=false; toast("Илгээж чадсангүй: "+(err.message||err)); } };
 }
+let PUSH_ON=true;
+// QPay төлөх хуудас: сервер суусан, үнэ нуугаагүй үед л (демо горимд үргэлж)
+const PAY_ON=()=>!CONFIG.hidePrices&&(CONFIG.serverReady||!CONFIG.firebase?.apiKey);
 function demoNotifyApi(){
   return {
     enable: async()=>{ localStorage.setItem("aldar-push-demo","1"); },

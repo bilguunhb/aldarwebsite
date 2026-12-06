@@ -42,8 +42,9 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 ### Other features already live
 Exam result delete buttons; "Алдар түвшин" yearly points levels (0/30/80/160/280/450, reset on 1 January) and monthly leaderboard; YouTube event tagging, match report (scoreboard, timeline linked to the video, body map); "Сургалт" page (`courses/{c}/lessons/{l}`, YouTube lessons in sets, athletes mark lessons as seen in `athletes/{id}/meta/learn`).
 
-## Анги, Ирц, Төлбөр, QPay (branch `claude/classes`, not published yet)
-Owner said: prepare everything, publish only when he says "нийтэл". Keep this work off `main` until then.
+## Анги, Ирц, Төлбөр, QPay (published to `main` 2026-12-06)
+- `CONFIG.hidePrices: true` (owner, 2026-12-06): prices and payment amounts are hidden from athletes, parents and guests (menus #fees #pfees #qpay hidden and redirected; overview shows payment status only). Coaches see everything. Set false to show prices again.
+- `CONFIG.serverReady: false`: Cloud Functions are not deployed yet, so the QPay pay page stays hidden and coach announcements are written straight to `announcements` (rules allow coach create) without phone push. Set true after `firebase deploy --only functions`.
 - `#classes` (coach): classes/{id} {name, desc, coaches, hall, type, durationMin, capacity, sessions, startDate, endDate, days{mon..sun:"hh:mm"}, prices[{unit month|count|day, n, price}], free, qpay, showPrice, open, members[], past[], offDays[{date,note}], order}.
 - `CONFIG.trackAttendance/trackPayments` are now true. Ирц tabs follow the classes meeting that weekday; Төлбөр expected = child's class "1 сар" price, else belt fee; grouped by class.
 - Owner decision: **payments only by QPay, no bank transfers.** `#qpay` (athlete, parent): pick class + package -> `qpayCreate` -> QR + bank app links, polls `qpayCheck`. On payment the server adds the child to the class, writes `athletes/{id}/payments/{YYYY-MM}` (method QPay; an "N сар" package covers N unpaid months from this month), `passes/{inv}` for count/day packages, and a `notifications` doc shown to coaches on Төлбөр.
