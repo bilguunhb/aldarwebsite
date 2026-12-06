@@ -59,7 +59,7 @@ Owner said: prepare everything, publish only when he says "нийтэл". Keep t
 
 ## Next tasks (agreed with the owner, in order)
 1. ~~Bring the files in~~ done 2026-12-06.
-2. aldartkd.mn (checked 2026-12-06): apex A 75.2.60.5 works on Netlify with a valid Let's Encrypt cert; Firebase authorized domains already include aldartkd.mn and www.aldartkd.mn. Still missing: DNS for `www` (CNAME www -> aldar-taekwondo.netlify.app at Датаком), and in Netlify set aldartkd.mn as the primary domain (netlify.app still answers 200 instead of redirecting) and add www so the cert covers it.
+2. aldartkd.mn (checked 2026-12-06): apex A 75.2.60.5 works on Netlify with a valid Let's Encrypt cert; Firebase authorized domains already include aldartkd.mn and www.aldartkd.mn. Owner set (2026-12-06): Датаком CNAME www -> aldar-taekwondo.netlify.app; Netlify primary domain aldartkd.mn, alias www.aldartkd.mn (redirects to primary). www was not resolving yet right after (DNS TTL 7200): recheck that www resolves and the cert covers it.
 3. QPay payments: owner wants parents to pay monthly fees by QPay instead of the 150 000₮/month app he uses now. He may use a personal bank merchant account (bank QPay merchant contract). Start with showing his merchant QR + payment reference and a coach "Төлсөн" button; full automatic confirmation needs QPay's API (invoice + callback) and a server function.
 4. Messages to parents (announcements, payment reminders): web push or SMS gateway, not started.
 5. Automatic YouTube fight analysis (download video, read the scoreboard with Claude vision, build the report): needs a small server and a Claude API key in the owner's name; he has not approved the monthly cost yet. Ask before starting.
