@@ -327,6 +327,7 @@ details.add summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rcmp-r{margin:8px 0}.rcmp-r>span{font-size:.85rem;font-weight:600}.rcmp .bar{grid-template-columns:52px 1fr 34px}.rcmp small{color:var(--muted)}.fill.coachf{background:var(--red)}
 .prog{width:100%;height:auto;color:var(--ink);display:block}.prog-x{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.prog-x div{display:grid;max-width:33%}
 .tips{border-left:4px solid var(--ok)}.rep summary{cursor:pointer}.reptxt{white-space:pre-wrap;font:inherit;font-size:.9rem;background:var(--bg,#F4F5F7);padding:12px;border-radius:8px;margin:10px 0}
+.dvh td{background:var(--line,#E6E9F0)}
 </style>
 </head>
 <body>
@@ -2868,6 +2869,16 @@ function medalTable(title, keys, groupOf, entries){
     ${rows.map(r=>`<tr><td><b>${esc(r.k)}</b></td><td class="num">${r.n}</td><td class="num">${r.g}</td><td class="num">${r.s}</td><td class="num">${r.b}</td><td class="num"><b>${r.t}</b></td><td class="num">${Math.round(r.t/r.n*100)}%</td></tr>`).join("")}
     <tr><td><b>Нийт</b></td><td class="num">${tot.n}</td><td class="num">${tot.g}</td><td class="num">${tot.s}</td><td class="num">${tot.b}</td><td class="num"><b>${tot.t}</b></td><td class="num">${tot.n?Math.round(tot.t/tot.n*100):0}%</td></tr></tbody></table></div></div>`;
 }
+// Насны ангилал бүрийн дотор A / B / C ангиллаар медаль, дэд нийт, бүх нийт
+function divClsMedals(E){
+  const td=r=>`<td class="num">${r.n}</td><td class="num">${r.g}</td><td class="num">${r.s}</td><td class="num">${r.b}</td><td class="num"><b>${r.t}</b></td>`;
+  const body=DIVS.map(d=>{ const Ed=E.filter(e=>e.ageDiv===d); if(!Ed.length) return "";
+    const sub=CLS.map(c=>({c,...medalRow(Ed.filter(e=>e.cls===c))})).filter(r=>r.n);
+    return `<tr class="dvh"><td><b>${esc(d)}</b></td>${td(medalRow(Ed))}</tr>${sub.map(r=>`<tr><td style="padding-left:22px">${esc(d)} ${r.c}</td>${td(r)}</tr>`).join("")}`; }).join("");
+  if(!body) return "";
+  return `<div class="panel" style="margin-top:14px"><h3>Медаль: насны ангилал × A / B / C</h3><div class="tbl-wrap" style="border:0"><table style="min-width:0"><thead><tr><th></th><th class="num">Оролцоо</th><th class="num">🥇</th><th class="num">🥈</th><th class="num">🥉</th><th class="num">Нийт</th></tr></thead><tbody>
+    ${body}<tr class="dvh"><td><b>Нийт медаль</b></td>${td(medalRow(E))}</tr></tbody></table></div></div>`;
+}
 function crossTable(title, rowsK, colsK, rowOf, colOf, items, cell){
   return `<div class="panel"><h3>${title}</h3><div class="tbl-wrap" style="border:0"><table style="min-width:0"><thead><tr><th></th>${colsK.map(c=>`<th class="num">${esc(c)}</th>`).join("")}<th class="num">Нийт</th></tr></thead><tbody>
     ${rowsK.map(r=>{ const its=items.filter(x=>rowOf(x)===r); if(!its.length) return ""; return `<tr><td><b>${esc(r)}</b></td>${colsK.map(c=>`<td class="num">${cell(its.filter(x=>colOf(x)===c))||"·"}</td>`).join("")}<td class="num"><b>${cell(its)}</b></td></tr>`; }).join("")}
@@ -2912,7 +2923,7 @@ async function viewReport(app){
       <div class="grid stats">
         <div class="panel stat"><b>${C.length}</b><span>Тэмцээн</span></div>
         <div class="panel stat"><b>${uniq}</b><span>Оролцсон тамирчин (${E.length} оролцоо)</span></div>
-        <div class="panel stat"><b>${T.t}</b><span>Медаль: 🥇${T.g} 🥈${T.s} 🥉${T.b}</span></div>
+        <div class="panel stat"><b>${T.t}</b><span>Нийт медаль: 🥇${T.g} 🥈${T.s} 🥉${T.b}</span></div>
         <div class="panel stat"><b>${teamTop.length}</b><span>Багийн дүнгээр 1–3-р байр</span></div>
       </div>
       ${ins.length?`<div class="panel" style="margin-top:14px"><h3>Дүгнэлт</h3>${ins.map(x=>`<p class="small" style="margin:.35em 0">• ${x}</p>`).join("")}</div>`:""}
@@ -2925,7 +2936,7 @@ async function viewReport(app){
         ${medalTable("Ангиллаар (A / B / C)", CLS, e=>e.cls, E)}
         ${medalTable("Насны ангиллаар", DIVS, e=>e.ageDiv, E)}
       </div>
-      ${E.length?`<div style="margin-top:14px">${crossTable("Медаль: нас × ангилал", DIVS, CLS, e=>e.ageDiv, e=>e.cls, E, its=>medalRow(its).t)}</div>`:""}
+      ${divClsMedals(E)}
       ${top.length?`<div class="panel" style="margin-top:14px"><h3>Шилдэг медальтнууд</h3>${top.map((m,i)=>`<p class="small" style="margin:.3em 0">${i+1}. <b>${esc(m.name)}</b> — ${m.g?"🥇"+m.g+" ":""}${m.s?"🥈"+m.s+" ":""}${m.b?"🥉"+m.b:""}</p>`).join("")}</div>`:""}
       <h3 style="margin-top:22px">Клубын бүрэлдэхүүн (одоогийн ${roster.length} тамирчин)</h3>
       <div class="grid">
@@ -2941,7 +2952,9 @@ async function viewReport(app){
     if(teamTop.length) L.push(`Багийн дүнгээр ${teamTop.length} удаа эхний гуравт орсон.`);
     L.push("","Тэмцээн бүрээр:"); C.forEach(c=>{ const r=medalRow(allEnt[c.id]); L.push(`- ${c.date} ${c.name}: ${r.n} оролцоо, ${r.g} алт, ${r.s} мөнгө, ${r.b} хүрэл${c.teamPlace?`, багийн дүнгээр ${c.teamPlace}-р байр`:""}`); });
     L.push("","Ангиллаар:"); byCls.forEach(r=>L.push(`- ${r.k} ангилал: ${r.n} оролцоо, ${r.g} алт, ${r.s} мөнгө, ${r.b} хүрэл`));
-    L.push("","Насны ангиллаар:"); byDiv.forEach(r=>L.push(`- ${r.k}: ${r.n} оролцоо, ${r.g} алт, ${r.s} мөнгө, ${r.b} хүрэл`));
+    L.push("","Насны ангиллаар (A / B / C):"); byDiv.forEach(r=>{ L.push(`- ${r.k}: ${r.n} оролцоо, ${r.t} медаль (${r.g} алт, ${r.s} мөнгө, ${r.b} хүрэл)`);
+      CLS.forEach(c=>{ const x=medalRow(E.filter(e=>e.ageDiv===r.k&&e.cls===c)); if(x.n) L.push(`    ${r.k} ${c}: ${x.n} оролцоо, ${x.t} медаль (${x.g} алт, ${x.s} мөнгө, ${x.b} хүрэл)`); }); });
+    L.push("",`НИЙТ МЕДАЛЬ: ${T.t} (${T.g} алт, ${T.s} мөнгө, ${T.b} хүрэл)`);
     L.push("",`Клубын бүрэлдэхүүн: ${roster.length} тамирчин (${DIVS.map(k=>`${k} ${roster.filter(a=>a.div===k).length}`).join(", ")}).`);
     summaryText=L.join("\n");
     csvRows=[["Огноо","Тэмцээн","Тамирчин","Насны ангилал","Бүс","Ангилал","Жин","Дүн","Багийн байр"],...E.map(e=>[e.comp.date,e.comp.name,e.name,e.ageDiv,e.belt,e.cls,e.weightCat||"",e.place||"",e.comp.teamPlace||""])];
