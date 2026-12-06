@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бүсний шалгалт, Алдар Таеквондо</title>
+<meta name="theme-color" content="#14213D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Бүсний шалгалт">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0F4;--surface:#FFFFFF;--ink:#14213D;--muted:#5B6478;--line:#D5DAE3;
+  --hong:#C8102E;--chung:#1F4EA8;--ok:#0F7B4B;--bad:#C8102E;--wait:#8A6A1F;--chip:#E3E7EE;--onacc:#FFFFFF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1422;--surface:#172035;--ink:#E8ECF4;--muted:#98A2B8;--line:#2A3552;
+    --hong:#F0485F;--chung:#5B8BEA;--ok:#3DC48A;--bad:#F0485F;--wait:#D4B46A;--chip:#212C45;--onacc:#0E1422;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1422;--surface:#172035;--ink:#E8ECF4;--muted:#98A2B8;--line:#2A3552;
+  --hong:#F0485F;--chung:#5B8BEA;--ok:#3DC48A;--bad:#F0485F;--wait:#D4B46A;--chip:#212C45;--onacc:#0E1422;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:16px 16px 180px}
+@media (min-width:960px){main{max-width:1100px}.fin,.verdict{max-width:1100px}}
+h1,h2,.display{font-family:"Unbounded","Golos Text",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:1.3rem;margin:4px 0 2px}
+h2{font-size:1rem;margin:26px 0 10px}
+p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--chung);outline-offset:2px}
+.sub{color:var(--muted);font-size:.9rem}
+.empty{color:var(--muted);text-align:center;padding:36px 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:1rem}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.primary{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;font-size:1rem}
+.ghost{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:.9rem}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.9rem;padding:6px 0}
+.back{background:none;border:0;color:var(--muted);padding:4px 0;font-size:.95rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* belt ribbon: the signature element */
+.ribbon{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:10px 0 4px;border:1px solid var(--line)}
+.ribbon span{flex:1}
+.ribbon .knot{flex:0 0 22px;background:var(--bg);position:relative}
+.ribbon .knot::after{content:"";position:absolute;inset:3px 7px;border-radius:2px;background:var(--line)}
+.beltdot{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px}
+
+/* exam list */
+.elist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.eitem{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.eitem .t{font-weight:600}
+.edel{flex:none;width:52px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--bad);font-size:1.15rem;cursor:pointer}
+.edel:hover{border-color:var(--bad)}
+.eitem .m{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-top:2px}
+
+/* checks */
+.checks{display:grid;gap:6px}
+.chk{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:0;color:var(--ink);font-size:.95rem}
+.chk input{width:20px;height:20px;padding:0;margin:0;accent-color:var(--ink)}
+.chk small{color:var(--muted);display:block;font-size:.78rem}
+.seg{display:grid;gap:8px;grid-template-columns:repeat(5,1fr)}
+.opt{padding:10px 4px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-weight:500;min-height:48px}
+.opt.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+
+/* judge picker */
+.judges{display:flex;gap:6px;overflow-x:auto;margin:6px 0 0}
+.jchip{flex:1 0 auto;min-width:84px;padding:9px 8px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:.88rem;white-space:nowrap}
+.jchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* summary */
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.tally div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tally b{display:block;font-family:"Unbounded",sans-serif;font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.tally span{font-size:.8rem;color:var(--muted)}
+.tally .p b{color:var(--ok)} .tally .f b{color:var(--bad)} .tally .w b{color:var(--wait)}
+
+/* athlete rows */
+.alist{list-style:none;margin:0;padding:0}
+.arow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.arow button.open{all:unset;cursor:pointer;display:block}
+.arow .n{font-weight:600}
+.arow .d{font-size:.8rem;color:var(--muted)}
+.num{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem}
+.badge{font-size:.8rem;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;text-align:center}
+.badge.pass{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.badge.fail{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.badge.wait{background:var(--chip);color:var(--muted)}
+.mine{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:6px;vertical-align:1px}
+
+/* scoring */
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.who{font-family:"Unbounded",sans-serif;font-weight:700;font-size:1.2rem;line-height:1.2}
+.score{text-align:right;line-height:1}
+.score .big{font-family:"Unbounded",sans-serif;font-weight:700;font-size:2.4rem;font-variant-numeric:tabular-nums}
+.score .lbl{display:block;font-size:.78rem;color:var(--muted);margin-top:4px}
+.crit{padding:14px 0;border-bottom:1px solid var(--line)}
+.crit .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.crit .h b{font-weight:600}
+.crit .h small{color:var(--muted);font-size:.8rem}
+.crit .v{font-family:"Unbounded",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.crit .v.low{color:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.pad button{padding:12px 0;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);font-weight:600;font-variant-numeric:tabular-nums;min-height:46px}
+.pad button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pad button.under{border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+@media (max-width:420px){.pad{grid-template-columns:repeat(5,1fr)}}
+
+/* results table */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:.78rem;vertical-align:bottom;white-space:normal;min-width:56px}
+th:nth-child(2),td:nth-child(2){text-align:left;position:sticky;left:0;background:var(--surface)}
+tr:last-child td{border-bottom:0}
+td.low{color:var(--bad);font-weight:600}
+td.tot{font-weight:700}
+
+/* footer */
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
+.fin{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 1.5fr;gap:8px;padding:10px 16px}
+.fin button{padding:15px 8px;border-radius:12px;font-weight:700;font-size:1rem;border:0}
+.fin .prev{background:var(--chip);color:var(--ink)}
+.fin .next{background:var(--ink);color:var(--bg)}
+.verdict{max-width:640px;margin:0 auto;padding:10px 16px 0;display:flex;justify-content:space-between;align-items:center;font-size:.9rem}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9rem;z-index:20;max-width:90vw}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:6px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<style>
+.addrow{display:grid;grid-template-columns:1fr 132px;gap:8px}
+.addrow + .primary{margin-top:10px}
+.bgroup{display:flex;align-items:center;gap:8px;margin:22px 0 4px;font-weight:600}
+.bgroup .sub{font-weight:400}
+.mat{margin-top:12px}
+.mat dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:.93rem}
+.mat dt{color:var(--muted);white-space:nowrap}
+.mat dd{margin:0;white-space:pre-line}
+.mat .off{opacity:.45}
+.mt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mt b{font-family:"Unbounded",sans-serif;font-size:.95rem}
+.medit{display:grid;gap:10px;margin-top:10px}
+.medit textarea{min-height:64px}
+.medit .chk{background:transparent;border:0;padding:0}
+.crit .mtext{color:var(--muted);font-size:.85rem;margin:-2px 0 8px;white-space:pre-line}
+.beltsel{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:2px;font-size:.85rem;color:var(--muted)}
+</style>
+<style>
+.home{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.home button{padding:16px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;text-align:left;min-height:64px}
+.home button.main{grid-column:1/-1;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.home small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.home button.main small{color:inherit;opacity:.75}
+.arow{grid-template-columns:28px 1fr auto auto}
+.fee{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:5px 9px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.fee.on{background:var(--ok);border-color:var(--ok);color:var(--onacc)}
+.hits{list-style:none;margin:6px 0 0;padding:0}
+.hits button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;padding:10px 4px;border-bottom:1px solid var(--line)}
+.hits .sub{font-size:.8rem}
+.qa{list-style:none;margin:0;padding:0}
+.qa li{display:grid;grid-template-columns:22px 1fr 88px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.qa .yn{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.qa .yn button{padding:9px 0;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);font-weight:700}
+.qa .yn .y.on{background:var(--ok);border-color:var(--ok);color:var(--onacc)}
+.qa .yn .n.on{background:var(--bad);border-color:var(--bad);color:var(--onacc)}
+.agechip{display:inline-block;white-space:nowrap;font-size:.72rem;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--muted);margin-left:6px;vertical-align:1px;font-weight:500}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.agerow{display:grid;grid-template-columns:1fr 64px 64px 36px;gap:6px;align-items:center;margin-top:6px}
+.agerow input{padding:10px}
+.qin{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:center;margin-top:6px}
+.qin input{padding:9px}
+.msg{white-space:pre-wrap;font-size:.9rem;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.tw .cert{border:1px solid var(--line);background:transparent;border-radius:8px;padding:4px 8px;font-size:.78rem}
+</style>
+<style>
+.grow{padding:12px 0;border-bottom:1px solid var(--line)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.gh .v{font-family:"Unbounded",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.gh .v.low{color:var(--bad)}
+.pad.sm{grid-template-columns:repeat(10,1fr);gap:3px}
+.pad.sm button{min-height:40px;padding:8px 0;font-size:.9rem;border-radius:8px}
+.step{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;text-align:center}
+.step button{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font-size:1.3rem;font-weight:700}
+</style>
+
+<style>
+.sendbtn{display:inline-block;padding:11px 14px;border-radius:10px;background:var(--ok);color:var(--onacc);font-weight:700;text-decoration:none;font-size:.92rem;white-space:nowrap}
+.sendbtn.done{background:var(--chip);color:var(--ink)}
+</style>
+<style>
+.topcard{margin:12px 0 4px;border-color:#E0B100;background:color-mix(in srgb,#F2C200 9%,var(--surface))}
+.toprow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line);font-size:.92rem}
+.cup{margin-left:6px}
+tr.toptr td{background:color-mix(in srgb,#F2C200 12%,var(--surface))}
+</style>
+<style>
+.pad.m5,.pad.sm.m5{grid-template-columns:repeat(5,1fr)}
+.pad.m3,.pad.sm.m3{grid-template-columns:repeat(3,1fr)}
+.pad.sm.m10{grid-template-columns:repeat(10,1fr)}
+.pad.m5 button{min-height:48px}
+.irow{margin-top:10px}
+.irow .gh span:first-child{font-size:.95rem}
+.msec{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.msec.edit{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.mitems{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mitems span{background:var(--chip);border-radius:8px;padding:5px 9px;font-size:.88rem}
+.mitems small{color:var(--muted)}
+.itrow{display:grid;grid-template-columns:1fr 84px 36px;gap:6px;align-items:center;margin-top:6px}
+.itrow input,.itrow select{padding:9px}
+.xbtn{border:0;background:transparent;font-size:1.3rem;color:var(--muted);width:36px;height:36px}
+</style>
+<style>
+.sendbox{display:grid;gap:6px}
+.sendbox .sendbtn{text-align:center;display:block}
+</style>
+<style>
+.login{max-width:420px;margin:12vh auto 0;text-align:center}
+.login .ribbon{margin:0 auto 18px;max-width:220px}
+.loginmsg{background:var(--chip);border-radius:10px;padding:10px 12px;margin:14px 0 0;font-size:.9rem;text-align:left}
+</style>
+</head>
+<body>
+<main id="app"><p class="empty">Ачааллаж байна…</p></main>
+<div id="foot"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+/* ================= constants ================= */
+const BELTS=[
+ {k:'yellow',from:'Цагаан',to:'Шар',fc:'#FFFFFF',c:'#F2C200'},
+ {k:'green',from:'Шар',to:'Ногоон',fc:'#F2C200',c:'#2E9E4F'},
+ {k:'blue',from:'Ногоон',to:'Цэнхэр',fc:'#2E9E4F',c:'#1F4EA8'},
+ {k:'red',from:'Цэнхэр',to:'Улаан',fc:'#1F4EA8',c:'#C8102E'},
+ {k:'black',from:'Улаан',to:'Хар',fc:'#C8102E',c:'#1B1B1B'}
+];
+const HELD=['Цагаан','Шар','Ногоон','Цэнхэр','Улаан','Хар'];
+const DEFQ=['Таеквондо аль улсаас гаралтай вэ?','"Таеквондо" гэдэг үг ямар утгатай вэ?','Таеквондогийн дэлхийн төв Кукивон хаана байдаг вэ?','Таеквондо хэдэн оноос олимпийн төрөл болсон бэ?','Одоо ямар бүстэй вэ, дараагийн бүс ямар өнгөтэй вэ?','Цагаан бүс юуг илэрхийлдэг вэ?','Солонгосоор 1–10 хүртэл тоолно уу.','Заалд орохдоо болон гарахдаа юу хийдэг вэ?','Таеквондочинд ямар ёс зүй байх ёстой вэ?','Манай клубийн нэр, дасгалжуулагчийн нэрийг хэлнэ үү.'];
+const N3=(b,o,z)=>({baga:b,osvor:o,zaluu:z});
+const sec=(k,name,note,norms,items)=>({k,name,note:note||'',norms:norms||{},items:items.map((x,i)=>({k:k+(i+1),label:x[0],max:x[1]}))});
+const Q5='Хурд, хүч, техник, уян хатан, өөртөө итгэлтэй байдал';
+const STR=[['Гар дээр',5],['Сууж босох',5],['Хэвлий таталт',5]];
+const flex=m=>sec('flex','Уян хатан',null,null,[['А суулт 10 сек',5],['Б суулт 10 сек',5],['Мост уналт '+m+' сек',5]]);
+const DEFMAT={
+ yellow:{pass:30,sections:[
+  sec('kibon','Кибон',null,null,[['Кибон 1',5],['Кибон 2',5],['Кибон 3',5]]),
+  sec('kick','Үндсэн өшиглөлт, өвдөг өндөр, степ',Q5,null,[['Степ',5],['Толёчаги',5],['Өвдөг өндөр',5]]),
+  sec('str','Хүч, 1 мин','С.б = сууж босох',N3('20, С.б 15','30, С.б 25','40, С.б 35'),STR),
+  sec('flex','Уян хатан','30 сек',null,[['А суулт 10 сек',5],['Б суулт 10 сек',5],['Мост уналт 10 сек',5]]),
+  sec('speed','Хурд',null,N3('10–15','15–20','20–25'),[['Конус 30 сек',5]])]},
+ green:{pass:45,sections:[
+  sec('poom','Пүмсэ',null,null,[['Пүмсэ 1',10],['Пүмсэ 2',10]]),
+  sec('kick','Үндсэн өшиглөлт',Q5,null,[['Ан',5],['Пакет',5],['Жики',5],['Парамбай',5]]),
+  sec('str','Хүч, 1 мин','С.б = сууж босох',N3('25, С.б 20','35, С.б 25','45, С.б 30'),STR),
+  flex(15),
+  sec('speed','Хурд, 30 сек',null,N3('12–17','17–22','22–25'),[['Конус',5],['Балчаги',5]]),
+  sec('bal','Тэнцвэр, хөл барилт',null,N3('30–40 сек','40–50 сек','50–70 сек'),[['2 хөл дээр',5]])]},
+ blue:{pass:50,sections:[
+  sec('poom','Пүмсэ',null,null,[['Пүмсэ 3',10],['Пүмсэ 4',10]]),
+  sec('kick','Үндсэн өшиглөлт',Q5,null,[['Роно жики',5],['Кура чаги',5],['Юб чаги',5]]),
+  sec('str','Хүч, 1 мин','С.б = сууж босох. 1 хөл дээр 5 удаа сууж босох.',N3('30, С.б 25','40, С.б 30','50, С.б 35'),STR),
+  flex(20),
+  sec('speed','Хурд',null,N3('14–19','19–24','24–29'),[['Б',5],['К',5]]),
+  sec('bal','Тэнцвэр, хөл барилт',null,N3('50–60 сек','60–70 сек','70–80 сек'),[['2 хөл',5]])]},
+ red:{pass:60,sections:[
+  sec('poom','Пүмсэ',null,null,[['Пүмсэ 5',10],['Пүмсэ 6',10]]),
+  sec('basic','Үндсэн суулт, цохилт, хамгаалалт','Хүч, техник, өөртөө итгэлтэй байдал',null,[['Цохилт, суулт',5]]),
+  sec('kick','Үндсэн + баличаги өшиглөлт, тулаан, холболт',Q5,null,[['W',5],['Дичаги',5],['Тонн',5],['ХЭЧҮ',5]]),
+  sec('str','Хүч, 1 мин','С.б = сууж босох. 1 хөл дээр 10 удаа сууж босох.',N3('35, С.б 30','45, С.б 35','55, С.б 40'),STR),
+  flex(25),
+  sec('speed','Хурд',null,N3('16–21','21–26','26–31'),[['Б',5],['К',5]]),
+  sec('bal','Тэнцвэр, хөл барилт',null,N3('70 сек','80 сек','90 сек'),[['2 хөл',5]])]},
+ black:{pass:60,sections:[
+  sec('poom','Пүмсэ',null,null,[['Пүмсэ 7',10],['Пүмсэ 8',10]]),
+  sec('basic','Үндсэн суулт, цохилт, хамгаалалт','Хүч, техник, өөртөө итгэлтэй байдал',null,[['Цохилт, суулт',5]]),
+  sec('kick','Үндсэн + баличаги өшиглөлт, тулаан, холболт',Q5,null,[['W',5],['Дичаги',5],['Тонн',5],['ХЭЧҮ',5]]),
+  sec('str','Хүч, 1 мин','С.б = сууж босох',N3('35, С.б 30','45, С.б 35','55, С.б 40'),STR),
+  flex(25),
+  sec('speed','Хурд',null,N3('16–21','21–26','26–31'),[['Б',5],['К',5]]),
+  sec('bal','Тэнцвэр, хөл барилт',null,N3('70 сек','80 сек','90 сек'),[['2 хөл',5]])]}
+};
+const DEFSET={ages:[{k:'baga',name:'Бага нас',min:6,max:11},{k:'osvor',name:'Өсвөр',min:12,max:14},{k:'zaluu',name:'Залуучууд',min:15,max:17}],fees:{yellow:40000,green:50000,blue:60000,red:70000,black:0}};
+
+/* ================= helpers ================= */
+const belt=k=>BELTS.find(b=>b.k===k)||BELTS[0];
+const bIdx=k=>Math.max(0,BELTS.findIndex(b=>b.k===k));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=n=>(Math.round(n*10)/10).toString();
+const money=n=>(Number(n)||0).toLocaleString('en-US')+'₮';
+const bname=b=>b.from+' → '+b.to;
+const dots=b=>'<span class="beltdot" style="background:'+b.fc+'"></span><span class="beltdot" style="background:'+b.c+'"></span>';
+const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+const S={view:'list',exams:[],scores:{},mats:{},roster:[],set:null,examId:null,athId:null,rid:null,mode:'local',ready:false,sort:'order',draft:null,matSel:'yellow',matEdit:null,setEdit:null,lastBelt:'yellow',from:'list',msgFor:null,gIdx:0,gStep:0,nfilter:'done'};
+let db=null,dl=null;
+const app=document.getElementById('app'),foot=document.getElementById('foot');
+const settings=()=>{const s=S.set||{};return {ages:(s.ages&&s.ages.length)?s.ages:DEFSET.ages,fees:Object.assign({},DEFSET.fees,s.fees||{})}};
+
+/* ================= storage ================= */
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function saveLocal(){if(S.mode==='local')lsSet('beltexam:data',{exams:S.exams,scores:S.scores,mats:S.mats,roster:S.roster,set:S.set})}
+function myJudge(id){return lsGet('beltexam:judge:'+id,1)}
+function setMyJudge(id,j){lsSet('beltexam:judge:'+id,j)}
+function dbErr(e){toast('Хадгалж чадсангүй ('+(e&&e.code||'алдаа')+'). Дахин оролдоно уу.')}
+async function dset(col,id,data){if(S.mode==='db'){try{await db.collection(col).doc(id).set(data)}catch(e){dbErr(e)}}else saveLocal()}
+async function ddel(col,id){if(S.mode==='db'){try{await db.collection(col).doc(id).delete()}catch(e){dbErr(e)}}else saveLocal()}
+function sortExams(){S.exams.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0))}
+function sortRoster(){S.roster.sort((a,b)=>String(a.name).localeCompare(String(b.name),'mn'))}
+async function putExam(ex){const i=S.exams.findIndex(e=>e.id===ex.id);if(i>=0)S.exams[i]=ex;else S.exams.push(ex);sortExams();const {id,...d}=ex;await dset('exams',id,d)}
+async function putRoster(r){const i=S.roster.findIndex(x=>x.id===r.id);if(i>=0)S.roster[i]=r;else S.roster.push(r);sortRoster();const {id,...d}=r;await dset('athletes',id,d)}
+async function putMat(k,m){S.mats[k]=m;await dset('materials',k,m)}
+async function putSet(s){S.set=s;await dset('settings','main',s)}
+async function removeExam(id){
+  S.exams=S.exams.filter(e=>e.id!==id);
+  const keys=Object.keys(S.scores).filter(k=>S.scores[k].examId===id);keys.forEach(k=>delete S.scores[k]);
+  await ddel('exams',id);if(S.mode==='db')for(const k of keys)await ddel('scores',k);
+}
+const pending={};
+function putScore(key,rec,now){
+  S.scores[key]=rec;if(S.mode!=='db'){saveLocal();return}
+  clearTimeout(pending[key]);
+  pending[key]=setTimeout(async()=>{delete pending[key];try{await db.collection('scores').doc(key).set(S.scores[key])}catch(e){dbErr(e)}},now?0:350);
+}
+async function delScore(key){delete S.scores[key];await ddel('scores',key)}
+
+/* ================= age & material ================= */
+function ageAt(by,date){const y=Number(by);if(!y)return null;return Number(String(date||today()).slice(0,4))-y}
+function ageGroup(by,date){const a=ageAt(by,date);if(a==null)return null;return settings().ages.find(g=>a>=Number(g.min||0)&&(g.max===''||g.max==null||a<=Number(g.max)))||null}
+const ageName=k=>{const g=settings().ages.find(x=>x.k===k);return g?g.name:''};
+function mat(b){
+  const m=S.mats[b];
+  if(m&&Array.isArray(m.sections)&&m.sections.length)return {pass:Number(m.pass)||0,sections:m.sections,qa:m.qa||{on:false,q:DEFQ.slice()}};
+  const d=DEFMAT[b]||DEFMAT.yellow;return {pass:d.pass,sections:d.sections,qa:{on:false,q:DEFQ.slice()}};
+}
+const matMax=m=>m.sections.reduce((t,s)=>t+s.items.reduce((u,i)=>u+(Number(i.max)||0),0),0)+(m.qa&&m.qa.on?m.qa.q.filter(q=>String(q).trim()).length:0);
+const items=m=>m.sections.flatMap(s=>s.items.map(it=>({sec:s,it})));
+
+/* ================= exam entries & scoring ================= */
+const aBelt=(ex,a)=>a.belt||'yellow';
+const aAge=(ex,a)=>{const g=ageGroup(a.by,ex.date);return g?g.k:null};
+function ordered(ex){
+  const ages=settings().ages.map(g=>g.k);const ai=k=>{const i=ages.indexOf(k);return i<0?99:i};
+  return ex.athletes.map((a,i)=>({a,i})).sort((x,y)=>bIdx(aBelt(ex,x.a))-bIdx(aBelt(ex,y.a))||ai(aAge(ex,x.a))-ai(aAge(ex,y.a))||x.i-y.i).map(x=>x.a);
+}
+const skey=(eid,aid,j)=>eid+'__'+aid+'__j'+j;
+const sheet=(ex,aid,j)=>(S.scores[skey(ex.id,aid,j)]||{}).s||{};
+const qaRec=(ex,aid)=>(S.scores[skey(ex.id,aid,'q')]||{}).q||{};
+const meta=(ex,aid)=>S.scores[skey(ex.id,aid,'m')]||{};
+function result(ex,a){
+  const m=mat(aBelt(ex,a)),its=items(m),avgs={},secSum={};let any=false,done=0,total=0;
+  for(let j=1;j<=ex.judges;j++){const s=sheet(ex,a.id,j);if(its.every(x=>s[x.it.k]!=null))done++}
+  const missing=[];
+  its.forEach(({sec,it})=>{const v=[];for(let j=1;j<=ex.judges;j++){const x=sheet(ex,a.id,j)[it.k];if(x!=null)v.push(x)}
+    if(v.length){any=true;avgs[it.k]=v.reduce((p,q)=>p+q,0)/v.length;total+=avgs[it.k];secSum[sec.k]=(secSum[sec.k]||0)+avgs[it.k]}else if(!missing.includes(sec.name))missing.push(sec.name)});
+  const qs=m.qa&&m.qa.on?m.qa.q.filter(q=>String(q).trim()):[];let qOk=0,qMarked=0;
+  if(qs.length){const r=qaRec(ex,a.id);qs.forEach((_,i)=>{if(r[i]!=null){qMarked++;if(r[i]===1)qOk++}});if(qMarked){any=true;total+=qOk}if(qMarked<qs.length)missing.push('Асуулт хариулт')}
+  total=Math.round(total*10)/10;const max=matMax(m);
+  let status='wait';if(!missing.length)status=total>=m.pass?'pass':'fail';
+  return {m,avgs,secSum,total,max,pass:m.pass,status,any,done,missing,qMode:qs.length>0,qOk,qN:qs.length,qMarked,qs};
+}
+const STAT={pass:'Тэнцсэн',fail:'Тэнцээгүй',wait:'Хүлээгдэж буй'};
+function normText(sec,ag){const t=ag&&sec.norms&&sec.norms[ag];return t?'Норм ('+esc(ageName(ag))+'): '+esc(t):''}
+
+/* ================= top scorers ================= */
+function tops(ex){
+  const g={};
+  ex.athletes.forEach(a=>{const r=result(ex,a);if(r.status!=='pass')return;const key=aBelt(ex,a)+'|'+aAge(ex,a);
+    if(!g[key]||r.total>g[key].total)g[key]={total:r.total,max:r.max,ids:[a.id],b:aBelt(ex,a),ag:aAge(ex,a)};else if(r.total===g[key].total)g[key].ids.push(a.id)});
+  return g;
+}
+const isTop=(ex,a,T)=>{const x=(T||tops(ex))[aBelt(ex,a)+'|'+aAge(ex,a)];return !!(x&&x.ids.includes(a.id))};
+const cup='<span class="cup" title="Бүлэгтээ хамгийн өндөр оноо">🏆</span>';
+function topsHtml(ex){
+  const T=tops(ex),keys=Object.keys(T);if(!keys.length)return '';
+  const ages=settings().ages.map(g=>g.k);
+  keys.sort((x,y)=>bIdx(T[x].b)-bIdx(T[y].b)||ages.indexOf(T[x].ag)-ages.indexOf(T[y].ag));
+  return '<div class="card topcard"><b>🏆 Шилдэг тамирчид</b><p class="sub" style="margin:2px 0 8px">Бүс, насны ангилал бүрт хамгийн өндөр оноо авч тэнцсэн</p>'+keys.map(k=>{const x=T[k],b=belt(x.b);return '<div class="toprow"><span>'+dots(b)+' '+b.to+ageChip(x.ag)+'</span><span><b>'+x.ids.map(id=>esc((ex.athletes.find(a=>a.id===id)||{}).name)).join(', ')+'</b> <span class="sub">'+fmt(x.total)+'/'+x.max+'</span></span></div>'}).join('')+'</div>';
+}
+
+/* ================= roster ================= */
+function history(rid){
+  const out=[];S.exams.forEach(ex=>ex.athletes.forEach(a=>{if(a.rid===rid)out.push({ex,a,r:result(ex,a)})}));
+  return out.sort((x,y)=>(y.ex.date||'').localeCompare(x.ex.date||''));
+}
+function heldOf(r){let h=Number(r.held)||0;history(r.id).forEach(x=>{if(x.r.status==='pass')h=Math.max(h,bIdx(aBelt(x.ex,x.a))+1)});return Math.min(h,5)}
+
+/* ================= shared bits ================= */
+function ribbon(b){return '<div class="ribbon" aria-hidden="true"><span style="background:'+b.fc+'"></span><span class="knot"></span><span style="background:'+b.c+'"></span></div>'}
+function beltOptions(sel){return BELTS.map(b=>'<option value="'+b.k+'"'+(b.k===sel?' selected':'')+'>'+bname(b)+'</option>').join('')}
+function heldOptions(sel){return HELD.map((h,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+h+' бүс</option>').join('')}
+const ageChip=k=>k?'<span class="agechip">'+esc(ageName(k))+'</span>':'';
+function tally(ex){let p=0,f=0,w=0;ex.athletes.forEach(a=>{const s=result(ex,a).status;s==='pass'?p++:s==='fail'?f++:w++});return {p,f,w}}
+function tallyHtml(t){return '<div class="tally"><div class="p"><b>'+t.p+'</b><span>Тэнцсэн</span></div><div class="f"><b>'+t.f+'</b><span>Тэнцээгүй</span></div><div class="w"><b>'+t.w+'</b><span>Хүлээгдэж буй</span></div></div>'}
+function pad(aid,key,max,v,small,label){
+  let h='';for(let n=1;n<=max;n++)h+='<button class="'+(v===n?'on':'')+'" data-act="pt" data-aid="'+aid+'" data-c="'+key+'" data-n="'+n+'" aria-pressed="'+(v===n)+'" aria-label="'+esc(label||'')+' '+n+'">'+n+'</button>';
+  return '<div class="pad'+(small?' sm':'')+' m'+max+'">'+h+'</div>';
+}
+function qaPad(aid,r){let h='';for(let n=0;n<=r.qN;n++)h+='<button class="'+(r.qMarked===r.qN&&r.qOk===n?'on':'')+'" data-act="qan" data-aid="'+aid+'" data-v="'+n+'">'+n+'</button>';return '<div class="pad sm" style="grid-template-columns:repeat('+(r.qN+1)+',1fr)">'+h+'</div>'}
+const scoreLine=r=>!r.any?'Оноо өгөөгүй':r.missing.length?'Дутуу: '+r.missing.join(', '):fmt(r.total)+'/'+r.max+' оноо (тэнцэх '+r.pass+')';
+
+/* ================= views ================= */
+function vList(){
+  let h='<a href="/" class="sub" style="display:inline-block;margin-bottom:8px;text-decoration:none">‹ Клубын сайт</a><h1>Бүсний шалгалт</h1><p class="sub">Алдар Таеквондо Клуб</p>';
+  if(S.mode==='local')h+='<p class="loginmsg">Туршилтын горим: Firebase тохируулаагүй тул өгөгдөл зөвхөн энэ төхөөрөмжид хадгалагдана.</p>';
+  else h+='<p class="sub" style="margin-top:4px">'+esc(S.user||'')+' <button class="linkbtn" data-act="logout" style="padding:0 0 0 6px">Гарах</button></p>';
+  h+='<div class="home"><button class="main" data-act="new">Шинэ шалгалт үүсгэх<small>Огноо, шүүгчийн тоо</small></button><button data-act="roster">Тамирчид<small>'+S.roster.length+' бүртгэлтэй</small></button><button data-act="mats">Шалгалтын материал<small>Бүс бүрийн хүснэгт</small></button><button data-act="settings" style="grid-column:1/-1">Тохиргоо<small>Насны ангилал, шалгалтын хураамж</small></button></div>';
+  h+='<h2>Шалгалтууд</h2>';
+  if(!S.exams.length)h+='<p class="empty">Одоогоор шалгалт алга. Дээрх товчоор эхний шалгалтаа үүсгэнэ үү.</p>';
+  else h+='<ul class="elist">'+S.exams.map(ex=>{
+    const t=tally(ex);const bs=[...new Set(ex.athletes.map(a=>aBelt(ex,a)))].sort((x,y)=>bIdx(x)-bIdx(y));
+    return '<li style="display:flex;gap:8px;align-items:stretch"><button class="eitem" style="flex:1;min-width:0" data-act="open" data-id="'+ex.id+'"><div class="t">'+esc(ex.title)+'</div><div class="m"><span>'+esc(ex.date)+'</span><span>'+ex.athletes.length+' тамирчин</span><span>'+t.p+' тэнцсэн</span>'+(t.f?'<span>'+t.f+' тэнцээгүй</span>':'')+'</div>'+(bs.length?'<div class="m" style="margin-top:6px">'+bs.map(k=>'<span class="beltdot" style="background:'+belt(k).c+'"></span>').join('')+'</div>':'')+'</button><button class="edel" data-act="delexam2" data-id="'+ex.id+'" aria-label="Шалгалт устгах" title="Устгах">🗑</button></li>';
+  }).join('')+'</ul>';
+  return h;
+}
+
+function vSettings(){
+  const e=S.setEdit;
+  let h='<button class="back" data-act="home">‹ Буцах</button><h1>Тохиргоо</h1>';
+  h+='<div class="card"><b>Насны ангилал</b><p class="sub" style="margin:4px 0 0">Шалгалтын онд хүрэх насаар тооцно. Дээд нас хоосон бол хязгааргүй.</p>';
+  h+='<div class="agerow sub" style="margin-top:10px"><span>Нэр</span><span>Доод</span><span>Дээд</span><span></span></div>';
+  h+=e.ages.map((g,i)=>'<div class="agerow"><input data-age="'+i+'" data-f="name" value="'+esc(g.name)+'" aria-label="Нэр"><input data-age="'+i+'" data-f="min" type="number" inputmode="numeric" value="'+esc(g.min)+'" aria-label="Доод нас"><input data-age="'+i+'" data-f="max" type="number" inputmode="numeric" value="'+esc(g.max)+'" aria-label="Дээд нас"><button class="x" data-act="agedel" data-i="'+i+'" aria-label="Устгах" style="border:0;background:transparent;font-size:1.3rem;color:var(--muted)">×</button></div>').join('');
+  h+='<button class="ghost" data-act="ageadd" style="margin-top:10px">Ангилал нэмэх</button></div>';
+  h+='<div class="card" style="margin-top:12px"><b>Шалгалтын хураамж</b>'+BELTS.map(b=>'<label for="fee-'+b.k+'">'+dots(b)+' '+bname(b)+'</label><input id="fee-'+b.k+'" data-fee="'+b.k+'" type="number" inputmode="numeric" step="1000" value="'+esc(e.fees[b.k])+'">').join('')+'</div>';
+  h+='<button class="primary" data-act="setsave">Хадгалах</button>';
+  return h;
+}
+
+function vMats(){
+  const bk=S.matSel,b=belt(bk),ages=settings().ages;
+  let h='<button class="back" data-act="'+(S.from==='exam'?'toexam':'home')+'">‹ Буцах</button><h1>Шалгалтын материал</h1><p class="sub">Бүс бүрийн дүнгийн хүснэгт, насны нормтой.</p>';
+  h+='<div class="judges" role="group" style="margin-top:12px">'+BELTS.map(x=>'<button class="jchip'+(x.k===bk?' on':'')+'" data-act="matb" data-k="'+x.k+'">'+x.to+'</button>').join('')+'</div>';
+  if(S.matEdit)return h+matEditor(b,ages);
+  const m=mat(bk);
+  h+='<div class="card mat">'+ribbon(b)+'<div class="mt"><b>'+b.to+' бүс</b><button class="ghost" data-act="matedit">Засах</button></div>';
+  h+='<p style="margin:8px 0 0"><b>'+m.pass+'</b> онооноос дээш тэнцэнэ <span class="sub">(нийт '+matMax(m)+' оноо)</span></p>';
+  if(bk==='black'&&!S.mats.black)h+='<p class="sub" style="margin-top:6px">Хар бүсний хүснэгт ирээгүй тул улаан бүсийнхийг түр хуулсан. Засаж тохируулна уу.</p>';
+  h+=m.sections.map(s=>{
+    const sum=s.items.reduce((t,i)=>t+(Number(i.max)||0),0);
+    let x='<div class="msec"><div class="mt"><b>'+esc(s.name)+'</b><span class="sub">'+sum+' оноо</span></div>';
+    if(s.note)x+='<p class="sub" style="margin:2px 0 4px">'+esc(s.note)+'</p>';
+    x+='<div class="mitems">'+s.items.map(i=>'<span>'+esc(i.label)+' <small>1–'+i.max+'</small></span>').join('')+'</div>';
+    const ns=ages.filter(g=>s.norms&&s.norms[g.k]);
+    if(ns.length)x+='<dl>'+ns.map(g=>'<dt>'+esc(g.name)+'</dt><dd>'+esc(s.norms[g.k])+'</dd>').join('')+'</dl>';
+    return x+'</div>';
+  }).join('');
+  if(m.qa.on){h+='<div class="msec"><div class="mt"><b>Асуулт хариулт</b><span class="sub">'+m.qa.q.filter(q=>String(q).trim()).length+' оноо</span></div><ol style="margin:4px 0 0;padding-left:22px;font-size:.93rem">'+m.qa.q.filter(q=>String(q).trim()).map(q=>'<li style="margin:3px 0">'+esc(q)+'</li>').join('')+'</ol></div>';
+    h+='<button class="primary" data-act="qashare" style="background:var(--chip);color:var(--ink)">Эцэг эхэд илгээх асуултууд</button>';if(S.msgFor==='qa')h+=msgBox(qaText(bk))}
+  return h+'</div>';
+}
+function matEditor(b,ages){
+  const e=S.matEdit;
+  let h='<div class="card mat">'+ribbon(b)+'<div class="mt"><b>'+b.to+' бүс засах</b></div>';
+  h+='<label for="me-pass">Тэнцэх оноо (үүнээс дээш)</label><input id="me-pass" type="number" inputmode="numeric" data-me="pass" value="'+esc(e.pass)+'">';
+  h+=e.sections.map((s,si)=>{
+    let x='<div class="msec edit"><div class="addrow" style="grid-template-columns:1fr 36px"><input data-me="sname" data-si="'+si+'" value="'+esc(s.name)+'" aria-label="Хэсгийн нэр"><button class="xbtn" data-act="secdel" data-si="'+si+'" aria-label="Хэсэг устгах">×</button></div>';
+    x+='<input data-me="snote" data-si="'+si+'" value="'+esc(s.note)+'" placeholder="Тайлбар (заавал биш)" style="margin-top:6px">';
+    x+='<p class="sub" style="margin:8px 0 2px">Дасгалууд ба дээд оноо</p>'+s.items.map((it,ii)=>'<div class="itrow"><input data-me="ilabel" data-si="'+si+'" data-ii="'+ii+'" value="'+esc(it.label)+'" aria-label="Дасгал"><select data-me="imax" data-si="'+si+'" data-ii="'+ii+'" aria-label="Дээд оноо">'+[3,5,10].map(n=>'<option value="'+n+'"'+(Number(it.max)===n?' selected':'')+'>1–'+n+'</option>').join('')+'</select><button class="xbtn" data-act="itemdel" data-si="'+si+'" data-ii="'+ii+'" aria-label="Устгах">×</button></div>').join('');
+    x+='<button class="ghost" data-act="itemadd" data-si="'+si+'" style="margin-top:6px">Дасгал нэмэх</button>';
+    x+='<p class="sub" style="margin:10px 0 2px">Насны норм (заавал биш)</p>'+ages.map(g=>'<div class="itrow" style="grid-template-columns:96px 1fr"><span class="sub">'+esc(g.name)+'</span><input data-me="norm" data-si="'+si+'" data-ag="'+g.k+'" value="'+esc((s.norms||{})[g.k]||'')+'"></div>').join('');
+    return x+'</div>';
+  }).join('');
+  h+='<button class="ghost" data-act="secadd" style="margin-top:12px">Хэсэг нэмэх</button>';
+  h+='<div class="msec edit"><label class="chk" style="background:transparent;border:0;padding:0"><input type="checkbox" data-me="qaon"'+(e.qa.on?' checked':'')+'><span>Асуулт хариулт (зөв хариулт бүр 1 оноо)</span></label>'+(e.qa.on?e.qa.q.map((q,i)=>'<div class="qin"><span class="num">'+(i+1)+'</span><input data-me="q" data-i="'+i+'" value="'+esc(q)+'" aria-label="Асуулт '+(i+1)+'"></div>').join(''):'')+'</div>';
+  h+='<p class="sub" style="margin-top:10px">Нийт '+matMax(e)+' оноо</p>';
+  h+='<div class="row2"><button class="primary" data-act="matcancel" style="background:var(--chip);color:var(--ink)">Болих</button><button class="primary" data-act="matsave">Хадгалах</button></div>';
+  h+='<p style="text-align:center;margin:10px 0 0"><button class="linkbtn" data-act="matreset">Анхны хүснэгт рүү буцаах</button></p>';
+  return h+'</div>';
+}
+function qaText(bk){const b=belt(bk),m=mat(bk);return 'Алдар Таеквондо Клуб\n'+b.to+' бүсний шалгалтын асуултууд\nХүүхэдтэйгээ хамт бэлдээрэй. Шалгалтын өдөр хүүхэд өөрөө амаар хариулна.\n\n'+m.qa.q.filter(q=>String(q).trim()).map((q,i)=>(i+1)+'. '+q).join('\n')}
+function msgBox(t){return '<div class="msg" id="msgbox">'+esc(t)+'</div><button class="primary" data-act="copymsg">Хуулах</button>'}
+
+function vRoster(){
+  let h='<button class="back" data-act="home">‹ Буцах</button><h1>Тамирчид</h1><p class="sub">'+S.roster.length+' бүртгэлтэй</p>';
+  h+=newAthForm('roster');
+  h+='<label for="r-q">Хайх</label><input id="r-q" data-rq="1" placeholder="Нэрээр хайх" autocomplete="off"><ul class="alist" id="r-list">'+rosterRows('')+'</ul>';
+  return h;
+}
+function rosterRows(q){
+  const qq=norm(q);const list=S.roster.filter(r=>!qq||norm(r.name).includes(qq));
+  if(!list.length)return '<li class="empty">'+(S.roster.length?'Олдсонгүй':'Тамирчин бүртгээгүй байна')+'</li>';
+  return list.map(r=>{const hd=heldOf(r),g=ageGroup(r.by);return '<li class="arow" style="grid-template-columns:18px 1fr auto"><span class="beltdot" style="background:'+(hd===0?'#FFFFFF':BELTS[hd-1].c)+'"></span><button class="open" data-act="profile" data-id="'+r.id+'"><span class="n">'+esc(r.name)+'</span>'+ageChip(g&&g.k)+'<span class="d" style="display:block">'+HELD[hd]+' бүс'+(r.by?', '+r.by+' он':'')+'</span></button><span class="sub">›</span></li>'}).join('');
+}
+function newAthForm(ctx){
+  return '<details class="card" style="margin-top:12px"'+(ctx==='exam'&&!S.roster.length?' open':'')+'><summary style="padding:0">Шинэ тамирчин бүртгэх</summary><label for="n-name">Овог нэр</label><input id="n-name" autocomplete="off" placeholder="Жишээ нь: Б.Тэмүүлэн"><div class="row2"><div><label for="n-year">Төрсөн он</label><input id="n-year" type="number" inputmode="numeric" placeholder="2016"></div><div><label for="n-held">Одоогийн бүс</label><select id="n-held">'+heldOptions(Math.max(0,bIdx(S.lastBelt)))+'</select></div></div><label for="n-phone">Эцэг эхийн утас</label><input id="n-phone" type="tel" inputmode="tel" placeholder="9911 2233"><button class="primary" data-act="newath" data-ctx="'+ctx+'">'+(ctx==='exam'?'Бүртгээд шалгалтад нэмэх':'Бүртгэх')+'</button></details>';
+}
+function vProfile(){
+  const r=S.roster.find(x=>x.id===S.rid);if(!r){S.view='roster';return vRoster()}
+  const hd=heldOf(r),g=ageGroup(r.by),hist=history(r.id);
+  let h='<button class="back" data-act="roster">‹ Тамирчид</button><h1>'+esc(r.name)+'</h1><p class="sub">'+HELD[hd]+' бүс'+(g?', '+esc(g.name):'')+(ageAt(r.by)!=null?', '+ageAt(r.by)+' нас':'')+'</p>';
+  h+='<h2>Шалгалтын түүх</h2>';
+  h+=hist.length?'<ul class="hist">'+hist.map(x=>'<li><span>'+esc(x.ex.date)+' '+dots(belt(aBelt(x.ex,x.a)))+' '+belt(aBelt(x.ex,x.a)).to+'</span><span>'+(x.r.any?fmt(x.r.total)+'/'+x.r.max+' ':'')+'<span class="badge '+x.r.status+'">'+STAT[x.r.status]+'</span></span></li>').join('')+'</ul>':'<p class="sub">Шалгалт өгөөгүй байна.</p>';
+  h+='<details class="card" style="margin-top:16px"><summary style="padding:0">Мэдээлэл засах</summary><label for="p-name">Овог нэр</label><input id="p-name" value="'+esc(r.name)+'"><div class="row2"><div><label for="p-year">Төрсөн он</label><input id="p-year" type="number" inputmode="numeric" value="'+esc(r.by||'')+'"></div><div><label for="p-held">Анхны бүс</label><select id="p-held">'+heldOptions(Number(r.held)||0)+'</select></div></div><label for="p-phone">Эцэг эхийн утас</label><input id="p-phone" type="tel" value="'+esc(r.phone||'')+'"><p class="sub" style="margin-top:8px">Шалгалтад тэнцэхэд бүс нь автоматаар ахина.</p><button class="primary" data-act="saveprofile">Хадгалах</button></details>';
+  return h;
+}
+
+function vNew(){
+  const d=S.draft;
+  let h='<button class="back" data-act="'+(d.editing?'toexam':'home')+'">‹ Буцах</button><h1>'+(d.editing?'Шалгалтын тохиргоо':'Шинэ шалгалт')+'</h1>';
+  h+='<div class="card"><div class="row2"><div><label for="f-date">Огноо</label><input id="f-date" type="date" data-field="date" value="'+esc(d.date)+'"></div><div><label for="f-title">Нэр</label><input id="f-title" data-field="title" value="'+esc(d.title)+'"></div></div>';
+  h+='<label>Шүүгчийн тоо</label><div class="seg">'+[1,2,3,4,5].map(n=>'<button class="opt'+(d.judges===n?' on':'')+'" data-act="setjudges" data-n="'+n+'">'+n+'</button>').join('')+'</div>';
+  h+='<p class="sub" style="margin-top:10px">Тэнцэх оноо нь бүс бүрийн материалд тохируулагдсан: шар '+mat('yellow').pass+', ногоон '+mat('green').pass+', цэнхэр '+mat('blue').pass+', улаан '+mat('red').pass+' онооноос дээш.</p>';
+  h+='<button class="primary" data-act="savedraft">'+(d.editing?'Хадгалах':'Шалгалт үүсгэх')+'</button></div>';
+  if(d.editing)h+='<p style="text-align:center;margin-top:18px"><button class="linkbtn" data-act="delexam">Энэ шалгалтыг устгах</button></p>';
+  return h;
+}
+
+function examAddCard(ex){return '<div class="card" style="margin-top:14px"><label for="add-q" style="margin-top:0">Бүртгэлээс тамирчин нэмэх</label><input id="add-q" data-addq="1" autocomplete="off" placeholder="Нэрээр хайх"><ul class="hits" id="add-res">'+hitRows(ex,'')+'</ul></div>'+newAthForm('exam')}
+function hitRows(ex,q){
+  const qq=norm(q);const inEx=new Set(ex.athletes.map(a=>a.rid).filter(Boolean));
+  let list=S.roster.filter(r=>!inEx.has(r.id)&&(!qq||norm(r.name).includes(qq)));
+  if(!qq&&list.length>6)list=list.slice(0,6);
+  if(!S.roster.length)return '';
+  if(!list.length)return '<li class="sub" style="padding:8px 4px">'+(qq?'Олдсонгүй. Доороос шинээр бүртгэнэ үү.':'Бүгд нэмэгдсэн')+'</li>';
+  return list.map(r=>{const hd=heldOf(r);const nx=hd<5?BELTS[hd]:null;const g=ageGroup(r.by,ex.date);return '<li><button data-act="addr" data-id="'+r.id+'"'+(nx?'':' disabled')+'><span>'+esc(r.name)+ageChip(g&&g.k)+'</span><span class="sub">'+(nx?nx.to+' бүс':'Хар бүстэй')+' +</span></button></li>'}).join('');
+}
+
+function vExam(){
+  const ex=S.exams.find(e=>e.id===S.examId);if(!ex){S.view='list';return vList()}
+  const me=Math.min(myJudge(ex.id),ex.judges),fees=settings().fees;
+  let h='<div class="top"><button class="back" data-act="home">‹ Шалгалтууд</button><button class="ghost" data-act="edit">Тохиргоо</button></div>';
+  h+='<h1>'+esc(ex.title)+'</h1><p class="sub">'+esc(ex.date)+', '+ex.judges+' шүүгч</p>';
+  if(ex.judges>1){h+='<p class="sub" style="margin:12px 0 0">Та аль шүүгч вэ?</p><div class="judges" role="group">';for(let j=1;j<=ex.judges;j++)h+='<button class="jchip'+(j===me?' on':'')+'" data-act="judge" data-n="'+j+'" aria-pressed="'+(j===me)+'">Шүүгч '+j+'</button>';h+='</div>'}
+  if(ex.athletes.length){
+    h+=tallyHtml(tally(ex))+topsHtml(ex);
+    let paidN=0,got=0,due=0;ex.athletes.forEach(a=>{const f=Number(fees[aBelt(ex,a)])||0;due+=f;if(meta(ex,a.id).paid){paidN++;got+=f}});
+    h+='<p class="sub" style="margin:6px 0 0">Хураамж: '+paidN+'/'+ex.athletes.length+' төлсөн, '+money(got)+' / '+money(due)+'</p>';
+    h+='<div class="row2"><button class="primary" data-act="groups" style="margin-top:10px;background:var(--ok);color:var(--onacc)">Бүлгээр оноо өгөх</button><button class="primary" data-act="results" style="margin-top:10px">Дүнгийн хүснэгт</button></div>';
+    h+='<div class="row2"><button class="primary" data-act="notify" style="margin-top:8px;background:var(--chip);color:var(--ink)">Эцэг эхэд мэдэгдэх</button><button class="primary" data-act="matsfromexam" style="margin-top:8px;background:var(--chip);color:var(--ink)">Материал</button></div>';
+  }
+  h+=examAddCard(ex);
+  if(!ex.athletes.length)h+='<p class="empty">Тамирчин нэмээгүй байна.</p>';
+  let cur=null,n=0;const list=ordered(ex),T=tops(ex);
+  list.forEach(a=>{
+    const k=aBelt(ex,a),ag=aAge(ex,a),key=k+'|'+ag;
+    if(key!==cur){if(cur)h+='</ul>';cur=key;n=0;const b=belt(k);h+='<div class="bgroup">'+dots(b)+' '+b.to+' бүс'+ageChip(ag)+' <span class="sub">('+list.filter(x=>aBelt(ex,x)===k&&aAge(ex,x)===ag).length+')</span></div><ul class="alist">'}
+    n++;const r=result(ex,a);const mine=items(r.m).every(x=>sheet(ex,a.id,me)[x.it.k]!=null);const paid=!!meta(ex,a.id).paid;
+    h+='<li class="arow"><span class="num">'+n+'</span><button class="open" data-act="score" data-id="'+a.id+'"><span class="n">'+esc(a.name)+'</span>'+(isTop(ex,a,T)?cup:'')+(mine?'<span class="mine" title="Та оноо өгсөн"></span>':'')+'<span class="d" style="display:block">'+scoreLine(r)+'</span></button><button class="fee'+(paid?' on':'')+'" data-act="paid" data-id="'+a.id+'" aria-pressed="'+paid+'" title="Хураамж">₮</button><span class="badge '+r.status+'">'+STAT[r.status]+'</span></li>';
+  });
+  if(cur)h+='</ul>';
+  return h;
+}
+
+function vScore(){
+  const ex=S.exams.find(e=>e.id===S.examId);if(!ex){S.view='list';return vList()}
+  const list=ordered(ex),idx=list.findIndex(a=>a.id===S.athId);if(idx<0){S.view='exam';return vExam()}
+  const a=list[idx],me=Math.min(myJudge(ex.id),ex.judges),s=sheet(ex,a.id,me),k=aBelt(ex,a),b=belt(k),r=result(ex,a),ag=aAge(ex,a),mt=meta(ex,a.id);
+  const mine=items(r.m).reduce((t,x)=>t+(s[x.it.k]||0),0)+(r.qMode?r.qOk:0);
+  let h='<button class="back" data-act="toexam">‹ '+esc(ex.title)+'</button>';
+  h+='<div class="shead"><div><div class="sub">'+(idx+1)+' / '+list.length+(ex.judges>1?', Шүүгч '+me:'')+'</div><div class="who">'+esc(a.name)+(isTop(ex,a)?' 🏆':'')+'</div><div class="beltsel">'+dots(b)+' '+b.to+' бүс'+ageChip(ag)+(ageAt(a.by,ex.date)!=null?' '+ageAt(a.by,ex.date)+' нас':'')+'</div></div><div class="score"><span class="big">'+fmt(mine)+'</span><span class="lbl">'+r.max+' онооноос, тэнцэх '+r.pass+'</span></div></div>';
+  h+=ribbon(b);
+  h+=r.m.sections.map(sc=>{
+    const nt=normText(sc,ag);
+    return '<div class="crit"><div class="h"><b>'+esc(sc.name)+'</b><span class="sub">'+fmt(sc.items.reduce((t,i)=>t+(s[i.k]||0),0))+'/'+sc.items.reduce((t,i)=>t+Number(i.max),0)+'</span></div>'+(sc.note||nt?'<div class="mtext">'+[esc(sc.note),nt].filter(Boolean).join('<br>')+'</div>':'')+sc.items.map(it=>'<div class="irow"><div class="gh"><span>'+esc(it.label)+'</span><span class="v">'+(s[it.k]!=null?s[it.k]:'–')+'</span></div>'+pad(a.id,it.k,Number(it.max),s[it.k],Number(it.max)>5,it.label)+'</div>').join('')+'</div>';
+  }).join('');
+  if(r.qMode){const rec=qaRec(ex,a.id);h+='<div class="crit"><div class="h"><b>Асуулт хариулт</b><span class="v">'+r.qOk+'/'+r.qN+'</span></div><div class="mtext">Бүх шүүгчид нэг хуудас. Хүүхэд өөрөө хариулна.</div><ul class="qa">'+r.qs.map((q,i)=>'<li><span class="num">'+(i+1)+'</span><span>'+esc(q)+'</span><span class="yn"><button class="y'+(rec[i]===1?' on':'')+'" data-act="qa" data-i="'+i+'" data-v="1" aria-label="Зөв">✓</button><button class="n'+(rec[i]===0?' on':'')+'" data-act="qa" data-i="'+i+'" data-v="0" aria-label="Буруу">✗</button></span></li>').join('')+'</ul></div>'}
+  h+='<label for="note">Шүүгчийн зөвлөгөө</label><textarea id="note" data-note="1" placeholder="Жишээ нь: уян хатанаа сайжруулах" style="min-height:70px">'+esc(mt.note||'')+'</textarea>';
+  h+='<div class="row2"><button class="primary" data-act="paid" data-id="'+a.id+'" style="'+(mt.paid?'background:var(--ok);color:var(--onacc)':'background:var(--chip);color:var(--ink)')+'">'+(mt.paid?'Хураамж төлсөн ✓':'Хураамж төлөөгүй')+'</button><button class="primary" data-act="parentmsg" style="background:var(--chip);color:var(--ink)">Эцэг эхэд мессеж</button></div>';
+  if(S.msgFor===a.id){const t=parentText(ex,a);h+=msgBox(t)+'<p class="sub" style="margin:6px 0 0">'+t.length+' тэмдэгт, '+smsCount(t)+' SMS</p><div style="margin-top:8px">'+sendRow(ex,a)+'</div>'}
+  if(r.status==='pass'&&dl){
+    if(S.certFor===a.id)h+='<div class="card" style="margin-top:14px"><b>Баяр хүргэсэн батламж</b><p class="sub" style="margin:4px 0 8px">Тамирчны зургийг нэмбэл батламжид дугуй хүрээтэй гарна (заавал биш).</p><label class="ghost" style="display:inline-block;margin:0;cursor:pointer">'+(certPhotos[a.id]?'Зураг солих':'Зураг нэмэх')+'<input type="file" accept="image/*" data-certphoto="'+a.id+'" style="display:none"></label>'+(certPhotos[a.id]?' <button class="linkbtn" data-act="certnophoto" data-id="'+a.id+'">Зураггүй болгох</button>':'')+'<img id="certprev" alt="Батламжийн урьдчилсан харагдац" style="width:100%;margin-top:10px;border:1px solid var(--line);border-radius:8px"><div class="row2"><button class="primary" data-act="certshare" data-id="'+a.id+'">Хуваалцах</button><button class="primary" data-act="cert" data-id="'+a.id+'" style="background:var(--chip);color:var(--ink)">Татах</button></div></div>';
+    else h+='<button class="primary" data-act="certopen" data-id="'+a.id+'">Баяр хүргэсэн батламж</button>';
+  }
+  h+='<details><summary>Тамирчны мэдээлэл засах</summary><label for="e-name">Овог нэр</label><input id="e-name" value="'+esc(a.name)+'"><div class="row2"><div><label for="e-year">Төрсөн он</label><input id="e-year" type="number" inputmode="numeric" value="'+esc(a.by||'')+'"></div><div><label for="e-belt">Шалгалт өгөх зэрэг</label><select id="e-belt">'+beltOptions(k)+'</select></div></div><button class="primary" data-act="saveath">Хадгалах</button></details>';
+  h+='<p style="text-align:center;margin-top:14px"><button class="linkbtn" data-act="clearmine">Миний оноог арилгах</button> &nbsp; <button class="linkbtn" data-act="delath">Шалгалтаас хасах</button></p>';
+  return h;
+}
+
+/* ================= group scoring ================= */
+const gsize=()=>lsGet('beltexam:gsize',5);
+function chunks(ex){
+  const size=gsize(),out=[];let cur=null;
+  ordered(ex).forEach(a=>{const key=aBelt(ex,a)+'|'+aAge(ex,a);
+    if(!cur||cur.key!==key||cur.ids.length>=size){cur={key,b:aBelt(ex,a),ag:aAge(ex,a),ids:[]};out.push(cur)}
+    cur.ids.push(a.id)});
+  return out;
+}
+function steps(b){const m=mat(b),st=items(m).map(x=>({t:'item',sec:x.sec,it:x.it}));if(m.qa.on&&m.qa.q.some(q=>String(q).trim()))st.push({t:'qa'});return st}
+function mineDone(ex,a){const me=Math.min(myJudge(ex.id),ex.judges),r=result(ex,a);return items(r.m).every(x=>sheet(ex,a.id,me)[x.it.k]!=null)&&(!r.qMode||r.qMarked===r.qN)}
+function vGroups(){
+  const ex=S.exams.find(e=>e.id===S.examId);if(!ex){S.view='list';return vList()}
+  const cs=chunks(ex),me=Math.min(myJudge(ex.id),ex.judges);
+  let h='<button class="back" data-act="toexam">‹ '+esc(ex.title)+'</button><h1>Бүлгээр оноо өгөх</h1><button class="primary" data-act="results" style="margin:6px 0 12px">Дүнгийн хүснэгт харах</button><p class="sub">Хамт гарч байгаа хүүхдүүдэд нэг дэлгэцээс дасгал дасгалаар нь оноо өгнө'+(ex.judges>1?'. Та: Шүүгч '+me:'')+'.</p>';
+  h+='<label>Нэг бүлэгт хэдэн хүүхэд гарах вэ?</label><div class="seg" style="grid-template-columns:repeat(4,1fr)">'+[3,4,5,6].map(n=>'<button class="opt'+(gsize()===n?' on':'')+'" data-act="gsize" data-n="'+n+'">'+n+'</button>').join('')+'</div>';
+  if(!cs.length)return h+'<p class="empty">Тамирчин нэмээгүй байна.</p>';
+  let last=null;
+  h+=cs.map((c,i)=>{
+    const b=belt(c.b);let hd='';
+    if(c.key!==last){last=c.key;hd='<div class="bgroup">'+dots(b)+' '+b.to+' бүс'+ageChip(c.ag)+'</div>'}
+    const as=c.ids.map(id=>ex.athletes.find(a=>a.id===id));const dn=as.filter(a=>mineDone(ex,a)).length;
+    return hd+'<button class="eitem" data-act="gopen" data-i="'+i+'" style="margin-bottom:8px"><div class="t" style="display:flex;justify-content:space-between;gap:8px"><span>Бүлэг '+(i+1)+'</span><span class="badge '+(dn===as.length?'pass':'wait')+'">'+dn+'/'+as.length+'</span></div><div class="m">'+as.map(a=>'<span>'+esc(a.name)+'</span>').join('')+'</div></button>';
+  }).join('');
+  return h;
+}
+function vGroup(){
+  const ex=S.exams.find(e=>e.id===S.examId);if(!ex){S.view='list';return vList()}
+  const cs=chunks(ex),c=cs[S.gIdx];if(!c){S.view='groups';return vGroups()}
+  const as=c.ids.map(id=>ex.athletes.find(a=>a.id===id)).filter(Boolean);
+  const st=steps(c.b);if(S.gStep>=st.length)S.gStep=0;const cur=st[S.gStep];
+  const me=Math.min(myJudge(ex.id),ex.judges),b=belt(c.b);
+  let h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="back" data-act="groups">‹ Бүлгүүд</button><button class="back" data-act="results">Дүнгийн хүснэгт ›</button></div>';
+  h+='<div class="shead"><div><div class="sub">Бүлэг '+(S.gIdx+1)+' / '+cs.length+(ex.judges>1?', Шүүгч '+me:'')+'</div><div class="who">'+(cur.t==='qa'?'Асуулт хариулт':esc(cur.it.label))+'</div><div class="beltsel">'+(cur.t==='qa'?'':esc(cur.sec.name)+', ')+dots(b)+' '+b.to+ageChip(c.ag)+'</div></div><div class="score"><span class="big">'+(S.gStep+1)+'/'+st.length+'</span><span class="lbl">дасгал</span></div></div>';
+  h+='<div class="judges" role="group" style="margin-top:10px" id="gchips">'+st.map((x,i)=>{const full=as.every(a=>{if(x.t==='qa'){const r=result(ex,a);return r.qMarked===r.qN}return sheet(ex,a.id,me)[x.it.k]!=null});return '<button class="jchip'+(i===S.gStep?' on':'')+'" data-act="gstep" data-i="'+i+'">'+(full?'✓ ':'')+(x.t==='qa'?'Асуулт':esc(x.it.label))+'</button>'}).join('')+'</div>';
+  if(cur.t==='item'){const nt=normText(cur.sec,c.ag);if(cur.sec.note||nt)h+='<p class="mtext" style="color:var(--muted);font-size:.88rem;margin:10px 0 0">'+[esc(cur.sec.note),nt].filter(Boolean).join('<br>')+'</p>'}
+  h+=as.map((a,i)=>{
+    if(cur.t==='qa'){const r=result(ex,a);return '<div class="grow"><div class="gh"><span><span class="num">'+(i+1)+'</span> <b>'+esc(a.name)+'</b></span><span class="v">'+(r.qMarked?r.qOk:'–')+'/'+r.qN+' зөв</span></div>'+qaPad(a.id,r)+'</div>'}
+    const v=sheet(ex,a.id,me)[cur.it.k],mx=Number(cur.it.max);
+    return '<div class="grow"><div class="gh"><span><span class="num">'+(i+1)+'</span> <b>'+esc(a.name)+'</b></span><span class="v">'+(v!=null?v:'–')+'</span></div>'+pad(a.id,cur.it.k,mx,v,true,a.name)+'</div>';
+  }).join('');
+  h+='<h2>Бүлгийн дүн</h2><ul class="alist">'+as.map(a=>{const r=result(ex,a);return '<li class="arow" style="grid-template-columns:1fr auto auto"><button class="open" data-act="score" data-id="'+a.id+'"><span class="n">'+esc(a.name)+'</span><span class="d" style="display:block">'+scoreLine(r)+'</span></button><span></span><span class="badge '+r.status+'">'+STAT[r.status]+'</span></li>'}).join('')+'</ul>';
+  return h;
+}
+
+function vResults(){
+  const ex=S.exams.find(e=>e.id===S.examId);if(!ex){S.view='list';return vList()}
+  let h='<button class="back" data-act="'+(S.resFrom||'toexam')+'">‹ '+(S.resFrom==='groups'?'Бүлгүүд':esc(ex.title))+'</button><h1>Дүнгийн хүснэгт</h1><p class="sub">'+esc(ex.date)+', '+ex.judges+' шүүгч</p>';
+  h+=tallyHtml(tally(ex))+topsHtml(ex);const T=tops(ex);
+  h+='<div class="judges" role="group" style="margin:10px 0">'+[['order','Дараалал'],['score','Оноогоор'],['status','Дүгнэлтээр']].map(([k,l])=>'<button class="jchip'+(S.sort===k?' on':'')+'" data-act="sort" data-k="'+k+'">'+l+'</button>').join('')+'</div>';
+  if(!ex.athletes.length)h+='<p class="empty">Тамирчин алга.</p>';
+  const groups=[];ordered(ex).forEach(a=>{const key=aBelt(ex,a)+'|'+aAge(ex,a);let g=groups.find(x=>x.key===key);if(!g){g={key,b:aBelt(ex,a),ag:aAge(ex,a),list:[]};groups.push(g)}g.list.push(a)});
+  groups.forEach(g=>{
+    const b=belt(g.b),m=mat(g.b);let rows=g.list.map((a,i)=>({a,i,r:result(ex,a)}));
+    if(S.sort==='score')rows.sort((x,y)=>y.r.total-x.r.total);
+    if(S.sort==='status'){const o={pass:0,fail:1,wait:2};rows.sort((x,y)=>o[x.r.status]-o[y.r.status]||y.r.total-x.r.total)}
+    h+='<div class="bgroup">'+dots(b)+' '+b.to+' бүс'+ageChip(g.ag)+' <span class="sub">('+rows.filter(x=>x.r.status==='pass').length+'/'+rows.length+' тэнцсэн, '+m.pass+'-аас дээш)</span></div>';
+    h+='<div class="tw"><table><thead><tr><th>№</th><th>Овог нэр</th>'+m.sections.map(s=>'<th>'+esc(s.name)+'</th>').join('')+(m.qa.on?'<th>Асуулт</th>':'')+'<th>Нийт</th><th>Дүгнэлт</th>'+(dl?'<th></th>':'')+'</tr></thead><tbody>';
+    h+=rows.map(({a,i,r})=>'<tr'+(isTop(ex,a,T)?' class="toptr"':'')+'><td>'+(i+1)+'</td><td>'+esc(a.name)+(isTop(ex,a,T)?' 🏆':'')+'</td>'+m.sections.map(s=>{const v=r.secSum[s.k];return '<td>'+(v!=null?fmt(v):'–')+'</td>'}).join('')+(m.qa.on?'<td>'+(r.qMarked?r.qOk:'–')+'</td>':'')+'<td class="tot">'+(r.any?fmt(r.total):'–')+'</td><td><span class="badge '+r.status+'">'+STAT[r.status]+'</span></td>'+(dl?'<td>'+(r.status==='pass'?'<button class="cert" data-act="certopen" data-id="'+a.id+'">Батламж</button>':'')+'</td>':'')+'</tr>').join('');
+    h+='</tbody></table></div>';
+  });
+  h+='<p class="sub" style="margin-top:10px">Хэсэг бүрийн оноо нь шүүгчдийн дунджийн нийлбэр.</p>';
+  if(ex.athletes.length)h+='<button class="primary" data-act="notify" style="background:var(--chip);color:var(--ink)">Эцэг эхэд мэдэгдэх</button>';
+  if(dl&&ex.athletes.length)h+='<button class="primary" data-act="csv">Excel-д зориулж татах (CSV)</button>';
+  return h;
+}
+
+/* ================= parent messages ================= */
+function parentText(ex,a){
+  const r=result(ex,a),b=belt(aBelt(ex,a)),to=b.to.toLowerCase(),head='Алдар Таеквондо: '+a.name+' '+to+' бүсний шалгалтад ';
+  const opts=r.status==='pass'?[head+'тэнцлээ. Баяр хүргэе!',head+'тэнцлээ.']:r.status==='fail'?[head+'энэ удаа тэнцээгүй.',head+'тэнцээгүй.']:[head+'оролцож байна.'];
+  return opts.find(t=>t.length<=70)||opts[opts.length-1];
+}
+function smsCount(t){const n=t.length;return n<=70?1:Math.ceil(n/67)}
+function phoneOf(ex,a){const r=a.rid&&S.roster.find(x=>x.id===a.rid);return String((r&&r.phone)||meta(ex,a.id).phone||'').replace(/[^\d+]/g,'')}
+function smsHref(phone,text){return 'sms:'+phone+'?&body='+encodeURIComponent(text)}
+function sendRow(ex,a){
+  const ph=phoneOf(ex,a),mt=meta(ex,a.id),txt=parentText(ex,a);
+  if(!ph)return '<div class="addrow" style="grid-template-columns:1fr auto"><input type="tel" inputmode="tel" id="ph-'+a.id+'" placeholder="Эцэг эхийн утас"><button class="ghost" data-act="savephone" data-id="'+a.id+'">Хадгалах</button></div>';
+  return '<div class="sendbox"><div class="sub">'+esc(ph)+(mt.sentAt?', илгээсэн ✓':'')+'</div>'
+   +'<a class="sendbtn'+(mt.sentAt?' done':'')+'" href="'+esc(smsHref(ph,txt))+'" data-act="smssent" data-id="'+a.id+'">Мессеж апп нээх</a>'
+   +'<div class="row2" style="margin-top:6px"><button class="ghost" data-act="cpnum" data-id="'+a.id+'">1. Дугаар хуулах</button><button class="ghost" data-act="cptxt" data-id="'+a.id+'">2. Текст хуулах</button></div></div>';
+}
+async function copyText(t){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}
+}
+function markSent(ex,aid){const k=skey(ex.id,aid,'m');const rec=Object.assign({examId:ex.id,athId:aid,judge:'m'},S.scores[k]||{});rec.sentAt=Date.now();putScore(k,rec,true)}
+function vNotify(){
+  const ex=S.exams.find(e=>e.id===S.examId);if(!ex){S.view='list';return vList()}
+  const f=S.nfilter||'done';
+  let list=ordered(ex).map(a=>({a,r:result(ex,a)}));
+  if(f==='done')list=list.filter(x=>x.r.status!=='wait');
+  let h='<button class="back" data-act="toexam">‹ '+esc(ex.title)+'</button><h1>Эцэг эхэд мэдэгдэх</h1><p class="sub">"Мессеж илгээх" дарахад таны утасны мессеж апп дугаар, текст нь бөглөгдсөн нээгдэнэ. Та зөвхөн "Илгээх" дарна.</p>';
+  h+='<div class="judges" role="group" style="margin:12px 0">'+[['done','Дүн гарсан'],['all','Бүгд']].map(([k,l])=>'<button class="jchip'+(f===k?' on':'')+'" data-act="nfilter" data-k="'+k+'">'+l+'</button>').join('')+'</div>';
+  const sent=ex.athletes.filter(a=>meta(ex,a.id).sentAt).length;
+  h+='<p class="sub">'+sent+'/'+ex.athletes.length+' эцэг эхэд илгээсэн</p>';
+  h+='<details class="card" style="margin:10px 0"><summary style="padding:0">Мессеж апп нээгдэхгүй бол</summary><p class="sub" style="margin:8px 0 0">1. "Дугаар хуулах" дарна.<br>2. Утасныхаа мессеж апп-ыг нээж, шинэ мессежийн "Хэнд" хэсэгт буулгана.<br>3. Апп руу буцаж "Текст хуулах" дараад мессеж хэсэгт буулгаж илгээнэ.</p></details>';
+  if(S.msgFor&&String(S.msgFor).startsWith('copy:'))h+='<div class="msg" id="msgbox" style="user-select:all;-webkit-user-select:all">'+esc(S.copyVal||'')+'</div>';
+  if(!list.length)h+='<p class="empty">Дүн гарсан тамирчин алга байна.</p>';
+  h+=list.map(({a,r})=>'<div class="grow"><div class="gh"><b>'+esc(a.name)+'</b><span class="badge '+r.status+'">'+STAT[r.status]+'</span></div>'+sendRow(ex,a)+'</div>').join('');
+  return h;
+}
+
+/* ================= footer & render ================= */
+function footer(){
+  if(S.view==='group'){
+    const ex=S.exams.find(e=>e.id===S.examId);const cs=ex?chunks(ex):[],c=cs[S.gIdx];if(!c){foot.innerHTML='';return}
+    const n=steps(c.b).length,lastC=S.gStep>=n-1,lastG=S.gIdx>=cs.length-1;
+    foot.innerHTML='<div class="foot"><div class="fin"><button class="prev" data-act="gprev"'+(S.gStep===0&&S.gIdx===0?' disabled style="opacity:.4"':'')+'>‹ Өмнөх</button><button class="next" data-act="'+(lastC&&lastG?'results':'gnext')+'">'+(!lastC?'Дараагийн дасгал ›':lastG?'Дүнгийн хүснэгт ›':'Дараагийн бүлэг ›')+'</button></div></div>';return;
+  }
+  if(S.view!=='score'){foot.innerHTML='';return}
+  const ex=S.exams.find(e=>e.id===S.examId);if(!ex){foot.innerHTML='';return}
+  const list=ordered(ex),idx=list.findIndex(a=>a.id===S.athId);if(idx<0){foot.innerHTML='';return}
+  const r=result(ex,list[idx]),last=idx===list.length-1;
+  foot.innerHTML='<div class="foot"><div class="verdict"><span class="sub">'+(r.missing.length&&r.any?'Дутуу: '+r.missing.join(', '):(ex.judges>1?'Шүүгчдийн дундаж: ':'Нийт: ')+(r.any?fmt(r.total)+'/'+r.max:'–'))+'</span><span class="badge '+r.status+'">'+STAT[r.status]+'</span></div><div class="fin"><button class="prev" data-act="prev"'+(idx<=0?' disabled style="opacity:.4"':'')+'>‹ Өмнөх</button><button class="next" data-act="'+(last?'toexam':'next')+'">'+(last?'Жагсаалт руу':'Дараагийн ›')+'</button></div></div>';
+}
+const KEEP=['add-q','n-name','n-year','n-held','n-phone','e-name','e-year','e-belt','note','r-q','p-name','p-year','p-held','p-phone'];
+function render(){
+  if(!S.ready){app.innerHTML='<p class="empty">Ачааллаж байна…</p>';return}
+  const v={list:vList,new:vNew,exam:vExam,score:vScore,results:vResults,mats:vMats,settings:vSettings,roster:vRoster,profile:vProfile,groups:vGroups,group:vGroup,notify:vNotify}[S.view]||vList;
+  const sig=S.view+'|'+S.athId+'|'+S.rid+'|'+S.gIdx+'|'+S.gStep,same=render.sig===sig;render.sig=sig;
+  const keep={},opens=[];const sy=window.scrollY;
+  if(same){KEEP.forEach(id=>{const el=document.getElementById(id);if(el)keep[id]=el.value});document.querySelectorAll('details').forEach((d,i)=>{if(d.open)opens.push(i)})}
+  const act=same&&document.activeElement&&document.activeElement.id;
+  const chipsX=same&&document.getElementById('gchips')?document.getElementById('gchips').scrollLeft:null;
+  app.innerHTML=v();footer();
+  if(same){
+    Object.keys(keep).forEach(id=>{const el=document.getElementById(id);if(el)el.value=keep[id]});
+    const ds=document.querySelectorAll('details');opens.forEach(i=>{if(ds[i])ds[i].open=true});
+    if(keep['add-q']!=null)refreshHits();if(keep['r-q']!=null)refreshRoster();
+    if(act){const el=document.getElementById(act);if(el)el.focus({preventScroll:true})}
+    window.scrollTo(0,sy);
+  }
+  if(S.view==='score'&&S.certFor){const ex=S.exams.find(e=>e.id===S.examId),a=ex&&ex.athletes.find(x=>x.id===S.certFor);if(a&&document.getElementById('certprev'))previewCert(ex,a)}
+  const gc=document.getElementById('gchips');if(gc){if(chipsX!=null)gc.scrollLeft=chipsX;const on=gc.querySelector('.on');if(on&&chipsX==null)on.scrollIntoView({inline:'center',block:'nearest'})}
+}
+function refreshHits(){const ex=S.exams.find(e=>e.id===S.examId),q=document.getElementById('add-q'),r=document.getElementById('add-res');if(ex&&q&&r)r.innerHTML=hitRows(ex,q.value)}
+function refreshRoster(){const q=document.getElementById('r-q'),r=document.getElementById('r-list');if(q&&r)r.innerHTML=rosterRows(q.value)}
+const busy=()=>S.view==='new'||S.view==='settings'||(S.view==='mats'&&S.matEdit);
+
+/* ================= certificate ================= */
+const CHEER={
+ yellow:'Анхны алхам чинь бат бөх боллоо. Цаашид ч зоригтой, хичээнгүй байгаарай!',
+ green:'Хичээл зүтгэл чинь үр дүнгээ өглөө. Ногоон мод шиг өсөж хөгжсөөр байгаарай!',
+ blue:'Тэнгэр шиг өндөр зорилго тавьж, түүндээ хүрэх замдаа тууштай яваарай!',
+ red:'Ур чадвар чинь шинэ түвшинд хүрлээ. Хар бүс рүү итгэлтэй алхаарай!',
+ black:'Таеквондогийн жинхэнэ замд хөл тавьсанд баяр хүргэе!'
+};
+const certPhotos={};
+function wrapText(g,text,maxW){const words=text.split(' '),lines=[];let cur='';words.forEach(w=>{const t=cur?cur+' '+w:w;if(g.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);return lines}
+async function drawCert(ex,a){
+  const b=belt(aBelt(ex,a)),top=isTop(ex,a);const W=1240,H=1754;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  try{await Promise.all(['700 80px Unbounded','500 40px Unbounded','400 34px "Golos Text"','600 34px "Golos Text"','italic 400 34px "Golos Text"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const navy='#14213D',red='#C8102E',F='"Golos Text", sans-serif',U='Unbounded, sans-serif';
+  g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);
+  // top band
+  g.fillStyle=navy;g.fillRect(0,0,W,210);g.fillStyle=red;g.fillRect(0,210,W,10);
+  g.textAlign='center';g.fillStyle='#FFFFFF';g.font='700 50px '+U;g.fillText('АЛДАР ТАЕКВОНДО КЛУБ',W/2,120);
+  g.font='400 28px '+F;g.fillStyle='rgba(255,255,255,.75)';g.fillText('Алдар спорт хороо, Улаанбаатар',W/2,170);
+  // frame
+  g.strokeStyle=navy;g.lineWidth=4;g.strokeRect(40,250,W-80,H-290);
+  // title
+  g.fillStyle=red;g.font='700 92px '+U;g.fillText('БАЯР ХҮРГЭЕ!',W/2,380);
+  let y=440;
+  // photo
+  const img=certPhotos[a.id];
+  if(img){const R=165,cx=W/2,cy=y+R+10;
+    g.save();g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.closePath();g.clip();
+    const sc=Math.max((2*R)/img.width,(2*R)/img.height),iw=img.width*sc,ih=img.height*sc;g.drawImage(img,cx-iw/2,cy-ih/2,iw,ih);g.restore();
+    g.lineWidth=16;g.strokeStyle=b.c;g.beginPath();g.arc(cx,cy,R+8,0,Math.PI*2);g.stroke();
+    if(b.k==='yellow'||b.k==='black'){g.lineWidth=3;g.strokeStyle=b.k==='yellow'?'#D9AE00':'#555';g.beginPath();g.arc(cx,cy,R+17,0,Math.PI*2);g.stroke()}
+    y=cy+R+105;
+  }else y=760;
+  // name
+  let size=86;g.fillStyle=navy;g.font='700 '+size+'px '+U;while(g.measureText(a.name).width>W-220&&size>40){size-=4;g.font='700 '+size+'px '+U}
+  g.fillText(a.name,W/2,y);y+=36;
+  g.strokeStyle=red;g.lineWidth=3;g.beginPath();g.moveTo(W/2-260,y);g.lineTo(W/2+260,y);g.stroke();y+=70;
+  g.font='400 40px '+F;g.fillText('Бүсний зэрэг ахих шалгалтад амжилттай тэнцэж',W/2,y);y+=62;
+  g.font='700 58px '+U;g.fillStyle=b.k==='yellow'?'#B38600':b.c;g.fillText(b.to.toUpperCase()+' БҮС',W/2,y);y+=48;g.fillStyle=navy;
+  g.font='400 40px '+F;g.fillText('хүртлээ.',W/2,y);y+=68;
+  if(top){g.fillStyle='#FFF6D6';const tw=560;g.fillRect(W/2-tw/2,y-44,tw,70);g.fillStyle='#8A6A1F';g.font='600 34px '+F;g.fillText('★ Ангилалдаа шилдэг тамирчин ★',W/2,y+2);y+=86;g.fillStyle=navy}
+  // cheer
+  g.font='italic 400 36px '+F;g.fillStyle='#3A4560';wrapText(g,'“'+CHEER[b.k]+'”',W-300).forEach(l=>{g.fillText(l,W/2,y);y+=52});
+  // belt band
+  const by=Math.max(H-330,y+10);g.fillStyle=b.c;g.fillRect(40,by,W-80,60);
+  if(b.k==='yellow'){g.strokeStyle='#D9AE00';g.lineWidth=2;g.strokeRect(40,by,W-80,60)}
+  g.fillStyle='#FFFFFF';g.fillRect(W/2-40,by-10,80,80);g.fillStyle=b.c;g.fillRect(W/2-28,by-2,56,64);
+  // footer
+  g.fillStyle=navy;g.font='400 32px '+F;g.textAlign='left';
+  g.fillText('Огноо: '+String(ex.date).replace(/-/g,'.'),110,H-190);
+  g.textAlign='right';g.fillText('Ерөнхий дасгалжуулагч',W-110,H-210);
+  g.fillText('____________ Х.Билгүүн',W-110,H-160);
+  return cv;
+}
+async function certBlob(ex,a){const cv=await drawCert(ex,a);return new Promise(res=>cv.toBlob(res,'image/jpeg',0.92))}
+const certName=(ex,a)=>'Батламж '+a.name.replace(/[\\/:*?"<>|.]/g,' ')+' '+belt(aBelt(ex,a)).to+'.jpg';
+async function makeCert(ex,a){
+  const blob=await certBlob(ex,a);
+  try{await dl.save({filename:certName(ex,a),data:blob});toast('Батламж хадгаллаа')}catch(err){toast('Хадгалж чадсангүй')}
+}
+async function shareCert(ex,a){
+  const blob=await certBlob(ex,a);const file=new File([blob],certName(ex,a),{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Баяр хүргэе!'})}catch(e){}}
+  else{await dl.save({filename:file.name,data:blob});toast('Хуваалцах боломжгүй тул татаж авлаа')}
+}
+async function previewCert(ex,a){const el=document.getElementById('certprev');if(!el)return;const cv=await drawCert(ex,a);el.src=cv.toDataURL('image/jpeg',0.8)}
+
+/* ================= events ================= */
+function newDraft(){return {date:today(),title:'Бүсний шалгалт '+today(),judges:1}}
+let noteT;
+document.addEventListener('input',e=>{
+  const t=e.target,ds=t.dataset||{};
+  if(ds.field&&S.draft)S.draft[ds.field]=t.value;
+  if(ds.age!=null&&S.setEdit)S.setEdit.ages[Number(ds.age)][ds.f]=ds.f==='name'?t.value:(t.value===''?'':Number(t.value));
+  if(ds.fee&&S.setEdit)S.setEdit.fees[ds.fee]=Number(t.value)||0;
+  if(ds.me&&S.matEdit){const e2=S.matEdit,si=Number(ds.si),ii=Number(ds.ii);
+    if(ds.me==='pass')e2.pass=Number(t.value)||0;
+    else if(ds.me==='sname')e2.sections[si].name=t.value;
+    else if(ds.me==='snote')e2.sections[si].note=t.value;
+    else if(ds.me==='ilabel')e2.sections[si].items[ii].label=t.value;
+    else if(ds.me==='norm'){e2.sections[si].norms=e2.sections[si].norms||{};e2.sections[si].norms[ds.ag]=t.value}
+    else if(ds.me==='q')e2.qa.q[Number(ds.i)]=t.value;}
+  if(ds.addq)refreshHits();
+  if(ds.rq)refreshRoster();
+  if(ds.note){const ex=S.exams.find(x=>x.id===S.examId);if(!ex)return;const k=skey(ex.id,S.athId,'m');S.scores[k]=Object.assign({examId:ex.id,athId:S.athId,judge:'m'},S.scores[k]||{},{note:t.value.slice(0,500)});clearTimeout(noteT);noteT=setTimeout(()=>putScore(k,S.scores[k],true),600)}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,ds=t.dataset||{};
+  if(ds.certphoto&&t.files&&t.files[0]){const url=URL.createObjectURL(t.files[0]);const im=new Image();im.onload=()=>{certPhotos[ds.certphoto]=im;render()};im.onerror=()=>toast('Зургийг уншиж чадсангүй');im.src=url;return}
+  if(ds.me==='imax'&&S.matEdit){S.matEdit.sections[Number(ds.si)].items[Number(ds.ii)].max=Number(t.value);render()}
+  if(ds.me==='qaon'&&S.matEdit){S.matEdit.qa.on=t.checked;render()}
+  if(ds.me==='pass')render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='n-name'){e.preventDefault();const b=document.querySelector('[data-act="newath"]');if(b)b.click()}});
+function readNew(){return {name:(document.getElementById('n-name').value||'').trim().slice(0,80),by:Number(document.getElementById('n-year').value)||'',held:Number(document.getElementById('n-held').value)||0,phone:(document.getElementById('n-phone').value||'').trim().slice(0,30)}}
+function entryFor(ex,r){const k=BELTS[Math.min(heldOf(r),4)].k;return {id:uid(),rid:r.id,name:r.name,by:r.by||'',belt:k}}
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
+  const act=t.dataset.act;const ex=S.exams.find(x=>x.id===S.examId);
+  if(!['copymsg','parentmsg','qashare','smssent','savephone','cpnum','cptxt'].includes(act))S.msgFor=null;
+  switch(act){
+    case 'home':S.view='list';S.draft=null;S.matEdit=null;S.setEdit=null;break;
+    case 'new':S.draft=newDraft();S.view='new';break;
+    case 'roster':S.view='roster';break;
+    case 'profile':S.rid=t.dataset.id;S.view='profile';break;
+    case 'settings':{const s=settings();S.setEdit={ages:s.ages.map(g=>Object.assign({},g)),fees:Object.assign({},s.fees)};S.view='settings';break}
+    case 'ageadd':S.setEdit.ages.push({k:'a'+uid().slice(0,5),name:'Шинэ ангилал',min:'',max:''});break;
+    case 'agedel':if(S.setEdit.ages.length<=1){toast('Дор хаяж нэг ангилал байна.');return}S.setEdit.ages.splice(Number(t.dataset.i),1);break;
+    case 'setsave':{const s=S.setEdit;if(s.ages.some(g=>!String(g.name).trim())){toast('Ангиллын нэрийг бөглөнө үү.');return}S.setEdit=null;S.view='list';await putSet({ages:s.ages.map(g=>({k:g.k,name:String(g.name).trim().slice(0,40),min:g.min===''?0:Number(g.min),max:g.max===''?'':Number(g.max)})),fees:s.fees});toast('Хадгаллаа');break}
+    case 'mats':S.from='list';S.view='mats';S.matEdit=null;break;
+    case 'matsfromexam':S.from='exam';S.view='mats';S.matEdit=null;break;
+    case 'matb':S.matSel=t.dataset.k;S.matEdit=null;break;
+    case 'matedit':{const m=clone(mat(S.matSel));const q=m.qa.q.slice();while(q.length<10)q.push('');m.qa.q=q;S.matEdit=m;break}
+    case 'matcancel':S.matEdit=null;break;
+    case 'matreset':{const d=clone(DEFMAT[S.matSel]);d.qa={on:false,q:DEFQ.slice()};S.matEdit=d;break}
+    case 'secadd':{const k='s'+uid().slice(0,6);S.matEdit.sections.push({k,name:'Шинэ хэсэг',note:'',norms:{},items:[{k:k+'1',label:'Дасгал',max:5}]});break}
+    case 'secdel':if(!confirm('Энэ хэсгийг устгах уу?'))return;S.matEdit.sections.splice(Number(t.dataset.si),1);break;
+    case 'itemadd':{const s=S.matEdit.sections[Number(t.dataset.si)];s.items.push({k:s.k+'_'+uid().slice(0,5),label:'Дасгал',max:5});break}
+    case 'itemdel':{const s=S.matEdit.sections[Number(t.dataset.si)];if(s.items.length<=1){toast('Хэсэгт дор хаяж нэг дасгал байна.');return}s.items.splice(Number(t.dataset.ii),1);break}
+    case 'matsave':{
+      const m=S.matEdit;if(!m.sections.length){toast('Дор хаяж нэг хэсэг байна.');return}
+      const doc={pass:Number(m.pass)||0,sections:m.sections.map(s=>({k:s.k,name:String(s.name||'').trim().slice(0,80)||'Хэсэг',note:String(s.note||'').slice(0,300),norms:Object.fromEntries(Object.entries(s.norms||{}).filter(([,v])=>String(v).trim()).map(([k,v])=>[k,String(v).slice(0,60)])),items:s.items.map(i=>({k:i.k,label:String(i.label||'').trim().slice(0,60)||'Дасгал',max:Number(i.max)||5}))})),qa:{on:!!m.qa.on,q:m.qa.q.map(x=>String(x||'').trim().slice(0,200))}};
+      S.matEdit=null;await putMat(S.matSel,doc);toast('Материал хадгаллаа');break;
+    }
+    case 'qashare':S.msgFor='qa';break;
+    case 'parentmsg':S.msgFor=S.athId;break;
+    case 'copymsg':{
+      const box=document.getElementById('msgbox');if(!box)return;const txt=box.textContent;
+      if(await copyText(txt)){toast('Хуулагдлаа')}else{const rg=document.createRange();rg.selectNodeContents(box);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(rg);toast('Текст сонгогдлоо, хуулна уу')}
+      return;
+    }
+    case 'open':S.examId=t.dataset.id;S.view='exam';break;
+    case 'toexam':S.view='exam';S.draft=null;S.matEdit=null;break;
+    case 'results':S.resFrom=(S.view==='group'||S.view==='groups')?'groups':'toexam';S.view='results';window.scrollTo(0,0);break;
+    case 'sort':S.sort=t.dataset.k;break;
+    case 'setjudges':S.draft.judges=Number(t.dataset.n);break;
+    case 'edit':S.draft=Object.assign({},ex,{editing:true});S.view='new';break;
+    case 'savedraft':{
+      const d=S.draft;if(!String(d.title).trim()){toast('Шалгалтын нэрийг оруулна уу.');return}
+      const base={title:String(d.title).trim().slice(0,100),date:d.date||today(),judges:d.judges};
+      const exNew=d.editing?Object.assign({},S.exams.find(x=>x.id===d.id),base):Object.assign({id:uid(),createdAt:Date.now(),athletes:[]},base);
+      S.examId=exNew.id;S.draft=null;S.view='exam';await putExam(exNew);toast(d.editing?'Хадгаллаа':'Шалгалт үүсгэлээ');break;
+    }
+    case 'delexam':if(!confirm('Энэ шалгалт болон бүх оноог устгах уу?'))return;await removeExam(S.draft.id);S.draft=null;S.view='list';toast('Устгалаа');break;
+    case 'delexam2':{const x=S.exams.find(e=>e.id===t.dataset.id);if(!x)return;if(!confirm('"'+x.title+'" ('+(x.date||'')+', '+x.athletes.length+' тамирчин) шалгалт болон түүний бүх оноог устгах уу? Устгасны дараа сэргээх боломжгүй.'))return;await removeExam(x.id);toast('Устгалаа');break;}
+    case 'judge':setMyJudge(S.examId,Number(t.dataset.n));break;
+    case 'newath':{
+      const n=readNew();if(!n.name){toast('Тамирчны нэрийг бичнэ үү.');return}
+      if(t.dataset.ctx==='exam'&&n.held>=5){toast('Хар бүстэй тамирчин энэ шалгалтад орохгүй.');return}
+      const r={id:uid(),name:n.name,by:n.by,held:n.held,phone:n.phone,createdAt:Date.now()};
+      await putRoster(r);
+      ['n-name','n-year','n-phone'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+      if(n.held<5)S.lastBelt=BELTS[n.held].k;
+      if(t.dataset.ctx==='exam'&&ex){await putExam(Object.assign({},ex,{athletes:ex.athletes.concat([entryFor(ex,r)])}));toast(r.name+' нэмэгдлээ')}else toast(r.name+' бүртгэгдлээ');
+      render();const ni=document.getElementById('n-name');if(ni){ni.value='';ni.focus()}return;
+    }
+    case 'addr':{
+      const r=S.roster.find(x=>x.id===t.dataset.id);if(!r||!ex)return;
+      await putExam(Object.assign({},ex,{athletes:ex.athletes.concat([entryFor(ex,r)])}));toast(r.name+' нэмэгдлээ');
+      render();const q=document.getElementById('add-q');if(q){q.value='';refreshHits()}return;
+    }
+    case 'saveprofile':{
+      const r=S.roster.find(x=>x.id===S.rid);if(!r)return;
+      const name=document.getElementById('p-name').value.trim().slice(0,80);if(!name){toast('Нэр хоосон байна.');return}
+      await putRoster(Object.assign({},r,{name,by:Number(document.getElementById('p-year').value)||'',held:Number(document.getElementById('p-held').value)||0,phone:document.getElementById('p-phone').value.trim().slice(0,30)}));toast('Хадгаллаа');break;
+    }
+    case 'saveath':{
+      const name=document.getElementById('e-name').value.trim().slice(0,80),k=document.getElementById('e-belt').value,by=Number(document.getElementById('e-year').value)||'';
+      if(!name){toast('Нэр хоосон байна.');return}
+      await putExam(Object.assign({},ex,{athletes:ex.athletes.map(a=>a.id!==S.athId?a:Object.assign({},a,{name,by,belt:k}))}));
+      const a=ex.athletes.find(x=>x.id===S.athId);const r=a&&a.rid&&S.roster.find(x=>x.id===a.rid);
+      if(r&&(r.name!==name||String(r.by||'')!==String(by)))await putRoster(Object.assign({},r,{name,by}));
+      toast('Хадгаллаа');break;
+    }
+    case 'paid':{const aid=t.dataset.id,k=skey(ex.id,aid,'m');const rec=Object.assign({examId:ex.id,athId:aid,judge:'m'},S.scores[k]||{});rec.paid=!rec.paid;putScore(k,rec,true);break}
+    case 'notify':S.view='notify';window.scrollTo(0,0);break;
+    case 'nfilter':S.nfilter=t.dataset.k;break;
+    case 'smssent':{markSent(ex,t.dataset.id);setTimeout(render,300);return}
+    case 'cpnum':case 'cptxt':{
+      const a=ex.athletes.find(x=>x.id===t.dataset.id);if(!a)return;
+      const v=act==='cpnum'?phoneOf(ex,a):parentText(ex,a);
+      const ok=await copyText(v);
+      if(ok){toast(act==='cpnum'?'Дугаар хуулагдлаа':'Текст хуулагдлаа. Мессеж апп-даа буулгана уу.');if(act==='cptxt'){markSent(ex,a.id);setTimeout(render,300)}}
+      else{S.msgFor='copy:'+(act==='cpnum'?v:v);S.copyVal=v;render();toast('Доорх текстийг удаан дарж хуулна уу')}
+      return;
+    }
+    case 'savephone':{
+      const aid=t.dataset.id,a=ex.athletes.find(x=>x.id===aid),inp=document.getElementById('ph-'+aid);const ph=(inp&&inp.value||'').trim().slice(0,30);
+      if(!ph.replace(/\D/g,'')){toast('Утасны дугаар оруулна уу.');return}
+      const r=a&&a.rid&&S.roster.find(x=>x.id===a.rid);
+      if(r)await putRoster(Object.assign({},r,{phone:ph}));else{const k=skey(ex.id,aid,'m');putScore(k,Object.assign({examId:ex.id,athId:aid,judge:'m'},S.scores[k]||{},{phone:ph}),true)}
+      toast('Хадгаллаа');break;
+    }
+    case 'groups':S.view='groups';window.scrollTo(0,0);break;
+    case 'gsize':lsSet('beltexam:gsize',Number(t.dataset.n));break;
+    case 'gopen':S.gIdx=Number(t.dataset.i);S.gStep=0;S.view='group';window.scrollTo(0,0);break;
+    case 'gstep':S.gStep=Number(t.dataset.i);window.scrollTo(0,0);break;
+    case 'gnext':case 'gprev':{
+      const cs=chunks(ex);const n=i=>steps(cs[i].b).length;
+      if(act==='gnext'){if(S.gStep<n(S.gIdx)-1)S.gStep++;else if(S.gIdx<cs.length-1){S.gIdx++;S.gStep=0}}
+      else{if(S.gStep>0)S.gStep--;else if(S.gIdx>0){S.gIdx--;S.gStep=n(S.gIdx)-1}}
+      window.scrollTo(0,0);break;
+    }
+    case 'qan':{
+      const aid=t.dataset.aid,a=ex.athletes.find(x=>x.id===aid);if(!a)return;const n=result(ex,a).qN,v=Number(t.dataset.v);
+      const q={};for(let i=0;i<n;i++)q[i]=i<v?1:0;putScore(skey(ex.id,aid,'q'),{examId:ex.id,athId:aid,judge:'q',q,t:Date.now()});break;
+    }
+    case 'score':S.certFor=null;S.athId=t.dataset.id;S.view='score';window.scrollTo(0,0);break;
+    case 'pt':{
+      const aid=t.dataset.aid||S.athId,me=Math.min(myJudge(ex.id),ex.judges),k=skey(ex.id,aid,me);
+      const rec=S.scores[k]?{...S.scores[k],s:{...S.scores[k].s}}:{examId:ex.id,athId:aid,judge:me,s:{}};
+      const c=t.dataset.c,n=Number(t.dataset.n);if(rec.s[c]===n)delete rec.s[c];else rec.s[c]=n;rec.t=Date.now();putScore(k,rec);break;
+    }
+    case 'qa':{
+      const k=skey(ex.id,S.athId,'q');const rec=S.scores[k]?{...S.scores[k],q:{...S.scores[k].q}}:{examId:ex.id,athId:S.athId,judge:'q',q:{}};
+      const i=t.dataset.i,v=Number(t.dataset.v);if(rec.q[i]===v)delete rec.q[i];else rec.q[i]=v;rec.t=Date.now();putScore(k,rec);break;
+    }
+    case 'cert':{const a=ex.athletes.find(x=>x.id===t.dataset.id);if(a&&dl){await makeCert(ex,a)}return}
+    case 'certshare':{const a=ex.athletes.find(x=>x.id===t.dataset.id);if(a)await shareCert(ex,a);return}
+    case 'certopen':S.athId=t.dataset.id;S.certFor=t.dataset.id;S.view='score';setTimeout(()=>{const el=document.getElementById('certprev');if(el)el.scrollIntoView({block:'center'})},200);break;
+    case 'certnophoto':delete certPhotos[t.dataset.id];break;
+    case 'clearmine':{const me=Math.min(myJudge(ex.id),ex.judges);await delScore(skey(ex.id,S.athId,me));break}
+    case 'delath':{
+      const a=ex.athletes.find(x=>x.id===S.athId);if(!a||!confirm(a.name+'-г энэ шалгалтаас хасах уу?'))return;
+      const keys=Object.keys(S.scores).filter(k=>k.startsWith(ex.id+'__'+a.id+'__'));for(const k of keys)await delScore(k);
+      await putExam(Object.assign({},ex,{athletes:ex.athletes.filter(x=>x.id!==a.id)}));S.view='exam';break;
+    }
+    case 'prev':case 'next':{const list=ordered(ex),i=list.findIndex(a=>a.id===S.athId)+(act==='next'?1:-1);if(list[i]){S.athId=list[i].id;S.certFor=null;window.scrollTo(0,0)}break}
+    case 'csv':{
+      const fees=settings().fees,rows=[];
+      BELTS.forEach(b=>{
+        const list=ordered(ex).filter(a=>aBelt(ex,a)===b.k);if(!list.length)return;const m=mat(b.k),its=items(m);
+        rows.push([b.to+' бүс, '+m.pass+' онооноос дээш тэнцэнэ']);
+        rows.push(['№','Овог нэр','Төрсөн он','Насны ангилал'].concat(its.map(x=>x.sec.name+': '+x.it.label),m.qa.on?['Асуулт']:[],['Нийт дүн','Дүгнэлт','Шилдэг','Хураамж','Зөвлөгөө']));
+        list.forEach((a,i)=>{const r=result(ex,a),mt=meta(ex,a.id);rows.push([i+1,a.name,a.by||'',ageName(aAge(ex,a))].concat(its.map(x=>r.avgs[x.it.k]!=null?fmt(r.avgs[x.it.k]):''),m.qa.on?[r.qMarked?r.qOk:'']:[],[r.any?fmt(r.total):'',STAT[r.status],isTop(ex,a)?'Шилдэг':'',mt.paid?(fees[b.k]||0):0,mt.note||'']))});
+        rows.push([]);
+      });
+      const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+      try{await dl.save({filename:(ex.title+' '+ex.date).replace(/[\\/:*?"<>|→]/g,'-')+'.csv',data:csv})}catch(err){if(err&&err.code==='unavailable'){dl=null;render()}}
+      return;
+    }
+    default:return;
+  }
+  render();
+});
+
+let tt;function toast(m){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;clearTimeout(tt);tt=setTimeout(()=>el.remove(),2400)}
+
+/* ================= boot ================= */
+function loadLocal(){const d=lsGet('beltexam:data',{});S.exams=d.exams||[];S.scores=d.scores||{};S.mats=d.mats||{};S.roster=d.roster||[];S.set=d.set||null;sortExams();sortRoster()}
+function subscribe(){
+  const got={};const need=['exams','scores','materials','athletes','settings'];
+  const done=k=>{got[k]=true;if(need.every(x=>got[x]))S.ready=true;if(!busy())render()};
+  const denied=e=>{if(e&&e.code==='permission-denied'){unsubscribeAll();vLogin('<b>'+esc(S.user)+'</b> хаягт эрх олгогдоогүй байна. Ерөнхий дасгалжуулагчаас эрх авна уу.')}else dbErr(e)};
+  subs.push(db.collection('exams').onSnapshot(s=>{S.exams=s.docs.map(x=>Object.assign({athletes:[],judges:1},x.data(),{id:x.id}));sortExams();done('exams')},denied));
+  subs.push(db.collection('scores').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});Object.keys(pending).forEach(k=>{if(S.scores[k])n[k]=S.scores[k]});const nk=S.athId&&S.examId&&skey(S.examId,S.athId,'m');if(nk&&document.activeElement&&document.activeElement.id==='note'&&S.scores[nk])n[nk]=S.scores[nk];S.scores=n;done('scores')},denied));
+  subs.push(db.collection('materials').onSnapshot(s=>{const m={};s.docs.forEach(x=>{m[x.id]=x.data()});S.mats=m;done('materials')},denied));
+  subs.push(db.collection('athletes').onSnapshot(s=>{S.roster=s.docs.map(x=>Object.assign({},x.data(),{id:x.id}));sortRoster();done('athletes')},denied));
+  subs.push(db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='main');S.set=d?d.data():null;done('settings')},denied));
+}
+function vLogin(msg){
+  foot.innerHTML='';
+  app.innerHTML='<div class="login"><div class="ribbon" aria-hidden="true"><span style="background:#F2C200"></span><span class="knot"></span><span style="background:#C8102E"></span></div><h1>Бүсний шалгалт</h1><p class="sub">Алдар Таеквондо Клуб</p>'+(msg?'<p class="loginmsg">'+msg+'</p>':'')+'<div style="text-align:left"><label for="lg-email">Имэйл</label><input id="lg-email" type="email" autocomplete="username" inputmode="email"><label for="lg-pass">Нууц үг</label><input id="lg-pass" type="password" autocomplete="current-password"></div><button class="primary" data-act="loginpw">Нэвтрэх</button><p class="sub" style="margin:16px 0 0">эсвэл</p><button class="primary" data-act="login" style="background:var(--chip);color:var(--ink);margin-top:8px">Google-ээр нэвтрэх</button>'+(auth&&auth.currentUser?'<button class="linkbtn" data-act="logout" style="display:block;margin:14px auto 0">Өөр бүртгэлээр нэвтрэх</button>':'')+'</div>';
+}
+let auth=null,subs=[];
+function unsubscribeAll(){subs.forEach(u=>{try{u()}catch(e){}});subs=[]}
+(function boot(){
+  const dlImpl={save:({filename,data})=>new Promise((res)=>{const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv;charset=utf-8':'application/octet-stream'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);res({status:'saved'})})};
+  dl=dlImpl;
+  const cfg=window.FIREBASE_CONFIG;
+  if(!window.firebase||!cfg||!cfg.apiKey||String(cfg.apiKey).includes('ЭНД')){S.mode='local';loadLocal();S.ready=true;render();return}
+  firebase.initializeApp(cfg);
+  const fs=firebase.firestore();try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
+  try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  auth=firebase.auth();
+  auth.onAuthStateChanged(u=>{
+    unsubscribeAll();S.ready=false;
+    if(!u){vLogin();return}
+    db=fs;S.mode='db';S.user=u.email||'';render();subscribe();
+  });
+})();
+async function doLogin(){
+  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await auth.signInWithPopup(p)}catch(e){
+    if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){try{await auth.signInWithRedirect(p)}catch(e2){vLogin('Нэвтэрч чадсангүй: '+esc(e2.code||''))}}
+    else if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')vLogin('Нэвтэрч чадсангүй: '+esc(e.code||''));
+  }
+}
+async function doLoginPw(){
+  const em=(document.getElementById('lg-email').value||'').trim(),pw=document.getElementById('lg-pass').value||'';
+  if(!em||!pw){toast('Имэйл, нууц үгээ оруулна уу.');return}
+  try{await auth.signInWithEmailAndPassword(em,pw)}catch(e){
+    const c=e&&e.code||'';const m={'auth/invalid-credential':'Имэйл эсвэл нууц үг буруу байна.','auth/wrong-password':'Нууц үг буруу байна.','auth/user-not-found':'Ийм хэрэглэгч бүртгэгдээгүй байна.','auth/invalid-email':'Имэйлийн хаяг буруу байна.','auth/too-many-requests':'Олон удаа буруу оруулсан тул түр хүлээгээд дахин оролдоно уу.','auth/operation-not-allowed':'Имэйл, нууц үгээр нэвтрэх тохиргоо Firebase дээр асаагүй байна.'}[c];
+    vLogin(m||('Нэвтэрч чадсангүй: '+esc(c)));const i=document.getElementById('lg-email');if(i)i.value=em;
+  }
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act="login"],[data-act="loginpw"],[data-act="logout"]');if(!t)return;e.stopImmediatePropagation();if(t.dataset.act==='login')doLogin();else if(t.dataset.act==='loginpw')doLoginPw();else auth&&auth.signOut()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='lg-pass'||e.target.id==='lg-email')){e.preventDefault();doLoginPw()}});
+})();</script>
+</body>
+</html>

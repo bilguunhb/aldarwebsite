@@ -11,7 +11,6 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 - Live site: https://aldar-taekwondo.netlify.app (Netlify site `aldar-taekwondo`, id `878ab794-5321-4554-8342-71c5b5ca79b5`, team `bilguunhb777`, free plan).
 - New domain bought by the owner: **aldartkd.mn**, registrar **Датаком** (manage.datacom.mn), not connected yet (see "Next tasks").
 - `site/` holds the deployed files. They are NOT in this repo yet: run `node fetch-live-site.mjs` once from the repo root. It downloads all 17 live files, strips Netlify's injected HTML comment and HUD script, and checks each file's SHA-1. Then commit `site/`.
-  - 2026-12-06: `fetch-live-site.mjs` and `firestore.rules` were not in the repo yet; the owner has to bring them over from the project chat.
 - `firestore.rules`: the rules currently published in Firebase project `aldar-taekwondo-club` (verified identical on 2026-12-06).
 
 ## Files in site/

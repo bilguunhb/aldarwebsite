@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isCoach() {
+      return signedIn() && request.auth.token.email != null &&
+        exists(/databases/$(database)/documents/coaches/$(request.auth.token.email));
+    }
+    function isSelf(aid) { return signedIn() && request.auth.uid == aid; }
+    // Багш зөвшөөрсөн тамирчин эсэх
+    function isActive(aid) {
+      return get(/databases/$(database)/documents/athletes/$(aid)).data.get('status', 'active') == 'active';
+    }
+    // Эцэг эх: багш баталгаажуулсан, тухайн тамирчинтай холбогдсон
+    function isActiveParent() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/parents/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/parents/$(request.auth.uid)).data.status == 'active';
+    }
+    function isParentOf(aid) {
+      return isActiveParent() &&
+        request.auth.uid in get(/databases/$(database)/documents/athletes/$(aid)).data.get('parents', []);
+    }
+    // Бага нас (11 хүртэл) — эцэг эх сэтгэлзүйн асуулгыг харж, бөглөнө
+    function isYoung(aid) {
+      return request.time.year() - get(/databases/$(database)/documents/athletes/$(aid)).data.get('birthYear', 0) <= 11;
+    }
+    function isActiveAthlete() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/athletes/$(request.auth.uid)) &&
+        isActive(request.auth.uid);
+    }
+
+    // Багш нарын жагсаалт — Firebase console-оос гараар нэмнэ
+    match /coaches/{email} {
+      allow read: if signedIn() && (request.auth.token.email == email || isCoach());
+      allow write: if false;
+    }
+
+    // Эцэг эхийн бүртгэл: өөрөө үүсгэнэ, хүүхэдтэй холбох, зөвшөөрөхийг зөвхөн багш
+    match /parents/{uid} {
+      allow read, write: if isCoach();
+      allow read: if isSelf(uid);
+      allow create: if isSelf(uid)
+        && request.resource.data.status == "pending"
+        && request.resource.data.get('children', []).size() == 0;
+      allow update: if isSelf(uid)
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.get('children', []) == resource.data.get('children', []);
+    }
+
+    match /athletes/{aid} {
+      allow read, write: if isCoach();
+      allow read: if isSelf(aid) || isParentOf(aid);
+      allow create: if isSelf(aid)
+        && request.resource.data.belt == "Цагаан"
+        && request.resource.data.status == "pending";
+      allow update: if isSelf(aid)
+        && request.resource.data.belt == resource.data.belt
+        && request.resource.data.get('status', 'active') == resource.data.get('status', 'active');
+
+      // Шалгалтын дүн, тэмцээний байр — зөвхөн багш оруулна
+      match /exams/{x} {
+        allow read: if isCoach() || (isSelf(aid) && isActive(aid)) || isParentOf(aid);
+        allow write: if isCoach();
+      }
+      // Сарын төлбөр — багш оруулна, тамирчин өөрийнхөө төлбөрийг харна
+      match /payments/{x} {
+        allow read: if isCoach() || (isSelf(aid) && isActive(aid)) || isParentOf(aid);
+        allow write: if isCoach();
+      }
+      // Тулааны шинжилгээ: тамирчин өөрөө оруулна; "шалгасан", багшийн саналыг зөвхөн багш тавина
+      match /matches/{x} {
+        allow read, write: if isCoach();
+        allow read, delete: if (isSelf(aid) && isActive(aid)) || isParentOf(aid);
+        allow create: if ((isSelf(aid) && isActive(aid)) || isParentOf(aid))
+          && request.resource.data.get('checked', false) == false
+          && !("coachNote" in request.resource.data);
+      }
+      match /results/{x} {
+        allow read: if isCoach() || (isSelf(aid) && isActive(aid)) || isParentOf(aid);
+        allow write: if isCoach();
+      }
+      // Жин, сэтгэлзүй, тулаан, зорилт
+      match /{sub}/{x} {
+        allow read, write: if isCoach() ||
+          (isSelf(aid) && sub != "exams" && sub != "results" && sub != "payments" && sub != "matches" && isActive(aid)) ||
+          // Эцэг эх: жин, зорилт; сэтгэлзүйн асуулгыг зөвхөн бага насны хүүхдийнх
+          (isParentOf(aid) && (sub == "weights" || sub == "meta" || sub == "hr" || sub == "precomp" || (sub == "mental" && isYoung(aid))));
+      }
+    }
+
+    // Тэмцээн: багш мэдээлэл нийтэлнэ, тамирчид болон эцэг эх харна
+    match /competitions/{cid} {
+      allow read: if isCoach() || isActiveAthlete() || isActiveParent();
+      allow write: if isCoach();
+      // Тамирчин зөвхөн өөрийгөө бүртгэнэ/цуцална, байр (place) оруулж чадахгүй
+      match /entries/{uid} {
+        allow read, write: if isCoach();
+        // Тамирчин, эцэг эх зөвхөн өөрийн/хүүхдийнхээ оролцоо, дүнг харна; бүртгэлийг багш хийнэ
+        allow read: if (isSelf(uid) && isActiveAthlete()) || isParentOf(uid);
+      }
+    }
+
+    // Клубын (сар бүрийн) тэмцээн: багш зохионо, тамирчид бүртгүүлж, дүнг харна
+    match /challenges/{cid} {
+      allow read: if isCoach() || isActiveAthlete();
+      allow write: if isCoach();
+      match /entries/{uid} {
+        allow read: if isCoach() || isActiveAthlete();
+        allow write: if isCoach();
+        // Тамирчин зөвхөн өөрийгөө бүртгэнэ; дүн, байр, оноо оруулж чадахгүй
+        allow create: if isSelf(uid) && isActiveAthlete()
+          && !("score" in request.resource.data) && !("place" in request.resource.data) && !("pts" in request.resource.data);
+        allow delete: if isSelf(uid) && isActiveAthlete() && !("pts" in resource.data);
+      }
+    }
+
+    // Ирц — багш бүртгэнэ, тамирчид өөрсдийн ирцээ харахад уншина
+    match /attendance/{d} {
+      allow read: if isCoach() || isActiveAthlete();
+      allow write: if isCoach();
+    }
+
+    // Багшийн олгосон оноо — зөвхөн багш
+    match /awards/{x} {
+      allow read, write: if isCoach();
+    }
+
+    // Сургалт: YouTube хичээлийн багц — багш нэмнэ, тамирчид, эцэг эх үзнэ
+    match /courses/{c} {
+      allow read: if isCoach() || isActiveAthlete() || isActiveParent();
+      allow write: if isCoach();
+      match /lessons/{l} {
+        allow read: if isCoach() || isActiveAthlete() || isActiveParent();
+        allow write: if isCoach();
+      }
+    }
+
+    // Чансаа — багш тооцоолж хадгална, зөвшөөрөгдсөн тамирчид харна
+    match /leaderboard/{year} {
+      allow read: if isCoach() || isActiveAthlete() || isActiveParent();
+      allow write: if isCoach();
+    }
+  }
+}

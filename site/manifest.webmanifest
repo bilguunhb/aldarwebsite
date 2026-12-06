@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Алдар Таеквондо Клуб",
+  "short_name": "Алдар ТКД",
+  "description": "Алдар Таеквондо Клубын тамирчин, эцэг эх, багш нарын апп",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1E45",
+  "theme_color": "#0F1E45",
+  "lang": "mn",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Сургалт", "url": "/#learn", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Чансаа", "url": "/#rank", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Бүсний шалгалт", "url": "/exam/", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
