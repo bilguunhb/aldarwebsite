@@ -10,7 +10,8 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 ## What is where
 - Live site: https://aldar-taekwondo.netlify.app (Netlify site `aldar-taekwondo`, id `878ab794-5321-4554-8342-71c5b5ca79b5`, team `bilguunhb777`, free plan).
 - New domain bought by the owner: **aldartkd.mn**, registrar **Датаком** (manage.datacom.mn), not connected yet (see "Next tasks").
-- `site/` holds the deployed files. They are NOT in this repo yet: run `node fetch-live-site.mjs` once from the repo root. It downloads all 17 live files, strips Netlify's injected HTML comment and HUD script, and checks each file's SHA-1. Then commit `site/`.
+- `site/` holds the deployed files, fetched 2026-12-06 with `node fetch-live-site.mjs` (all 17 match the live deploy; `_headers` is not served publicly and was rebuilt to the same SHA-1).
+- `netlify.toml`: publish dir `site`, and an ignore rule so pushes that do not touch `site/` (docs, rules) skip the deploy and spend no credits.
 - `firestore.rules`: the rules currently published in Firebase project `aldar-taekwondo-club` (verified identical on 2026-12-06).
 
 ## Files in site/
@@ -47,7 +48,7 @@ Exam result delete buttons; "Алдар түвшин" yearly points levels (0/30
 - Firestore rules are not deployed by Netlify: when `firestore.rules` changes, publish it in the Firebase console (Firestore → Rules) or with `firebase deploy --only firestore:rules` for project `aldar-taekwondo-club`.
 
 ## Next tasks (agreed with the owner, in order)
-1. Bring the files in: `node fetch-live-site.mjs`, commit `site/`, `firestore.rules`, this file.
+1. ~~Bring the files in~~ done 2026-12-06.
 2. Connect aldartkd.mn: add it in Netlify (Domain management), set the DNS records Netlify shows at the registrar (Датаком), and add `aldartkd.mn` and `www.aldartkd.mn` to Firebase → Authentication → Settings → Authorized domains, or Google sign-in breaks on the new domain. Also update any links/QR codes later.
 3. QPay payments: owner wants parents to pay monthly fees by QPay instead of the 150 000₮/month app he uses now. He may use a personal bank merchant account (bank QPay merchant contract). Start with showing his merchant QR + payment reference and a coach "Төлсөн" button; full automatic confirmation needs QPay's API (invoice + callback) and a server function.
 4. Messages to parents (announcements, payment reminders): web push or SMS gateway, not started.

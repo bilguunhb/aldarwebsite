@@ -1,0 +1,5 @@
+# Netlify reads this when the repo is linked to the aldar-taekwondo site.
+[build]
+  publish = "site"
+  # Skip the deploy (no credits spent) when nothing under site/ changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- site/"
