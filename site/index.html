@@ -73,6 +73,27 @@ body.app .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;
 .tabbar a.on{color:#FF3B4E;font-weight:700}
 .tabbar a.on svg{stroke-width:2.4}
 .tabbar svg{width:25px;height:25px}
+/* Апп: хар дэвсгэр + дээрээс урсах улаан туяа + цагаан бичиг */
+body.app{--paper:#0A0A0D;--card:#16161B;--ink:#F3F3F5;--muted:#A0A0AB;--line:#2B2B33;background:#0A0A0D;color:var(--ink)}
+body.app::before{content:"";position:fixed;inset:0 0 auto 0;height:65vh;z-index:-1;pointer-events:none;background:radial-gradient(130% 75% at 25% -5%,rgba(225,28,52,.92) 0%,rgba(150,12,40,.55) 38%,rgba(60,6,20,.25) 62%,rgba(10,10,13,0) 85%)}
+body.app .top{background:transparent!important;border-bottom:0!important;box-shadow:none!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+body.app .tabbar{background:rgba(12,12,16,.78)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.08)!important}
+body.app .chip{background:rgba(255,255,255,.1);color:var(--ink)}
+body.app .chip.ok{background:rgba(46,160,90,.18);color:#6EE7A0} body.app .chip.bad{background:rgba(225,28,52,.2);color:#FF8A98} body.app .chip.warn{background:rgba(240,180,40,.18);color:#FFD27A}
+body.app .nav{background:#17171D!important} body.app .nav a{color:#EEEEF2!important;border-bottom-color:#25252D!important} body.app .nav a.on,body.app .nav a:hover{background:#22222A!important}
+body.app input,body.app select,body.app textarea{background:#111116;color:var(--ink);border-color:var(--line)}
+body.app .hero{background:transparent}
+body.app a:not(.btn){color:#FF6B7D}
+body.app .btn.navy{background:#F3F3F5;color:#0A0A0D}
+body.app th{background:#1C1C23;color:var(--muted)} body.app td{color:var(--ink)} body.app tr.click:hover td{background:#1E1E26}
+body.app tr[style*="#F3F6FD"]{background:rgba(225,28,52,.14)!important}
+body.app .seg{background:#1C1C23} body.app .seg a.on{background:#2A2A33;color:#fff}
+body.app .seg button{background:#16161B;color:var(--ink)} body.app .seg button.on{background:#E11C34;border-color:#E11C34;color:#fff}
+body.app .pre div{background:#1C1C23}
+body.app .bar .track,body.app .lprog,body.app .lvbar,body.app .stack{background:#2A2A33}
+body.app .alert.bad{background:rgba(225,28,52,.18);color:#FFB3BD} body.app .alert.warn{background:rgba(240,180,40,.16);color:#FFDD99} body.app .alert.ok{background:rgba(46,160,90,.16);color:#A6F0C4} body.app .alert.info{background:rgba(80,130,255,.15);color:#C9D6FF}
+body.app .item.rank.me{border:2px solid #E11C34;background:rgba(225,28,52,.12)}
+body.app .attrow:has(input:checked){border-color:#E11C34;background:rgba(225,28,52,.12)}
 .nav{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow-y:auto;flex-direction:column;gap:2px;padding:8px;background:var(--navy);border:1px solid #3B4F8A;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .nav.open{display:flex}
 .nav a{color:#E3E8F6;text-decoration:none;padding:12px 14px;border-radius:8px;white-space:nowrap;font-size:1rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
