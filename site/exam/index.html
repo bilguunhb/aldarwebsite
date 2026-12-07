@@ -657,6 +657,7 @@ function vResults(){
     h+='</tbody></table></div>';
   });
   h+='<p class="sub" style="margin-top:10px">Хэсэг бүрийн оноо нь шүүгчдийн дунджийн нийлбэр.</p>';
+  if(ex.athletes.length&&S.mode==='db'&&S.isAdmin)h+='<button class="primary" data-act="clubopen">Клубын сайтад оруулах<small style="display:block;font-weight:400;opacity:.85">Эцэг эх нэвтэрч зөвхөн өөрийн хүүхдийн дүнг харна</small></button>';
   if(ex.athletes.length)h+='<button class="primary" data-act="notify" style="background:var(--chip);color:var(--ink)">Эцэг эхэд мэдэгдэх</button>';
   if(dl&&ex.athletes.length)h+='<button class="primary" data-act="csv">Excel-д зориулж татах (CSV)</button>';
   return h;
@@ -715,7 +716,7 @@ function footer(){
 const KEEP=['add-q','n-name','n-year','n-held','n-phone','e-name','e-year','e-belt','note','r-q','p-name','p-year','p-held','p-phone'];
 function render(){
   if(!S.ready){app.innerHTML='<p class="empty">Ачааллаж байна…</p>';return}
-  const v={list:vList,new:vNew,exam:vExam,score:vScore,results:vResults,mats:vMats,settings:vSettings,roster:vRoster,profile:vProfile,groups:vGroups,group:vGroup,notify:vNotify}[S.view]||vList;
+  const v={list:vList,new:vNew,exam:vExam,score:vScore,results:vResults,mats:vMats,settings:vSettings,roster:vRoster,profile:vProfile,groups:vGroups,group:vGroup,notify:vNotify,club:vClub}[S.view]||vList;
   const sig=S.view+'|'+S.athId+'|'+S.rid+'|'+S.gIdx+'|'+S.gStep,same=render.sig===sig;render.sig=sig;
   const keep={},opens=[];const sy=window.scrollY;
   if(same){KEEP.forEach(id=>{const el=document.getElementById(id);if(el)keep[id]=el.value});document.querySelectorAll('details').forEach((d,i)=>{if(d.open)opens.push(i)})}
@@ -1032,6 +1033,79 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act^
     else if(act==='accdel'){const m=S.staff.find(x=>x.id===id);if(!confirm((m&&m.email||'')+' эрхийг хасах уу?'))return;await db.collection('staff').doc(id).delete();toast('Эрхийг хаслаа')}
     else if(act==='accrole'){const m=S.staff.find(x=>x.id===id);if(!m)return;await db.collection('staff').doc(id).update({role:m.role==='admin'?'judge':'admin'})}
   }catch(err){toast('Амжилтгүй: '+(err&&err.code||''))}
+  render();
+},true);
+/* ================= дүнг клубын сайт (aldartkd.mn) руу илгээх ================= */
+// Клубын сайтын Firebase (aldar-taekwondo-club) рүү багшийн эрхээр нэвтэрч athletes/{id}/exams/x-{exam}-{ath} бичнэ.
+// Эцэг эх, тамирчин сайтад нэвтэрч зөвхөн өөрийн (хүүхдийн) дүнг харна — үүнийг клубын сайтын Firestore дүрэм хамгаална.
+const CLUB_CFG={apiKey:"AIzaSyDOHEfSkHD8xdRxhPMviBbGAnOlH6zptsI",authDomain:"aldar-taekwondo-club.firebaseapp.com",projectId:"aldar-taekwondo-club",storageBucket:"aldar-taekwondo-club.firebasestorage.app",messagingSenderId:"219105183098",appId:"1:219105183098:web:30b37a0381dd8ba357c2c3"};
+const CL={app:null,auth:null,db:null,user:null,coach:false,aths:null,map:{},busy:false,err:'',exId:null};
+function clubInit(){
+  if(CL.app)return;
+  CL.app=firebase.initializeApp(CLUB_CFG,'club');CL.auth=CL.app.auth();CL.db=CL.app.firestore();
+  CL.auth.onAuthStateChanged(async u=>{
+    CL.user=u;CL.coach=false;CL.aths=null;CL.err='';
+    if(u){try{
+      const c=await CL.db.collection('coaches').doc(u.email||'-').get();CL.coach=c.exists;
+      if(CL.coach){const q=await CL.db.collection('athletes').get();CL.aths=q.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(a=>a.status!=='pending').sort((a,b)=>String(a.name).localeCompare(String(b.name),'mn'))}
+    }catch(e){CL.err=(e&&e.code)||String(e)}}
+    if(S.view==='club')render();
+  });
+}
+const nkey=s=>norm(s).replace(/^[^\s.]{1,3}\.\s*/,'');
+function clubGuess(a){
+  const L=CL.aths||[];const r=a.rid&&S.roster.find(x=>x.id===a.rid);
+  if(r&&r.mainId&&L.some(m=>m.id===r.mainId))return r.mainId;
+  const y=Number(a.by)||0,yok=m=>!y||!Number(m.birthYear)||Number(m.birthYear)===y;
+  let c=L.filter(m=>norm(m.name)===norm(a.name)&&yok(m));if(c.length===1)return c[0].id;
+  const k=nkey(a.name);c=L.filter(m=>k&&nkey(m.name)===k&&yok(m));if(c.length===1)return c[0].id;
+  c=L.filter(m=>{const mk=nkey(m.name);return k&&mk&&(mk.includes(k)||k.includes(mk))&&yok(m)});return c.length===1?c[0].id:'';
+}
+function vClub(){
+  const ex=S.exams.find(e=>e.id===S.examId);if(!ex){S.view='list';return vList()}
+  clubInit();if(CL.exId!==ex.id){CL.exId=ex.id;CL.map={}}
+  let h='<button class="back" data-act="clubback">‹ Дүнгийн хүснэгт</button><h1>Клубын сайтад оруулах</h1><p class="sub">Дүнг aldartkd.mn-д тамирчин бүрийн "Бүсний шалгалт" хэсэгт оруулна. Эцэг эх, тамирчин нэвтэрч зөвхөн өөрийн (хүүхдийнхээ) дүнг харна, бусдынхыг харахгүй.</p>';
+  if(!CL.user)return h+'<div class="card"><p style="margin-top:0">Клубын сайтын багшийн бүртгэлээрээ нэг удаа нэвтэрнэ.</p><button class="primary" data-act="clublogin">Клубын сайтад Google-ээр нэвтрэх</button></div>';
+  const out=' <button class="linkbtn" data-act="clubout">Өөр бүртгэлээр</button>';
+  if(CL.err)return h+'<p class="loginmsg">Клубын сайтаас уншиж чадсангүй ('+esc(CL.err)+').'+out+'</p>';
+  if(!CL.coach)return h+'<p class="loginmsg"><b>'+esc(CL.user.email||'')+'</b> клубын сайтад багшийн эрхгүй байна.'+out+'</p>';
+  if(!CL.aths)return h+'<p class="empty">Клубын сайтын тамирчдыг ачаалж байна…</p>';
+  const rows=ex.athletes.map(a=>({a,r:result(ex,a)})).filter(x=>x.r.status!=='wait');
+  if(!rows.length)return h+'<p class="empty">Дүн нь гарсан тамирчин алга. Оноо бүрэн өгсний дараа энд гарна.</p>';
+  const opts=sel=>'<option value="">— алгасах (сайтад олдсонгүй) —</option>'+CL.aths.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===sel?' selected':'')+'>'+esc(m.name)+(m.birthYear?' ('+esc(m.birthYear)+')':'')+'</option>').join('');
+  h+='<div class="tw"><table><thead><tr><th>Шалгалтын тамирчин</th><th>Дүн</th><th>Сайт дээрх тамирчин</th><th></th></tr></thead><tbody>';
+  h+=rows.map(({a,r})=>{if(!(a.id in CL.map))CL.map[a.id]=clubGuess(a);const mt=meta(ex,a.id);const sent=mt.clubAt&&mt.clubId===CL.map[a.id];
+    return '<tr><td>'+esc(a.name)+(a.by?' <span class="sub">('+esc(a.by)+')</span>':'')+'</td><td><span class="badge '+r.status+'">'+STAT[r.status]+'</span> '+fmt(r.total)+'</td><td><select data-clubmap="'+esc(a.id)+'" style="max-width:220px">'+opts(CL.map[a.id])+'</select></td><td>'+(sent?'✓':'')+'</td></tr>'}).join('');
+  const n=rows.filter(x=>CL.map[x.a.id]).length;
+  h+='</tbody></table></div>';
+  h+='<button class="primary" data-act="clubsend"'+(CL.busy||!n?' disabled':'')+'>'+(CL.busy?'Илгээж байна…':n+' тамирчны дүнг илгээх')+'</button>';
+  h+='<p class="sub" style="margin-top:10px">Нэрийг автоматаар тааруулсан; буруу бол сонгож засна. Дахин илгээвэл давхардахгүй, шинэчилнэ. ✓ = илгээсэн.<br>'+esc(CL.user.email||'')+out+'</p>';
+  return h;
+}
+async function clubSend(){
+  const ex=S.exams.find(e=>e.id===S.examId);if(!ex||CL.busy)return;CL.busy=true;render();let n=0,fail=0;
+  for(const a of ex.athletes){
+    const r=result(ex,a),mid=CL.map[a.id];if(r.status==='wait'||!mid)continue;
+    const b=belt(aBelt(ex,a));
+    const secs=r.m.sections.map(s=>({name:s.name,v:Math.round((r.secSum[s.k]||0)*10)/10,max:s.items.reduce((t,i)=>t+(Number(i.max)||0),0)}));
+    if(r.qMode)secs.push({name:'Асуулт хариулт',v:r.qOk,max:r.qN});
+    const doc={date:ex.date||today(),toBelt:b.to,ageDiv:ageName(aAge(ex,a))||'',items:{},sections:secs,total:r.total,max:r.max,passMark:r.pass,pass:r.status==='pass',note:'',src:'exam',examId:ex.id,examTitle:ex.title||'',at:new Date().toISOString()};
+    try{
+      await CL.db.collection('athletes').doc(mid).collection('exams').doc('x-'+ex.id+'-'+a.id).set(doc);n++;
+      const k=skey(ex.id,a.id,'m');const rec=Object.assign({examId:ex.id,athId:a.id,judge:'m'},S.scores[k]||{});rec.clubAt=Date.now();rec.clubId=mid;putScore(k,rec,true);
+      const ro=a.rid&&S.roster.find(x=>x.id===a.rid);if(ro&&ro.mainId!==mid)await putRoster(Object.assign({},ro,{mainId:mid}));
+    }catch(e){fail++}
+  }
+  CL.busy=false;toast(n+' тамирчны дүнг сайтад орууллаа'+(fail?', '+fail+' амжилтгүй':''));render();
+}
+document.addEventListener('change',e=>{const t=e.target.closest('[data-clubmap]');if(!t)return;CL.map[t.dataset.clubmap]=t.value;render()});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-act^="club"]');if(!t||t.disabled)return;e.stopImmediatePropagation();
+  const act=t.dataset.act;
+  if(act==='clubopen'){S.view='club';window.scrollTo(0,0)}
+  else if(act==='clubback'){S.view='results'}
+  else if(act==='clublogin'){clubInit();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await CL.auth.signInWithPopup(p)}catch(err){if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('Нэвтэрч чадсангүй: '+(err.code||''))}}
+  else if(act==='clubout'){if(CL.auth)await CL.auth.signOut()}
+  else if(act==='clubsend'){await clubSend();return}
   render();
 },true);
 function vLogin(msg){

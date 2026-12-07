@@ -1026,8 +1026,8 @@ async function tabParentOverview(ctx){
       <div class="stack" style="width:100%">${RCAT.map(([k,tt,c])=>r[k]?`<span style="flex:${r[k]};background:${c}" title="${tt}: ${r[k]}"></span>`:"").join("")}</div>
       <div class="small muted">${RCAT.filter(([k])=>r[k]).map(([k,tt])=>`${tt} ${r[k]}`).join(", ")}</div>`:`<p class="small muted">Энэ жил оноо хараахан алга.</p>`}
       <a class="small" href="#rank">Бүх чансааг харах</a></div>
-    <div class="panel"><h3>Сүүлийн бүсний шалгалт</h3>${last?`<p class="small" style="margin:0 0 8px">${esc(last.date)}, ${beltChip(last.toBelt)} — <span class="chip ${last.pass?"ok":"bad"}">${last.pass?"Тэнцсэн":"Тэнцээгүй"}</span>, ${last.total} оноо</p>
-      ${simpleBars(CONFIG.examItems.filter(i=>last.items?.[i.k]!=null).map(i=>[i.label,last.items[i.k],`${last.items[i.k]}/${i.max}`]))}`:`<p class="small muted">Шалгалт өгөөгүй байна.</p>`}</div>
+    <div class="panel"><h3>Сүүлийн бүсний шалгалт</h3>${last?`<p class="small" style="margin:0 0 8px">${esc(last.date)}, ${beltChip(last.toBelt)} — <span class="chip ${last.pass?"ok":"bad"}">${last.pass?"Тэнцсэн":"Тэнцээгүй"}</span>, ${last.total}${last.max?"/"+last.max:""} оноо</p>
+      ${last.sections?.length?simpleBars(last.sections.map(s=>[esc(s.name),s.max?s.v/s.max*100:s.v,`${s.v}/${s.max}`])):simpleBars(CONFIG.examItems.filter(i=>last.items?.[i.k]!=null).map(i=>[i.label,last.items[i.k],`${last.items[i.k]}/${i.max}`]))}`:`<p class="small muted">Шалгалт өгөөгүй байна.</p>`}</div>
   </div>
   ${next?`<section class="sec" style="margin-top:20px"><h3>Дараагийн шалгалтад бэлтгэх: ${beltChip(next.from)} → ${beltChip(next.to)}</h3>
     <p class="small muted">Гэртээ хүүхэдтэйгээ хамт давтахад зориулав.</p>
@@ -2040,7 +2040,7 @@ async function tabExams(ctx){
   el.innerHTML=`
   ${S.role==="coach"?`<details class="add" ${list.length?"":"open"}><summary>Шалгалтын дүн оруулах</summary>${examForm(a)}</details>`:""}
   ${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Огноо</th><th>Бүс</th>${CONFIG.examItems.map(i=>`<th class="num">${esc(i.label)}</th>`).join("")}<th class="num">Нийт</th><th>Дүн</th>${S.role==="coach"?"<th></th>":""}</tr></thead><tbody>
-    ${list.map(x=>`<tr><td>${esc(x.date)}</td><td>${beltChip(x.toBelt)}</td>${CONFIG.examItems.map(i=>`<td class="num">${x.items?.[i.k]??"—"}</td>`).join("")}<td class="num"><b>${x.total}</b></td><td><span class="chip ${x.pass?"ok":"bad"}">${x.pass?"Тэнцсэн":"Тэнцээгүй"}</span></td>${S.role==="coach"?`<td><button class="btn link sm" data-dx="${esc(x.id)}" style="color:var(--red)">Устгах</button></td>`:""}</tr>`).join("")}
+    ${list.map(x=>`<tr><td>${esc(x.date)}</td><td>${beltChip(x.toBelt)}</td>${x.sections?.length?`<td colspan="${CONFIG.examItems.length}" class="small">${x.sections.map(s=>`${esc(s.name)} <b>${s.v}</b>/${s.max}`).join(" · ")}</td>`:CONFIG.examItems.map(i=>`<td class="num">${x.items?.[i.k]??"—"}</td>`).join("")}<td class="num"><b>${x.total}</b>${x.max?`<span class="muted">/${x.max}</span>`:""}</td><td><span class="chip ${x.pass?"ok":"bad"}">${x.pass?"Тэнцсэн":"Тэнцээгүй"}</span></td>${S.role==="coach"?`<td><button class="btn link sm" data-dx="${esc(x.id)}" style="color:var(--red)">Устгах</button></td>`:""}</tr>`).join("")}
   </tbody></table></div>`:`<div class="empty">Бүсний шалгалтын дүн алга.</div>`}`;
   if(S.role==="coach") bindExamForm($("#ef"), id, ctx.refresh);
   el.querySelectorAll("[data-dx]").forEach(b=>b.onclick=async()=>{ const x=list.find(e=>e.id===b.dataset.dx);
