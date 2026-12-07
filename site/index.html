@@ -51,8 +51,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mbtn .dot{width:8px;height:8px;border-radius:50%;background:var(--b-yellow);flex:none}
 /* Утасны апп (iPhone/Android апп, эсвэл нүүр дэлгэцэнд нэмсэн): цэнхэр толгой + доод таб */
 .tabbar,.abell{display:none}
-body.app{--navy:#1593E6;--navy2:#0F7BC4}
-body.app .top{box-shadow:0 1px 0 rgba(0,0,0,.08)}
+body.app{--navy:#0A0A0A;--navy2:#1C1C1E}
+body.app .top{background:#0A0A0A;box-shadow:none;border-bottom:3px solid #D7192F}
 body.app .top-in{justify-content:center;position:relative;padding:8px 56px;min-height:52px}
 body.app .brand{flex-direction:column;gap:0;line-height:1.15;font-size:1.05rem;text-align:center}
 body.app .brand img{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:38px;height:38px}
@@ -61,15 +61,17 @@ body.app .who,body.app .mbtn{display:none}
 body.app .menu{position:static;width:auto}
 body.app .nav{position:fixed;left:10px;right:10px;width:auto;top:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-height:70vh;background:#fff;border:0;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
 body.app .nav a{color:#1B2230;font-size:1.02rem;border-bottom:1px solid #EEF1F6;border-radius:0}
-body.app .nav a.on,body.app .nav a:hover{background:#EAF5FD;color:#0F7BC4}
+body.app .nav a.on,body.app .nav a:hover{background:#F4F4F4;color:#000;font-weight:600}
+body.app .nav a.on{border-left:4px solid #D7192F}
 body.app .nav a.on{box-shadow:none}
 body.app .nav .aout{color:#C8102E}
 body.app .abell{display:flex;position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#fff;text-decoration:none;width:40px;height:40px;align-items:center;justify-content:center}
 body.app .abell svg{width:26px;height:26px}
 body.app main.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-body.app .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--navy);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
-.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:rgba(255,255,255,.72);font-size:.72rem;text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
-.tabbar a.on{color:#fff;font-weight:600}
+body.app .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0A0A0A;border-top:1px solid #1F1F1F;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:rgba(255,255,255,.5);font-size:.72rem;text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
+.tabbar a.on{color:#FF3B4E;font-weight:700}
+.tabbar a.on svg{stroke-width:2.4}
 .tabbar svg{width:25px;height:25px}
 .nav{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow-y:auto;flex-direction:column;gap:2px;padding:8px;background:var(--navy);border:1px solid #3B4F8A;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .nav.open{display:flex}
