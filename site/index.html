@@ -585,13 +585,17 @@ async function initBackend(){
         return {sent:0}; }
     };
     auth = {
-      signIn: async () => { const pr=new fauth.GoogleAuthProvider();
+      signIn: async function(){ const pr=new fauth.GoogleAuthProvider();
         // iPhone/Android апп дотор: Google нь апп доторх browser-оос нэвтрэхийг хориглодог тул утасны өөрийн Google нэвтрэлтийг ашиглана
         const FA=window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseAuthentication;
+        if(FA && arguments[0]==="apple"){ const r=await FA.signInWithApple({skipNativeAuth:true});
+          await fauth.signInWithCredential(A, new fauth.OAuthProvider("apple.com").credential({idToken:r.credential?.idToken, rawNonce:r.credential?.nonce})); return; }
         if(FA){ const r=await FA.signInWithGoogle({skipNativeAuth:true});
           await fauth.signInWithCredential(A, fauth.GoogleAuthProvider.credential(r.credential?.idToken||null, r.credential?.accessToken||null)); return; }
         try{ await fauth.signInWithPopup(A,pr); }catch(e){ if(String(e.code).includes("popup")) await fauth.signInWithRedirect(A,pr); else throw e; } },
       signOut: async () => { const FA=window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseAuthentication; if(FA){ try{ await FA.signOut(); }catch(e){} } return fauth.signOut(A); },
+      // Бүртгэл устгах (App Store-ийн шаардлага): Firebase нэвтрэлтийг устгана; удаан нэвтэрсэн бол дахин нэвтрүүлээд устгана
+      remove: async () => { try{ await fauth.deleteUser(A.currentUser); }catch(e){ if(String(e.code).includes("recent-login")){ await auth.signIn(A.currentUser?.providerData?.[0]?.providerId==="apple.com"?"apple":undefined); await fauth.deleteUser(A.currentUser); } else throw e; } try{ const FA=window.Capacitor?.Plugins?.FirebaseAuthentication; if(FA) await FA.signOut(); }catch(e){} },
       watch: cb => fauth.onAuthStateChanged(A, u => cb(u ? {uid:u.uid, email:u.email, name:u.displayName||u.email} : null))
     };
   } else {
@@ -617,6 +621,7 @@ async function initBackend(){
       signIn: async (role) => { cur = role==="coach" ? {uid:"demo-coach",email:"coach@demo",name:"Х.Билгүүн (демо)"} : role==="new" ? {uid:"demo-new-"+Math.random().toString(36).slice(2,7),email:"new@demo",name:"Шинэ хэрэглэгч (демо)"} : role==="parent" ? {uid:"demo-parent",email:"parent@demo",name:"Д.Оюун (демо)"} : {uid:"demo-a1",email:"athlete@demo",name:"Б.Тэмүүлэн (демо)"};
         try{ sessionStorage.setItem("aldar-demo-user",JSON.stringify(cur)); }catch(e){} cb&&cb(cur); },
       signOut: async () => { cur=null; try{ sessionStorage.removeItem("aldar-demo-user"); }catch(e){} cb&&cb(null); },
+      remove: async () => { cur=null; try{ sessionStorage.removeItem("aldar-demo-user"); }catch(e){} cb&&cb(null); },
       watch: f => { cb=f; f(cur); }
     };
   }
@@ -712,6 +717,7 @@ function notifyCoach(msg){
 // ---- Утасны апп горим (Capacitor апп эсвэл нүүр дэлгэцнээс нээсэн) ----
 const IS_APP=!!(window.Capacitor?.isNativePlatform?.())||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if(IS_APP) document.body.classList.add("app");
+const IS_IOS_APP=window.Capacitor?.getPlatform?.()==="ios";
 const APP_TI={
   home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
   athletes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-2.5-5.1"/>',
@@ -739,6 +745,7 @@ function renderAppBar(route){
   $("#tmenu").onclick=e=>{ e.preventDefault(); e.stopPropagation(); menuOpen(!$("#nav").classList.contains("open")); };
   const b=document.querySelector(".brand"); if(b && !b.querySelector("small")) b.insertAdjacentHTML("beforeend","<small></small>");
   if(b) b.querySelector("small").textContent=S.user?(role==="coach"?"Багш":role==="parent"?"Эцэг эх":"Тамирчин"):"";
+  if(S.user && S.role!=="coach" && !$("#nav .adel")) $("#nav").insertAdjacentHTML("beforeend",`<a href="#delacc" class="adel small" style="opacity:.75">Бүртгэл устгах</a>`);
   if(S.user && !$("#nav .aout")){ $("#nav").insertAdjacentHTML("beforeend",`<a href="#" class="aout">Гарах</a>`); $("#nav .aout").onclick=async e=>{ e.preventDefault(); await auth.signOut(); location.hash="#home"; }; }
 }
 function renderNav(route){
@@ -776,6 +783,7 @@ async function router(){
     if(route==="fees") return viewFees(app);
     if(route==="join") return viewJoin(app);
     if(!S.user){ location.hash="#login"; return; }
+    if(route==="delacc") return viewDeleteAccount(app);
     if(S.role==="parent"){
       const par=await store.get("parents/"+S.user.uid); S.parent=par; S.myIds=par?.children||[];
       if(!par) return viewChooseRole(app);
@@ -1155,6 +1163,30 @@ function viewFees(app){
     <p class="small">Асуух зүйл байвал: Х.Билгүүн <a href="tel:+97691910824">9191-0824</a></p></section>`;
 }
 
+/* ---------------- БҮРТГЭЛ УСТГАХ (App Store-ийн шаардлага) ---------------- */
+function viewDeleteAccount(app){
+  app.innerHTML=`<section class="sec" style="max-width:560px"><h2>Бүртгэл устгах</h2>
+    <p>Таны нэвтрэх бүртгэл (${esc(S.user.email||"")}) устгагдаж, багшид таны болон хүүхдийн тань мэдээллийг клубын системээс устгах хүсэлт очно. Багш 7 хоногийн дотор устгана.</p>
+    <p class="small muted">Устгасны дараа дахин нэвтэрвэл шинэ бүртгэл үүснэ. Асуух зүйл: Х.Билгүүн <a href="tel:+97691910824">9191-0824</a></p>
+    <div class="cta"><button class="btn" id="delgo" style="background:var(--red)">Тийм, бүртгэлээ устгах</button><a class="btn ghost" href="#home">Болих</a></div></section>`;
+  $("#delgo").onclick=async()=>{
+    if(!confirm("Бүртгэлээ устгах уу? Энэ үйлдлийг буцаах боломжгүй.")) return;
+    const b=$("#delgo"); b.disabled=true; b.textContent="Устгаж байна…";
+    try{
+      await store.set("deleteRequests/"+S.user.uid,{uid:S.user.uid,email:S.user.email||"",name:S.user.name||"",role:S.role,children:S.myIds||[],at:new Date().toISOString()});
+      await auth.remove(); toast("Бүртгэл устгагдлаа"); location.hash="#home";
+    }catch(e){ b.disabled=false; b.textContent="Тийм, бүртгэлээ устгах"; toast("Устгаж чадсангүй: "+(e.message||e)); }
+  };
+}
+/* багш: бүртгэл устгах хүсэлтүүд */
+async function coachDeleteRequests(el){
+  const rs=await store.list("deleteRequests").catch(()=>[]);
+  if(!rs.length){ el.innerHTML=""; return; }
+  el.innerHTML=`<section class="sec"><h2>Бүртгэл устгах хүсэлт <span class="chip warn">${rs.length}</span></h2>
+    <p class="muted small">Хэрэглэгч апп/сайтаас бүртгэлээ устгасан. Тэдний мэдээллийг (тамирчин/эцэг эхийн карт) 7 хоногийн дотор устгаад "Устгасан" дарна.</p>
+    <div class="list">${rs.map(r=>`<div class="item"><div><h3>${esc(r.name||r.email)}</h3><div class="small muted">${esc(r.email)}, ${esc(r.role==="parent"?"Эцэг эх":"Тамирчин")}, ${esc((r.at||"").slice(0,10))}</div></div><button class="btn ghost" data-dr="${esc(r.id)}">Устгасан</button></div>`).join("")}</div></section>`;
+  el.querySelectorAll("[data-dr]").forEach(b=>b.onclick=async()=>{ await store.del("deleteRequests/"+b.dataset.dr); coachDeleteRequests(el); });
+}
 /* ---------------- LOGIN ---------------- */
 function viewLogin(app){
   if(S.user){ location.hash = homeHash(); return; }
@@ -1162,12 +1194,13 @@ function viewLogin(app){
     <h2>Нэвтрэх</h2>
     <p class="muted">Тамирчид, эцэг эх, багш нар Google бүртгэлээрээ нэвтэрнэ. Анх удаа нэвтэрч буй хүн тамирчин эсвэл эцэг эх гэдгээ сонгож бүртгүүлнэ.</p>
     ${MODE==="firebase"
-      ? `<button class="btn" id="g">Google-ээр нэвтрэх</button>`
+      ? `<button class="btn" id="g">Google-ээр нэвтрэх</button>${IS_IOS_APP?`<button class="btn" id="ap" style="background:#000;margin-top:10px"> Apple-ээр нэвтрэх</button>`:""}`
       : `<div class="cta"><button class="btn" id="dc">Багшаар нэвтрэх (демо)</button><button class="btn navy" id="da">Тамирчнаар нэвтрэх (демо)</button><button class="btn" id="dp" style="background:var(--b-green)">Эцэг эхээр нэвтрэх (демо)</button><button class="btn ghost" id="dn">Шинээр бүртгүүлэх (демо)</button></div>`}
     <p class="small muted" style="margin-top:18px">Багшийн эрхийг ахлах багш олгоно.</p>
   </section>`;
   const go = async r => { try{ await auth.signIn(r); }catch(e){ toast("Нэвтэрч чадсангүй: "+(e.message||e)); } };
   if($("#g")) $("#g").onclick=()=>go();
+  if($("#ap")) $("#ap").onclick=()=>go("apple");
   if($("#dc")) $("#dc").onclick=()=>go("coach");
   if($("#da")) $("#da").onclick=()=>go("athlete");
   if($("#dn")) $("#dn").onclick=()=>go("new");
@@ -1216,7 +1249,7 @@ async function viewAthletes(app){
   const SRC={self:["Тамирчин өөрөө","ok"],parent:["Эцэг эхээр","warn"],coach:["Багш нэмсэн",""]};
   const srcChip=a=>{const s=SRC[src(a)]||SRC.coach; return `<span class="chip ${s[1]}">${s[0]}</span>`;};
   const cnt=k=>list.filter(a=>src(a)===k).length;
-  app.innerHTML=`<div id="preq"></div>${unread.length?`<section class="sec"><h2>Тамирчдын багшид бичсэн шинэ зүйл <span class="chip warn">${unread.length}</span></h2>
+  app.innerHTML=`<div id="dreq"></div><div id="preq"></div>${unread.length?`<section class="sec"><h2>Тамирчдын багшид бичсэн шинэ зүйл <span class="chip warn">${unread.length}</span></h2>
     <div class="list">${unread.map(n=>`<a class="item" href="#athlete/${esc(n.a.id)}/notes" style="text-decoration:none;color:inherit;display:block"><h3>${esc(n.a.name)} ${n.mood?NOTE_MOOD[n.mood-1]:""}</h3>
       <div class="small muted">${esc(n.date||"")}, ${esc(noteCat(n.cat))}</div><p class="small" style="margin:.3em 0 0">${esc((n.text||"").slice(0,140))}${(n.text||"").length>140?"…":""}</p></a>`).join("")}</div></section>`:""}${pending.length?`<section class="sec"><h2>Шинэ бүртгэл <span class="chip warn">${pending.length}</span></h2>
     <p class="muted small">Танай клубын тамирчин мөн бол зөвшөөрнө. Танихгүй хүн бол татгалзахад бүртгэл устна.</p>
@@ -1258,6 +1291,7 @@ async function viewAthletes(app){
     for(const a of all.filter(a=>(a.parents||[]).includes(p.id))) await store.set("athletes/"+a.id,{parents:a.parents.filter(x=>x!==p.id)});
     await store.del("parents/"+p.id); toast("Хаслаа"); viewAthletes(app); });
   coachParentRequests($("#preq"), list, ()=>viewAthletes(app));
+  coachDeleteRequests($("#dreq"));
   app.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{ b.disabled=true; await store.set("athletes/"+b.dataset.ok,{status:"active",approvedAt:today()}); toast("Зөвшөөрлөө"); viewAthletes(app); });
   app.querySelectorAll("[data-no]").forEach(b=>b.onclick=async()=>{ if(confirm("Энэ бүртгэлийг татгалзаж устгах уу?")){ await store.del("athletes/"+b.dataset.no); toast("Устгалаа"); viewAthletes(app); }});
   $("#af").onsubmit=async e=>{ e.preventDefault(); const d=formData(e.target);

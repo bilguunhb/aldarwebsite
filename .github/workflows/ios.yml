@@ -7,6 +7,8 @@ on:
   push:
     branches: [main]
     paths: ['app/**', '.github/workflows/ios.yml']
+permissions:
+  contents: write
 jobs:
   ios:
     runs-on: macos-15
@@ -49,6 +51,13 @@ jobs:
           sleep 12; xcrun simctl io $UDID screenshot $RUNNER_TEMP/preview/2-home.png
           sleep 6;  xcrun simctl io $UDID screenshot $RUNNER_TEMP/preview/3-home.png
           kill -INT $REC; sleep 3; ls -la $RUNNER_TEMP/preview
+      - name: Save preview to branch app-preview
+        if: env.HAS_APPLE != 'true'
+        run: |
+          cd $RUNNER_TEMP/preview
+          git init -q -b app-preview && git add -A
+          git -c user.name=ci -c user.email=ci@aldartkd.mn commit -qm "iPhone preview ${{ github.sha }}"
+          git push -f -q https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} app-preview
       - uses: actions/upload-artifact@v4
         if: env.HAS_APPLE != 'true'
         with:

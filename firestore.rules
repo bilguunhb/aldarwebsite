@@ -38,6 +38,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Бүртгэл устгах хүсэлт (App Store-ийн шаардлага): хэрэглэгч өөрийнхийгөө үүсгэнэ, багш харж устгана
+    match /deleteRequests/{uid} {
+      allow create, update: if isSelf(uid);
+      allow read, delete: if isCoach();
+    }
+
     // Эцэг эхийн бүртгэл: өөрөө үүсгэнэ, хүүхэдтэй холбох, зөвшөөрөхийг зөвхөн багш
     match /parents/{uid} {
       allow read, write: if isCoach();
