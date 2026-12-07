@@ -54,11 +54,11 @@ The official app of Aldar Taekwondo Club (Ulaanbaatar, Mongolia) for athletes, p
 ```
 
 ## App Review Information (шалгагчид)
-- Sign-in required: **Yes**
-- Demo account: шалгагчид зориулсан Google бүртгэл (жишээ нь aldar.review@gmail.com) нээгээд түүнийг клубын системд **эцэг эх** болгож туршилтын хүүхэдтэй холбоно. Нууц үгийг энд бичихгүй. App Store Connect-ийн "Sign-in information" талбарт та өөрөө оруулна.
-- Notes:
+- Sign-in required: **Yes**, гэхдээ бүртгэл, нууц үг өгөх шаардлагагүй. Апп дотор зохиомол өгөгдөлтэй **туршилтын горим** бий (Apple-ийн 2.1 заалтаар "fully-featured demo mode" гэж зөвшөөрөгддөг).
+- "Sign-in information" хэсэгт **Sign-in required**-ийн чагтыг авна. Notes-д доорх текстийг бичнэ:
 ```
-This app is for members of Aldar Taekwondo Club. New users sign in with Google or Apple and choose "athlete" or "parent"; a coach then approves them. Please use the demo parent account provided to see a linked child's attendance, belt exam results and ranking. Account deletion: Menu (Цэс) → Бүртгэл устгах.
+No account is needed for review. On the login screen ("Нэвтрэх" tab), tap "Туршилтын горим (Demo)" at the bottom. The app switches to a full-featured demo with sample data (no real member data), and you can sign in as Parent ("Эцэг эх"), Athlete ("Тамирчин") or Coach ("Багш") to see every feature. Tap "Гарах" in the yellow bar to leave demo mode.
+Real members sign in with Google or Apple and are approved by the club coach. Account deletion: Menu (Цэс) → Бүртгэл устгах.
 ```
 
 ## App Privacy (Data collection асуулга)

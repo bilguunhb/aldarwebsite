@@ -548,8 +548,10 @@ const formData = f => Object.fromEntries(new FormData(f).entries());
 let store, auth, MODE, payApi, notifyApi;
 const S = { user:null, role:"guest", athleteId:null };
 
+// Туршилтын горим (App Store-ийн шалгагч, сонирхогч): зохиомол өгөгдлөөр, жинхэнэ мэдээлэлд хүрэхгүй
+const TRY_DEMO=(()=>{ try{ return localStorage.getItem("aldar-try-demo")==="1"; }catch(e){ return false; } })();
 async function initBackend(){
-  if(CONFIG.firebase.apiKey){
+  if(CONFIG.firebase.apiKey && !TRY_DEMO){
     MODE="firebase";
     const V="10.12.2", base=`https://www.gstatic.com/firebasejs/${V}/`;
     const [fa, fauth, ffs] = await Promise.all([import(base+"firebase-app.js"), import(base+"firebase-auth.js"), import(base+"firebase-firestore.js")]);
@@ -600,7 +602,10 @@ async function initBackend(){
     };
   } else {
     MODE="demo";
-    $("#demo").innerHTML = `<div class="demo-bar">Демо горим: өгөгдөл зөвхөн энэ төхөөрөмж дээр хадгалагдана. Firebase тохиргоог index.html-д оруулбал жинхэнэ систем болно.</div>`;
+    $("#demo").innerHTML = TRY_DEMO
+      ? `<div class="demo-bar">Туршилтын горим: зохиомол өгөгдөл, жинхэнэ клубын мэдээлэл биш. <a href="#" id="trydemo-off" style="color:inherit;font-weight:700">Гарах</a></div>`
+      : `<div class="demo-bar">Демо горим: өгөгдөл зөвхөн энэ төхөөрөмж дээр хадгалагдана. Firebase тохиргоог index.html-д оруулбал жинхэнэ систем болно.</div>`;
+    if(TRY_DEMO) $("#trydemo-off").onclick=e=>{ e.preventDefault(); try{ localStorage.removeItem("aldar-try-demo"); sessionStorage.removeItem("aldar-demo-user"); }catch(x){} location.hash="#home"; location.reload(); };
     const KEY="aldar-demo-v11"; let mem;
     try{ mem = JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ mem=null; }
     if(!mem) mem = seedDemo();
@@ -1194,13 +1199,14 @@ function viewLogin(app){
     <h2>Нэвтрэх</h2>
     <p class="muted">Тамирчид, эцэг эх, багш нар Google бүртгэлээрээ нэвтэрнэ. Анх удаа нэвтэрч буй хүн тамирчин эсвэл эцэг эх гэдгээ сонгож бүртгүүлнэ.</p>
     ${MODE==="firebase"
-      ? `<button class="btn" id="g">Google-ээр нэвтрэх</button>${IS_IOS_APP?`<button class="btn" id="ap" style="background:#000;margin-top:10px"> Apple-ээр нэвтрэх</button>`:""}`
+      ? `<button class="btn" id="g">Google-ээр нэвтрэх</button>${IS_IOS_APP?`<button class="btn" id="ap" style="background:#000;margin-top:10px"> Apple-ээр нэвтрэх</button>`:""}${IS_APP?`<p class="small muted" style="margin-top:22px">Клубын гишүүн биш ч апп-ыг үзэх үү? <a href="#" id="trydemo">Туршилтын горим (Demo)</a></p>`:""}`
       : `<div class="cta"><button class="btn" id="dc">Багшаар нэвтрэх (демо)</button><button class="btn navy" id="da">Тамирчнаар нэвтрэх (демо)</button><button class="btn" id="dp" style="background:var(--b-green)">Эцэг эхээр нэвтрэх (демо)</button><button class="btn ghost" id="dn">Шинээр бүртгүүлэх (демо)</button></div>`}
     <p class="small muted" style="margin-top:18px">Багшийн эрхийг ахлах багш олгоно.</p>
   </section>`;
   const go = async r => { try{ await auth.signIn(r); }catch(e){ toast("Нэвтэрч чадсангүй: "+(e.message||e)); } };
   if($("#g")) $("#g").onclick=()=>go();
   if($("#ap")) $("#ap").onclick=()=>go("apple");
+  if($("#trydemo")) $("#trydemo").onclick=e=>{ e.preventDefault(); try{ localStorage.setItem("aldar-try-demo","1"); }catch(x){} location.hash="#login"; location.reload(); };
   if($("#dc")) $("#dc").onclick=()=>go("coach");
   if($("#da")) $("#da").onclick=()=>go("athlete");
   if($("#dn")) $("#dn").onclick=()=>go("new");
