@@ -433,6 +433,7 @@ function vList(){
   if(S.mode==='local')h+='<p class="loginmsg">Туршилтын горим: Firebase тохируулаагүй тул өгөгдөл зөвхөн энэ төхөөрөмжид хадгалагдана.</p>';
   else h+='<p class="sub" style="margin-top:4px">'+esc(S.user||'')+' <button class="linkbtn" data-act="logout" style="padding:0 0 0 6px">Гарах</button></p>';
   h+='<div class="home"><button class="main" data-act="new">Шинэ шалгалт үүсгэх<small>Огноо, шүүгчийн тоо</small></button><button data-act="roster">Тамирчид<small>'+S.roster.length+' бүртгэлтэй</small></button><button data-act="mats">Шалгалтын материал<small>Бүс бүрийн хүснэгт</small></button><button data-act="settings" style="grid-column:1/-1">Тохиргоо<small>Насны ангилал, шалгалтын хураамж</small></button></div>';
+  if(S.isAdmin&&S.reqs&&S.reqs.length)h+='<button class="primary" data-act="settings" style="margin:12px 0 0">🔔 '+S.reqs.length+' хүн эрх хүсэж байна — харах</button>';
   h+='<h2>Шалгалтууд</h2>';
   if(!S.exams.length)h+='<p class="empty">Одоогоор шалгалт алга. Дээрх товчоор эхний шалгалтаа үүсгэнэ үү.</p>';
   else h+='<ul class="elist">'+S.exams.map(ex=>{
@@ -444,7 +445,7 @@ function vList(){
 
 function vSettings(){
   const e=S.setEdit;
-  let h='<button class="back" data-act="home">‹ Буцах</button><h1>Тохиргоо</h1>';
+  let h='<button class="back" data-act="home">‹ Буцах</button><h1>Тохиргоо</h1>'+accessCard();
   h+='<div class="card"><b>Насны ангилал</b><p class="sub" style="margin:4px 0 0">Шалгалтын онд хүрэх насаар тооцно. Дээд нас хоосон бол хязгааргүй.</p>';
   h+='<div class="agerow sub" style="margin-top:10px"><span>Нэр</span><span>Доод</span><span>Дээд</span><span></span></div>';
   h+=e.ages.map((g,i)=>'<div class="agerow"><input data-age="'+i+'" data-f="name" value="'+esc(g.name)+'" aria-label="Нэр"><input data-age="'+i+'" data-f="min" type="number" inputmode="numeric" value="'+esc(g.min)+'" aria-label="Доод нас"><input data-age="'+i+'" data-f="max" type="number" inputmode="numeric" value="'+esc(g.max)+'" aria-label="Дээд нас"><button class="x" data-act="agedel" data-i="'+i+'" aria-label="Устгах" style="border:0;background:transparent;font-size:1.3rem;color:var(--muted)">×</button></div>').join('');
@@ -989,13 +990,49 @@ function loadLocal(){const d=lsGet('beltexam:data',{});S.exams=d.exams||[];S.sco
 function subscribe(){
   const got={};const need=['exams','scores','materials','athletes','settings'];
   const done=k=>{got[k]=true;if(need.every(x=>got[x]))S.ready=true;if(!busy())render()};
-  const denied=e=>{if(e&&e.code==='permission-denied'){unsubscribeAll();vLogin('<b>'+esc(S.user)+'</b> хаягт эрх олгогдоогүй байна. Ерөнхий дасгалжуулагчаас эрх авна уу.')}else dbErr(e)};
+  const denied=e=>{if(e&&e.code==='permission-denied'){if(!S.asking){unsubscribeAll();askAccess()}}else dbErr(e)};
+  watchAccess();
   subs.push(db.collection('exams').onSnapshot(s=>{S.exams=s.docs.map(x=>Object.assign({athletes:[],judges:1},x.data(),{id:x.id}));sortExams();done('exams')},denied));
   subs.push(db.collection('scores').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});Object.keys(pending).forEach(k=>{if(S.scores[k])n[k]=S.scores[k]});const nk=S.athId&&S.examId&&skey(S.examId,S.athId,'m');if(nk&&document.activeElement&&document.activeElement.id==='note'&&S.scores[nk])n[nk]=S.scores[nk];S.scores=n;done('scores')},denied));
   subs.push(db.collection('materials').onSnapshot(s=>{const m={};s.docs.forEach(x=>{m[x.id]=x.data()});S.mats=m;done('materials')},denied));
   subs.push(db.collection('athletes').onSnapshot(s=>{S.roster=s.docs.map(x=>Object.assign({},x.data(),{id:x.id}));sortRoster();done('athletes')},denied));
   subs.push(db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='main');S.set=d?d.data():null;done('settings')},denied));
 }
+/* ================= эрх: хүсэлт ба зөвшөөрөл ================= */
+// Эрхгүй хүн нэвтэрвэл requests/{uid} хүсэлт үүснэ; админ (ерөнхий дасгалжуулагч) Тохиргоо → Эрх хэсгээс зөвшөөрнө (staff/{uid}).
+async function askAccess(){
+  const u=auth.currentUser;if(!u)return;S.asking=true;S.ready=false;
+  try{await db.collection('requests').doc(u.uid).set({email:u.email||'',name:u.displayName||'',at:new Date().toISOString()})}catch(e){}
+  foot.innerHTML='';
+  app.innerHTML='<div class="login"><div class="ribbon" aria-hidden="true"><span style="background:#F2C200"></span><span class="knot"></span><span style="background:#C8102E"></span></div><h1>Эрх хүссэн</h1><p class="sub">Алдар Таеквондо Клуб</p><p class="loginmsg"><b>'+esc(u.email||'')+'</b> хаягаас эрх хүсэх хүсэлт илгээгдлээ. Ерөнхий дасгалжуулагч зөвшөөрмөгц энэ хуудас өөрөө нээгдэнэ.</p><button class="linkbtn" data-act="logout" style="display:block;margin:14px auto 0">Өөр бүртгэлээр нэвтрэх</button></div>';
+  const un=db.collection('staff').doc(u.uid).onSnapshot(d=>{if(d.exists){un();S.asking=false;try{db.collection('requests').doc(u.uid).delete()}catch(e){}subscribe()}},()=>{});
+  subs.push(un);
+}
+// Админ бол хүсэлт, ажилтны жагсаалтыг уншиж чадна; бусдад permission-denied болж чимээгүй алгасна
+function watchAccess(){
+  S.reqs=[];S.staff=[];S.isAdmin=false;
+  subs.push(db.collection('requests').onSnapshot(s=>{S.isAdmin=true;S.reqs=s.docs.map(x=>Object.assign({},x.data(),{id:x.id})).sort((a,b)=>String(b.at).localeCompare(String(a.at)));if(S.ready&&!busy())render()},()=>{S.isAdmin=false}));
+  subs.push(db.collection('staff').onSnapshot(s=>{S.staff=s.docs.map(x=>Object.assign({},x.data(),{id:x.id})).sort((a,b)=>String(a.email).localeCompare(String(b.email)));if(S.ready&&!busy())render()},()=>{}));
+}
+function accessCard(){
+  if(!S.isAdmin)return '';
+  const me=auth&&auth.currentUser&&auth.currentUser.uid;
+  let h='<div class="card" style="margin-bottom:12px"><b>Эрх хүссэн хүмүүс</b>';
+  h+=S.reqs.length?S.reqs.map(r=>'<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span style="flex:1;min-width:160px">'+esc(r.name||'')+'<br><span class="sub">'+esc(r.email||'')+'</span></span><button class="primary" style="width:auto;margin:0;padding:8px 14px" data-act="accok" data-id="'+esc(r.id)+'">Зөвшөөрөх</button><button class="ghost" style="width:auto;margin:0;padding:8px 14px" data-act="accno" data-id="'+esc(r.id)+'">Татгалзах</button></div>').join(''):'<p class="sub" style="margin:6px 0 0">Шинэ хүсэлт алга.</p>';
+  h+='</div><div class="card" style="margin-bottom:12px"><b>Эрхтэй хүмүүс</b>';
+  h+=S.staff.length?S.staff.map(m=>'<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span style="flex:1;min-width:160px">'+esc(m.name||'')+'<br><span class="sub">'+esc(m.email||'')+' · '+(m.role==='admin'?'Админ':'Шүүгч')+'</span></span>'+(m.id===me?'':'<button class="ghost" style="width:auto;margin:0;padding:8px 14px" data-act="accrole" data-id="'+esc(m.id)+'">'+(m.role==='admin'?'Шүүгч болгох':'Админ болгох')+'</button><button class="ghost" style="width:auto;margin:0;padding:8px 14px" data-act="accdel" data-id="'+esc(m.id)+'">Хасах</button>')+'</div>').join(''):'<p class="sub" style="margin:6px 0 0">Одоогоор зөвхөн та.</p>';
+  return h+'<p class="sub" style="margin:10px 0 0">Шүүгч, багш нарт энэ хуудасны холбоосыг өгнө. Тэд Google-ээр нэвтрэхэд хүсэлт энд гарна.</p></div>';
+}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-act^="acc"]');if(!t||!db)return;e.stopImmediatePropagation();
+  const id=t.dataset.id,act=t.dataset.act;
+  try{
+    if(act==='accok'){const r=S.reqs.find(x=>x.id===id);if(!r)return;await db.collection('staff').doc(id).set({email:r.email||'',name:r.name||'',role:'judge',at:new Date().toISOString(),by:S.user||''});await db.collection('requests').doc(id).delete();toast('Зөвшөөрлөө')}
+    else if(act==='accno'){if(!confirm('Хүсэлтийг татгалзах уу?'))return;await db.collection('requests').doc(id).delete()}
+    else if(act==='accdel'){const m=S.staff.find(x=>x.id===id);if(!confirm((m&&m.email||'')+' эрхийг хасах уу?'))return;await db.collection('staff').doc(id).delete();toast('Эрхийг хаслаа')}
+    else if(act==='accrole'){const m=S.staff.find(x=>x.id===id);if(!m)return;await db.collection('staff').doc(id).update({role:m.role==='admin'?'judge':'admin'})}
+  }catch(err){toast('Амжилтгүй: '+(err&&err.code||''))}
+  render();
+},true);
 function vLogin(msg){
   foot.innerHTML='';
   app.innerHTML='<div class="login"><div class="ribbon" aria-hidden="true"><span style="background:#F2C200"></span><span class="knot"></span><span style="background:#C8102E"></span></div><h1>Бүсний шалгалт</h1><p class="sub">Алдар Таеквондо Клуб</p>'+(msg?'<p class="loginmsg">'+msg+'</p>':'')+'<div style="text-align:left"><label for="lg-email">Имэйл</label><input id="lg-email" type="email" autocomplete="username" inputmode="email"><label for="lg-pass">Нууц үг</label><input id="lg-pass" type="password" autocomplete="current-password"></div><button class="primary" data-act="loginpw">Нэвтрэх</button><p class="sub" style="margin:16px 0 0">эсвэл</p><button class="primary" data-act="login" style="background:var(--chip);color:var(--ink);margin-top:8px">Google-ээр нэвтрэх</button>'+(auth&&auth.currentUser?'<button class="linkbtn" data-act="logout" style="display:block;margin:14px auto 0">Өөр бүртгэлээр нэвтрэх</button>':'')+'</div>';
@@ -1012,7 +1049,7 @@ function unsubscribeAll(){subs.forEach(u=>{try{u()}catch(e){}});subs=[]}
   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
   auth=firebase.auth();
   auth.onAuthStateChanged(u=>{
-    unsubscribeAll();S.ready=false;
+    unsubscribeAll();S.ready=false;S.asking=false;S.isAdmin=false;
     if(!u){vLogin();return}
     db=fs;S.mode='db';S.user=u.email||'';render();subscribe();
   });

@@ -22,7 +22,7 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 | Path | What |
 |---|---|
 | `index.html` | The whole club app: one file of HTML+CSS+JS (~280 KB), Firebase JS SDK 10.12.2 from gstatic, hash router. |
-| `exam/index.html`, `exam/config.js` | Separate belt-exam judging app, own Firebase project `aldar-belt-test`. |
+| `exam/index.html`, `exam/config.js` | Separate belt-exam judging app, own Firebase project `aldar-belt-test`. Access (2026-12-07): anyone signs in with Google → `requests/{uid}`; the owner (email in the rules) or an admin approves in Тохиргоо → `staff/{uid}` {email,name,role judge|admin}. Rules: `exam-firestore.rules` (OWNER_EMAIL placeholder; the owner pastes his copy into the aldar-belt-test console). |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png`, `apple-touch-icon.png` | Home-screen install support (the in-page "install app" banner was removed on purpose, keep it removed). |
 | `_headers` | Headers (Cloudflare Pages reads the same format): manifest content type, sw.js no-cache. |
 | `img/` | Logo and coach photos. |
