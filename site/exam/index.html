@@ -1002,7 +1002,8 @@ function subscribe(){
 // Эрхгүй хүн нэвтэрвэл requests/{uid} хүсэлт үүснэ; админ (ерөнхий дасгалжуулагч) Тохиргоо → Эрх хэсгээс зөвшөөрнө (staff/{uid}).
 async function askAccess(){
   const u=auth.currentUser;if(!u)return;S.asking=true;S.ready=false;
-  try{await db.collection('requests').doc(u.uid).set({email:u.email||'',name:u.displayName||'',at:new Date().toISOString()})}catch(e){}
+  try{await db.collection('requests').doc(u.uid).set({email:u.email||'',name:u.displayName||'',at:new Date().toISOString()})}
+  catch(e){S.asking=false;vLogin('<b>'+esc(u.email||'')+'</b> хаягт эрх олгогдоогүй байна. Ерөнхий дасгалжуулагчаас эрх авна уу.');return}
   foot.innerHTML='';
   app.innerHTML='<div class="login"><div class="ribbon" aria-hidden="true"><span style="background:#F2C200"></span><span class="knot"></span><span style="background:#C8102E"></span></div><h1>Эрх хүссэн</h1><p class="sub">Алдар Таеквондо Клуб</p><p class="loginmsg"><b>'+esc(u.email||'')+'</b> хаягаас эрх хүсэх хүсэлт илгээгдлээ. Ерөнхий дасгалжуулагч зөвшөөрмөгц энэ хуудас өөрөө нээгдэнэ.</p><button class="linkbtn" data-act="logout" style="display:block;margin:14px auto 0">Өөр бүртгэлээр нэвтрэх</button></div>';
   const un=db.collection('staff').doc(u.uid).onSnapshot(d=>{if(d.exists){un();S.asking=false;try{db.collection('requests').doc(u.uid).delete()}catch(e){}subscribe()}},()=>{});
