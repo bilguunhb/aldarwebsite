@@ -94,6 +94,29 @@ body.app .bar .track,body.app .lprog,body.app .lvbar,body.app .stack{background:
 body.app .alert.bad{background:rgba(225,28,52,.18);color:#FFB3BD} body.app .alert.warn{background:rgba(240,180,40,.16);color:#FFDD99} body.app .alert.ok{background:rgba(46,160,90,.16);color:#A6F0C4} body.app .alert.info{background:rgba(80,130,255,.15);color:#C9D6FF}
 body.app .item.rank.me{border:2px solid #E11C34;background:rgba(225,28,52,.12)}
 body.app .attrow:has(input:checked){border-color:#E11C34;background:rgba(225,28,52,.12)}
+/* Апп загвар: хөвөгч доод цэс, туяатай карт, дугуй товч */
+body.app .top-in{justify-content:flex-start;padding:10px 64px 10px 16px}
+body.app .brand{flex-direction:row;align-items:center;gap:10px;text-align:left;font-size:1.15rem;font-weight:700}
+body.app .brand img{position:static;transform:none;width:36px;height:36px}
+body.app .brand small{display:inline-block;margin-left:2px;padding:2px 9px;border:1px solid rgba(255,255,255,.35);border-radius:99px;font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:1}
+body.app .brand small:empty{display:none}
+body.app .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:8px 6px;border-radius:26px;border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+body.app main.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+body.app .nav{bottom:calc(92px + env(safe-area-inset-bottom,0px));border-radius:22px}
+.tabbar a{position:relative}
+body.app .tabbar a.on{color:#fff}
+body.app .tabbar a.on svg{padding:6px;width:36px;height:36px;margin:-6px 0 -5px;border-radius:50%;background:radial-gradient(circle,rgba(225,28,52,.95),rgba(225,28,52,.35) 70%);box-shadow:0 0 18px rgba(225,28,52,.75)}
+body.app .panel,body.app .item,body.app .card{border-radius:20px;border:1px solid rgba(255,255,255,.07)}
+body.app .panel.lvl{background:linear-gradient(140deg,rgba(225,28,52,.55) 0%,rgba(120,12,38,.45) 45%,rgba(22,22,27,.95) 100%);border:1px solid rgba(255,90,110,.25);box-shadow:0 10px 40px rgba(225,28,52,.18)}
+body.app .btn{border-radius:99px;padding:11px 20px}
+body.app .btn.ghost{border:1px solid rgba(255,255,255,.28);color:#fff;background:rgba(255,255,255,.04)}
+body.app .tabs{border-bottom:0;gap:8px;margin:14px 0 18px}
+body.app .tabs a{border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:7px 15px;margin:0;color:var(--muted);background:rgba(255,255,255,.03)}
+body.app .tabs a.on{background:#E11C34;border-color:#E11C34;color:#fff}
+body.app input,body.app select,body.app textarea{border-radius:14px}
+body.app h1,body.app h2{letter-spacing:-.01em}
+body.app .item.comp.sum{background:linear-gradient(140deg,rgba(225,28,52,.5),rgba(22,22,27,.95) 80%)!important;border-color:rgba(255,90,110,.25)!important}
+body.app .item.comp.sum h3,body.app .item.comp.sum .muted{color:#fff!important}
 .nav{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow-y:auto;flex-direction:column;gap:2px;padding:8px;background:var(--navy);border:1px solid #3B4F8A;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .nav.open{display:flex}
 .nav a{color:#E3E8F6;text-decoration:none;padding:12px 14px;border-radius:8px;white-space:nowrap;font-size:1rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
