@@ -657,7 +657,7 @@ function vResults(){
     h+='</tbody></table></div>';
   });
   h+='<p class="sub" style="margin-top:10px">Хэсэг бүрийн оноо нь шүүгчдийн дунджийн нийлбэр.</p>';
-  if(ex.athletes.length&&S.mode==='db'&&S.isAdmin)h+='<button class="primary" data-act="clubopen">Клубын сайтад оруулах<small style="display:block;font-weight:400;opacity:.85">Эцэг эх нэвтэрч зөвхөн өөрийн хүүхдийн дүнг харна</small></button>';
+  if(ex.athletes.length&&S.mode==='db'&&S.isAdmin){clubInit();h+='<button class="primary" data-act="clubopen">Клубын сайтад оруулах<small style="display:block;font-weight:400;opacity:.85">Эцэг эх нэвтэрч зөвхөн өөрийн хүүхдийн дүнг харна</small></button>'}
   if(ex.athletes.length)h+='<button class="primary" data-act="notify" style="background:var(--chip);color:var(--ink)">Эцэг эхэд мэдэгдэх</button>';
   if(dl&&ex.athletes.length)h+='<button class="primary" data-act="csv">Excel-д зориулж татах (CSV)</button>';
   return h;
@@ -1039,18 +1039,28 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act^
 // Клубын сайтын Firebase (aldar-taekwondo-club) рүү багшийн эрхээр нэвтэрч athletes/{id}/exams/x-{exam}-{ath} бичнэ.
 // Эцэг эх, тамирчин сайтад нэвтэрч зөвхөн өөрийн (хүүхдийн) дүнг харна — үүнийг клубын сайтын Firestore дүрэм хамгаална.
 const CLUB_CFG={apiKey:"AIzaSyDOHEfSkHD8xdRxhPMviBbGAnOlH6zptsI",authDomain:"aldar-taekwondo-club.firebaseapp.com",projectId:"aldar-taekwondo-club",storageBucket:"aldar-taekwondo-club.firebasestorage.app",messagingSenderId:"219105183098",appId:"1:219105183098:web:30b37a0381dd8ba357c2c3"};
-const CL={app:null,auth:null,db:null,user:null,coach:false,aths:null,map:{},busy:false,err:'',exId:null};
+const CL={app:null,auth:null,db:null,user:null,coach:false,aths:null,map:{},busy:false,err:'',exId:null,auto:false,last:null};
 function clubInit(){
   if(CL.app)return;
   CL.app=firebase.initializeApp(CLUB_CFG,'club');CL.auth=CL.app.auth();CL.db=CL.app.firestore();
   CL.auth.onAuthStateChanged(async u=>{
-    CL.user=u;CL.coach=false;CL.aths=null;CL.err='';
+    CL.ready=true;CL.user=u;CL.coach=false;CL.aths=null;CL.err='';
     if(u){try{
       const c=await CL.db.collection('coaches').doc(u.email||'-').get();CL.coach=c.exists;
       if(CL.coach){const q=await CL.db.collection('athletes').get();CL.aths=q.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(a=>a.status!=='pending').sort((a,b)=>String(a.name).localeCompare(String(b.name),'mn'))}
     }catch(e){CL.err=(e&&e.code)||String(e)}}
-    if(S.view==='club')render();
+    if(S.view==='club'){if(CL.auto&&CL.aths){CL.auto=false;clubAutoSend()}else render()}
   });
+}
+// Нэг товчоор: тааруулж чадсан бүх тамирчны дүнг шууд илгээнэ; таараагүй нь жагсаалтад үлдэнэ
+function clubAutoSend(){
+  const ex=S.exams.find(e=>e.id===S.examId);if(!ex)return;if(CL.exId!==ex.id){CL.exId=ex.id;CL.map={}}
+  ex.athletes.forEach(a=>{if(!(a.id in CL.map))CL.map[a.id]=clubGuess(a)});
+  clubSend();
+}
+function clubLogin(){
+  const p=new firebase.auth.GoogleAuthProvider();if(S.user)p.setCustomParameters({login_hint:S.user});
+  CL.auth.signInWithPopup(p).catch(err=>{CL.auto=false;if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('Нэвтэрч чадсангүй: '+(err.code||''));render()});
 }
 const nkey=s=>norm(s).replace(/^[^\s.]{1,3}\.\s*/,'');
 function clubGuess(a){
@@ -1076,8 +1086,9 @@ function vClub(){
   h+='<div class="tw"><table><thead><tr><th>Шалгалтын тамирчин</th><th>Дүн</th><th>Сайт дээрх тамирчин</th><th></th></tr></thead><tbody>';
   h+=rows.map(({a,r})=>{if(!(a.id in CL.map))CL.map[a.id]=clubGuess(a);const mt=meta(ex,a.id);const sent=mt.clubAt&&mt.clubId===CL.map[a.id];
     return '<tr><td>'+esc(a.name)+(a.by?' <span class="sub">('+esc(a.by)+')</span>':'')+'</td><td><span class="badge '+r.status+'">'+STAT[r.status]+'</span> '+fmt(r.total)+'</td><td><select data-clubmap="'+esc(a.id)+'" style="max-width:220px">'+opts(CL.map[a.id])+'</select></td><td>'+(sent?'✓':'')+'</td></tr>'}).join('');
-  const n=rows.filter(x=>CL.map[x.a.id]).length;
+  const n=rows.filter(x=>CL.map[x.a.id]).length,miss=rows.filter(x=>!CL.map[x.a.id]).length;
   h+='</tbody></table></div>';
+  if(CL.last){const i=h.indexOf('</p>')+4;h=h.slice(0,i)+'<p class="loginmsg" style="background:#E8F5EC;color:#1B5E31">✓ '+CL.last.n+' тамирчны дүн сайтад орлоо'+(CL.last.fail?', '+CL.last.fail+' амжилтгүй':'')+'.'+(miss?' Доорх '+miss+' тамирчныг сайтаас олсонгүй: сонгоод дахин илгээнэ үү.':' Эцэг эх одоо нэвтэрч харна.')+'</p>'+h.slice(i)}
   h+='<button class="primary" data-act="clubsend"'+(CL.busy||!n?' disabled':'')+'>'+(CL.busy?'Илгээж байна…':n+' тамирчны дүнг илгээх')+'</button>';
   h+='<p class="sub" style="margin-top:10px">Нэрийг автоматаар тааруулсан; буруу бол сонгож засна. Дахин илгээвэл давхардахгүй, шинэчилнэ. ✓ = илгээсэн.<br>'+esc(CL.user.email||'')+out+'</p>';
   return h;
@@ -1096,14 +1107,16 @@ async function clubSend(){
       const ro=a.rid&&S.roster.find(x=>x.id===a.rid);if(ro&&ro.mainId!==mid)await putRoster(Object.assign({},ro,{mainId:mid}));
     }catch(e){fail++}
   }
-  CL.busy=false;toast(n+' тамирчны дүнг сайтад орууллаа'+(fail?', '+fail+' амжилтгүй':''));render();
+  CL.busy=false;CL.last={n,fail};toast(n+' тамирчны дүнг сайтад орууллаа'+(fail?', '+fail+' амжилтгүй':''));render();
 }
 document.addEventListener('change',e=>{const t=e.target.closest('[data-clubmap]');if(!t)return;CL.map[t.dataset.clubmap]=t.value;render()});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-act^="club"]');if(!t||t.disabled)return;e.stopImmediatePropagation();
   const act=t.dataset.act;
-  if(act==='clubopen'){S.view='club';window.scrollTo(0,0)}
+  if(act==='clubopen'){S.view='club';window.scrollTo(0,0);clubInit();CL.last=null;CL.auto=true;
+    if(CL.user&&CL.coach&&CL.aths){CL.auto=false;clubAutoSend();return}
+    if(CL.ready&&!CL.user)clubLogin()}
   else if(act==='clubback'){S.view='results'}
-  else if(act==='clublogin'){clubInit();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await CL.auth.signInWithPopup(p)}catch(err){if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('Нэвтэрч чадсангүй: '+(err.code||''))}}
+  else if(act==='clublogin'){clubInit();CL.auto=true;clubLogin()}
   else if(act==='clubout'){if(CL.auth)await CL.auth.signOut()}
   else if(act==='clubsend'){await clubSend();return}
   render();
