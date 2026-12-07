@@ -49,74 +49,73 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mbtn .ic{font-size:1.1rem;line-height:1}.mbtn .cur{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mbtn .car{font-size:.75rem;opacity:.8;transition:transform .15s}.mbtn[aria-expanded="true"] .car{transform:rotate(180deg)}
 .mbtn .dot{width:8px;height:8px;border-radius:50%;background:var(--b-yellow);flex:none}
-/* Утасны апп (iPhone/Android апп, эсвэл нүүр дэлгэцэнд нэмсэн): цэнхэр толгой + доод таб */
+/* ===== Утасны апп (Capacitor апп, эсвэл нүүр дэлгэцэнд нэмсэн сайт) =====
+   Клубын нүүр (#home): цагаан, анхны сайтын загвар.
+   Бусад хуудас: харанхуй + шар-ногоон (lime) өнгө, хөвөгч доод цэс. */
 .tabbar,.abell{display:none}
-body.app{--navy:#0A0A0A;--navy2:#1C1C1E}
-body.app .top{background:#0A0A0A;box-shadow:none;border-bottom:3px solid #D7192F}
-body.app .top-in{justify-content:center;position:relative;padding:8px 56px;min-height:52px}
-body.app .brand{flex-direction:column;gap:0;line-height:1.15;font-size:1.05rem;text-align:center}
-body.app .brand img{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:38px;height:38px}
-body.app .brand small{display:block;font-family:inherit;font-weight:400;font-size:.78rem;opacity:.9}
+body.app{--lime:#CDF35C;--lime2:#B5E03A;--paper:#0F110E;--card:#1A1D18;--ink:#F1F4EA;--muted:#9AA290;--line:#2B3027;--navy:#0F110E;--navy2:#23271F;background:#0F110E;color:var(--ink)}
+body.app::before{content:"";position:fixed;inset:0 0 auto 0;height:55vh;z-index:-1;pointer-events:none;background:radial-gradient(120% 65% at 80% -8%,rgba(205,243,92,.22) 0%,rgba(205,243,92,.07) 40%,rgba(15,17,14,0) 75%)}
+/* толгой */
+body.app .top{background:rgba(15,17,14,.72)!important;border-bottom:0!important;box-shadow:none!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+body.app .top-in{justify-content:flex-start;position:relative;padding:10px 64px 10px 16px;min-height:54px}
+body.app .brand{flex-direction:row;align-items:center;gap:10px;text-align:left;font-size:1.12rem;font-weight:700;line-height:1.15;color:#fff}
+body.app .brand img{position:static;transform:none;width:36px;height:36px}
+body.app .brand small{display:inline-block;margin-left:2px;padding:2px 9px;border-radius:99px;font-family:inherit;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--lime);color:#0E100C}
+body.app .brand small:empty{display:none}
 body.app .who,body.app .mbtn{display:none}
 body.app .menu{position:static;width:auto}
-body.app .nav{position:fixed;left:10px;right:10px;width:auto;top:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-height:70vh;background:#fff;border:0;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
-body.app .nav a{color:#1B2230;font-size:1.02rem;border-bottom:1px solid #EEF1F6;border-radius:0}
-body.app .nav a.on,body.app .nav a:hover{background:#F4F4F4;color:#000;font-weight:600}
-body.app .nav a.on{border-left:4px solid #D7192F}
-body.app .nav a.on{box-shadow:none}
-body.app .nav .aout{color:#C8102E}
-body.app .abell{display:flex;position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#fff;text-decoration:none;width:40px;height:40px;align-items:center;justify-content:center}
-body.app .abell svg{width:26px;height:26px}
-body.app main.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-body.app .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0A0A0A;border-top:1px solid #1F1F1F;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
-.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:rgba(255,255,255,.5);font-size:.72rem;text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
-.tabbar a.on{color:#FF3B4E;font-weight:700}
-.tabbar a.on svg{stroke-width:2.4}
-.tabbar svg{width:25px;height:25px}
-/* Апп: хар дэвсгэр + дээрээс урсах улаан туяа + цагаан бичиг */
-body.app{--paper:#0A0A0D;--card:#16161B;--ink:#F3F3F5;--muted:#A0A0AB;--line:#2B2B33;background:#0A0A0D;color:var(--ink)}
-body.app::before{content:"";position:fixed;inset:0 0 auto 0;height:65vh;z-index:-1;pointer-events:none;background:radial-gradient(130% 75% at 25% -5%,rgba(225,28,52,.92) 0%,rgba(150,12,40,.55) 38%,rgba(60,6,20,.25) 62%,rgba(10,10,13,0) 85%)}
-body.app .top{background:transparent!important;border-bottom:0!important;box-shadow:none!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-body.app .tabbar{background:rgba(12,12,16,.78)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.08)!important}
-body.app .chip{background:rgba(255,255,255,.1);color:var(--ink)}
-body.app .chip.ok{background:rgba(46,160,90,.18);color:#6EE7A0} body.app .chip.bad{background:rgba(225,28,52,.2);color:#FF8A98} body.app .chip.warn{background:rgba(240,180,40,.18);color:#FFD27A}
-body.app .nav{background:#17171D!important} body.app .nav a{color:#EEEEF2!important;border-bottom-color:#25252D!important} body.app .nav a.on,body.app .nav a:hover{background:#22222A!important}
-body.app input,body.app select,body.app textarea{background:#111116;color:var(--ink);border-color:var(--line)}
-body.app .hero{background:transparent}
-body.app a:not(.btn){color:#FF6B7D}
-body.app .btn.navy{background:#F3F3F5;color:#0A0A0D}
-body.app th{background:#1C1C23;color:var(--muted)} body.app td{color:var(--ink)} body.app tr.click:hover td{background:#1E1E26}
-body.app tr[style*="#F3F6FD"]{background:rgba(225,28,52,.14)!important}
-body.app .seg{background:#1C1C23} body.app .seg a.on{background:#2A2A33;color:#fff}
-body.app .seg button{background:#16161B;color:var(--ink)} body.app .seg button.on{background:#E11C34;border-color:#E11C34;color:#fff}
-body.app .pre div{background:#1C1C23}
-body.app .bar .track,body.app .lprog,body.app .lvbar,body.app .stack{background:#2A2A33}
-body.app .alert.bad{background:rgba(225,28,52,.18);color:#FFB3BD} body.app .alert.warn{background:rgba(240,180,40,.16);color:#FFDD99} body.app .alert.ok{background:rgba(46,160,90,.16);color:#A6F0C4} body.app .alert.info{background:rgba(80,130,255,.15);color:#C9D6FF}
-body.app .item.rank.me{border:2px solid #E11C34;background:rgba(225,28,52,.12)}
-body.app .attrow:has(input:checked){border-color:#E11C34;background:rgba(225,28,52,.12)}
-/* Апп загвар: хөвөгч доод цэс, туяатай карт, дугуй товч */
-body.app .top-in{justify-content:flex-start;padding:10px 64px 10px 16px}
-body.app .brand{flex-direction:row;align-items:center;gap:10px;text-align:left;font-size:1.15rem;font-weight:700}
-body.app .brand img{position:static;transform:none;width:36px;height:36px}
-body.app .brand small{display:inline-block;margin-left:2px;padding:2px 9px;border:1px solid rgba(255,255,255,.35);border-radius:99px;font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:1}
-body.app .brand small:empty{display:none}
-body.app .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:8px 6px;border-radius:26px;border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 12px 40px rgba(0,0,0,.55)}
-body.app main.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-body.app .nav{bottom:calc(92px + env(safe-area-inset-bottom,0px));border-radius:22px}
-.tabbar a{position:relative}
-body.app .tabbar a.on{color:#fff}
-body.app .tabbar a.on svg{padding:6px;width:36px;height:36px;margin:-6px 0 -5px;border-radius:50%;background:radial-gradient(circle,rgba(225,28,52,.95),rgba(225,28,52,.35) 70%);box-shadow:0 0 18px rgba(225,28,52,.75)}
-body.app .panel,body.app .item,body.app .card{border-radius:20px;border:1px solid rgba(255,255,255,.07)}
-body.app .panel.lvl{background:linear-gradient(140deg,rgba(225,28,52,.55) 0%,rgba(120,12,38,.45) 45%,rgba(22,22,27,.95) 100%);border:1px solid rgba(255,90,110,.25);box-shadow:0 10px 40px rgba(225,28,52,.18)}
-body.app .btn{border-radius:99px;padding:11px 20px}
-body.app .btn.ghost{border:1px solid rgba(255,255,255,.28);color:#fff;background:rgba(255,255,255,.04)}
+body.app .abell{display:flex;position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#fff;text-decoration:none;width:42px;height:42px;align-items:center;justify-content:center;border-radius:50%;background:#1F231C}
+body.app .abell svg{width:22px;height:22px}
+/* хөвөгч доод цэс */
+body.app .tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;padding:8px 6px;border-radius:28px;background:rgba(26,29,24,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.07);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.tabbar a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:rgba(241,244,234,.55);font-size:.7rem;text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
+.tabbar svg{width:24px;height:24px}
+body.app .tabbar a.on{color:var(--lime);font-weight:700}
+body.app .tabbar a.on svg{padding:7px;width:38px;height:38px;margin:-7px 0 -5px;border-radius:50%;background:var(--lime);color:#0E100C;box-shadow:0 0 22px rgba(205,243,92,.45)}
+body.app main.wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+/* цэс (хуудас) */
+body.app .nav{position:fixed;left:12px;right:12px;width:auto;top:auto;bottom:calc(94px + env(safe-area-inset-bottom,0px));max-height:68vh;border-radius:24px;background:#1A1D18!important;border:1px solid rgba(255,255,255,.07);box-shadow:0 -6px 40px rgba(0,0,0,.5)}
+body.app .nav a{color:#EEF2E6!important;font-size:1.02rem;border-bottom:1px solid #262A22!important;border-radius:0}
+body.app .nav a.on,body.app .nav a:hover{background:#23271F!important;color:var(--lime)!important;box-shadow:none;font-weight:600}
+body.app .nav .aout{color:#FF6B6B!important}
+/* картууд, товчнууд */
+body.app .panel,body.app .item,body.app .card{background:var(--card);border:1px solid rgba(255,255,255,.05);border-radius:24px;color:var(--ink)}
+body.app .panel.lvl,body.app .item.comp.sum{background:var(--lime)!important;border:0!important;color:#0E100C;box-shadow:0 12px 36px rgba(205,243,92,.18)}
+body.app .panel.lvl *,body.app .item.comp.sum *{color:#0E100C!important}
+body.app .panel.lvl a{text-decoration:underline}
+body.app .panel.lvl .chip{background:rgba(14,16,12,.1)} body.app .panel.lvl .lvbar{background:rgba(14,16,12,.15)}
+body.app .btn{border-radius:99px;padding:12px 22px;background:var(--lime);color:#0E100C;font-weight:700}
+body.app .btn.ghost{background:transparent;border:1.5px solid rgba(241,244,234,.3);color:#fff}
+body.app .btn.navy{background:#F1F4EA;color:#0E100C}
+body.app .btn.link{background:none;color:var(--lime)}
 body.app .tabs{border-bottom:0;gap:8px;margin:14px 0 18px}
-body.app .tabs a{border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:7px 15px;margin:0;color:var(--muted);background:rgba(255,255,255,.03)}
-body.app .tabs a.on{background:#E11C34;border-color:#E11C34;color:#fff}
-body.app input,body.app select,body.app textarea{border-radius:14px}
+body.app .tabs a{border:0;border-radius:99px;padding:8px 16px;margin:0;color:var(--muted);background:#1F231C}
+body.app .tabs a.on{background:var(--lime);color:#0E100C;font-weight:700}
+body.app .chip{background:#262A22;color:var(--ink)}
+body.app .chip.ok{background:rgba(205,243,92,.15);color:var(--lime)} body.app .chip.bad{background:rgba(255,90,90,.16);color:#FF8F8F} body.app .chip.warn{background:rgba(255,200,60,.15);color:#FFD674}
+body.app input,body.app select,body.app textarea{background:#1F231C;color:var(--ink);border:1px solid #2B3027;border-radius:16px}
+body.app th{background:#1F231C;color:var(--muted)} body.app td{color:var(--ink)} body.app tr.click:hover td{background:#23271F}
+body.app tr[style*="#F3F6FD"]{background:rgba(205,243,92,.12)!important}
+body.app .seg{background:#1F231C;border-radius:99px} body.app .seg a{border-radius:99px} body.app .seg a.on{background:var(--lime);color:#0E100C}
+body.app .seg button{background:#1A1D18;color:var(--ink);border-color:#2B3027;border-radius:16px} body.app .seg button.on{background:var(--lime);border-color:var(--lime);color:#0E100C}
+body.app .pre div{background:#1F231C}
+body.app .bar .track,body.app .lprog,body.app .lvbar,body.app .stack{background:#2B3027}
+body.app .alert.bad{background:rgba(255,90,90,.15);color:#FFB3B3} body.app .alert.warn{background:rgba(255,200,60,.14);color:#FFE08F} body.app .alert.ok{background:rgba(205,243,92,.13);color:#DFF7A0} body.app .alert.info{background:rgba(120,170,255,.13);color:#C9D9FF}
+body.app .item.rank.me{border:2px solid var(--lime);background:rgba(205,243,92,.08)}
+body.app .attrow:has(input:checked){border-color:var(--lime);background:rgba(205,243,92,.1)}
+body.app a:not(.btn){color:var(--lime)}
 body.app h1,body.app h2{letter-spacing:-.01em}
-body.app .item.comp.sum{background:linear-gradient(140deg,rgba(225,28,52,.5),rgba(22,22,27,.95) 80%)!important;border-color:rgba(255,90,110,.25)!important}
-body.app .item.comp.sum h3,body.app .item.comp.sum .muted{color:#fff!important}
+/* ===== Клубын нүүр (#home): анхны цагаан загвар ===== */
+body.app.home{--paper:#F2F4F8;--card:#FFFFFF;--ink:#141A2E;--muted:#5A6378;--line:#D8DDE7;--navy:#0F1E45;--navy2:#1C3170;background:#F2F4F8;color:var(--ink)}
+body.app.home::before{display:none}
+body.app.home .top{background:rgba(255,255,255,.85)!important;border-bottom:1px solid #E6E9F0!important}
+body.app.home .brand{color:#0F1E45} body.app.home .abell{background:#EEF1F7;color:#0F1E45}
+body.app.home .tabbar{background:rgba(255,255,255,.92);border:1px solid #E6E9F0;box-shadow:0 12px 36px rgba(15,30,69,.15)}
+body.app.home .tabbar a{color:#7A8296} body.app.home .tabbar a.on{color:#0F1E45} body.app.home .tabbar a.on svg{background:#0F1E45;color:#fff;box-shadow:0 0 18px rgba(15,30,69,.3)}
+body.app.home .btn{background:var(--red);color:#fff;font-weight:600} body.app.home .btn.ghost{background:transparent;border:1.5px solid currentColor;color:inherit}
+body.app.home a:not(.btn){color:var(--navy2)}
+body.app.home .nav{background:#fff!important} body.app.home .nav a{color:#1B2230!important;border-bottom-color:#EEF1F6!important} body.app.home .nav a.on,body.app.home .nav a:hover{background:#EEF1F7!important;color:#0F1E45!important}
+body.app.home .panel,body.app.home .item,body.app.home .card{border:1px solid var(--line)}
 .nav{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow-y:auto;flex-direction:column;gap:2px;padding:8px;background:var(--navy);border:1px solid #3B4F8A;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .nav.open{display:flex}
 .nav a{color:#E3E8F6;text-decoration:none;padding:12px 14px;border-radius:8px;white-space:nowrap;font-size:1rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -792,6 +791,7 @@ function renderAppBar(route){
   const role=S.role||"guest", tabs=(APP_TABS[role]||APP_TABS.guest).filter(([h])=>h!=="att"||CONFIG.trackAttendance);
   const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${APP_TI[k]||APP_TI.home}</svg>`;
   const base=String(route||"").split("/")[0];
+  document.body.classList.toggle("home", base==="home" || base==="");
   $("#tabbar").innerHTML=tabs.map(([h,t])=>`<a href="#${h}" class="${base===h?"on":""}">${ic(h)}<span>${t}</span></a>`).join("")+`<a href="#" id="tmenu">${ic("menu")}<span>Цэс</span></a>`;
   $("#tmenu").onclick=e=>{ e.preventDefault(); e.stopPropagation(); menuOpen(!$("#nav").classList.contains("open")); };
   const b=document.querySelector(".brand"); if(b && !b.querySelector("small")) b.insertAdjacentHTML("beforeend","<small></small>");
