@@ -1,0 +1,22 @@
+{
+  "name": "aldar-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Алдар Таеквондо Клуб — iPhone/Android апп (Capacitor, сайт aldartkd.mn-ийг ачаална)",
+  "scripts": {
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --ios --android"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "^7.5.0",
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^7.6.11"
+  }
+}

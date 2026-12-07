@@ -1,0 +1,18 @@
+{
+  "appId": "mn.aldartkd.app",
+  "appName": "Алдар Таеквондо",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.aldartkd.mn",
+    "allowNavigation": ["www.aldartkd.mn", "aldartkd.mn", "*.firebaseapp.com", "*.googleapis.com", "*.gstatic.com"],
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#0B1F3A", "showSpinner": false },
+    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["google.com", "apple.com"] }
+  }
+}

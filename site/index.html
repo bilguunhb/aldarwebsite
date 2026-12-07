@@ -49,6 +49,28 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mbtn .ic{font-size:1.1rem;line-height:1}.mbtn .cur{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mbtn .car{font-size:.75rem;opacity:.8;transition:transform .15s}.mbtn[aria-expanded="true"] .car{transform:rotate(180deg)}
 .mbtn .dot{width:8px;height:8px;border-radius:50%;background:var(--b-yellow);flex:none}
+/* Утасны апп (iPhone/Android апп, эсвэл нүүр дэлгэцэнд нэмсэн): цэнхэр толгой + доод таб */
+.tabbar,.abell{display:none}
+body.app{--navy:#1593E6;--navy2:#0F7BC4}
+body.app .top{box-shadow:0 1px 0 rgba(0,0,0,.08)}
+body.app .top-in{justify-content:center;position:relative;padding:8px 56px;min-height:52px}
+body.app .brand{flex-direction:column;gap:0;line-height:1.15;font-size:1.05rem;text-align:center}
+body.app .brand img{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:38px;height:38px}
+body.app .brand small{display:block;font-family:inherit;font-weight:400;font-size:.78rem;opacity:.9}
+body.app .who,body.app .mbtn{display:none}
+body.app .menu{position:static;width:auto}
+body.app .nav{position:fixed;left:10px;right:10px;width:auto;top:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-height:70vh;background:#fff;border:0;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+body.app .nav a{color:#1B2230;font-size:1.02rem;border-bottom:1px solid #EEF1F6;border-radius:0}
+body.app .nav a.on,body.app .nav a:hover{background:#EAF5FD;color:#0F7BC4}
+body.app .nav a.on{box-shadow:none}
+body.app .nav .aout{color:#C8102E}
+body.app .abell{display:flex;position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#fff;text-decoration:none;width:40px;height:40px;align-items:center;justify-content:center}
+body.app .abell svg{width:26px;height:26px}
+body.app main.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.app .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--navy);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:rgba(255,255,255,.72);font-size:.72rem;text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
+.tabbar a.on{color:#fff;font-weight:600}
+.tabbar svg{width:25px;height:25px}
 .nav{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow-y:auto;flex-direction:column;gap:2px;padding:8px;background:var(--navy);border:1px solid #3B4F8A;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .nav.open{display:flex}
 .nav a{color:#E3E8F6;text-decoration:none;padding:12px 14px;border-radius:8px;white-space:nowrap;font-size:1rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -341,7 +363,9 @@ details.add summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   <div class="menu"><button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="nav"><span class="ic">☰</span><span class="cur" id="mcur">Цэс</span><span class="car">▾</span></button>
   <nav class="nav" id="nav"></nav></div>
   <div class="who" id="who"></div>
+  <a class="abell" href="#news" aria-label="Мэдэгдэл"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></a>
 </div></header>
+<nav class="tabbar" id="tabbar"></nav>
 <main class="wrap" id="app"><div class="spin">Ачаалж байна…</div></main>
 
 <script type="module">
@@ -562,8 +586,12 @@ async function initBackend(){
     };
     auth = {
       signIn: async () => { const pr=new fauth.GoogleAuthProvider();
+        // iPhone/Android апп дотор: Google нь апп доторх browser-оос нэвтрэхийг хориглодог тул утасны өөрийн Google нэвтрэлтийг ашиглана
+        const FA=window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseAuthentication;
+        if(FA){ const r=await FA.signInWithGoogle({skipNativeAuth:true});
+          await fauth.signInWithCredential(A, fauth.GoogleAuthProvider.credential(r.credential?.idToken||null, r.credential?.accessToken||null)); return; }
         try{ await fauth.signInWithPopup(A,pr); }catch(e){ if(String(e.code).includes("popup")) await fauth.signInWithRedirect(A,pr); else throw e; } },
-      signOut: () => fauth.signOut(A),
+      signOut: async () => { const FA=window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseAuthentication; if(FA){ try{ await FA.signOut(); }catch(e){} } return fauth.signOut(A); },
       watch: cb => fauth.onAuthStateChanged(A, u => cb(u ? {uid:u.uid, email:u.email, name:u.displayName||u.email} : null))
     };
   } else {
@@ -681,6 +709,38 @@ function notifyCoach(msg){
   if(!CONFIG.notifyTopic || MODE!=="firebase") return;
   try{ fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:CONFIG.notifyTopic,title:"Алдар Таеквондо",message:msg,click:location.origin+"/#athletes",tags:["bell"]})}).catch(()=>{}); }catch(e){}
 }
+// ---- Утасны апп горим (Capacitor апп эсвэл нүүр дэлгэцнээс нээсэн) ----
+const IS_APP=!!(window.Capacitor?.isNativePlatform?.())||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if(IS_APP) document.body.classList.add("app");
+const APP_TI={
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  athletes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-2.5-5.1"/>',
+  att:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M8 13l3 3 5-6"/>',
+  news:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  classes:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  family:'<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20a6 6 0 0 1 12 0M13 20a4.5 4.5 0 0 1 9 0"/>',
+  learn:'<path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5V9"/>',
+  rank:'<path d="M8 21V11M16 21V7M12 21V3M4 21h16"/>',
+  join:'<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 12.5-4.3M19 14v6M16 17h6"/>',
+  login:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'
+};
+const APP_TABS={coach:[["athletes","Гишүүд"],["att","Ирц"],["news","Мэдэгдэл"],["classes","Анги"]],
+  athlete:[["me","Самбар"],["learn","Сургалт"],["news","Мэдэгдэл"],["rank","Чансаа"]],
+  parent:[["family","Хүүхдүүд"],["news","Мэдэгдэл"],["learn","Сургалт"],["rank","Чансаа"]],
+  guest:[["home","Клуб"],["join","Элсэлт"],["login","Нэвтрэх"]]};
+function renderAppBar(route){
+  if(!IS_APP) return;
+  const role=S.role||"guest", tabs=(APP_TABS[role]||APP_TABS.guest).filter(([h])=>h!=="att"||CONFIG.trackAttendance);
+  const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${APP_TI[k]||APP_TI.home}</svg>`;
+  const base=String(route||"").split("/")[0];
+  $("#tabbar").innerHTML=tabs.map(([h,t])=>`<a href="#${h}" class="${base===h?"on":""}">${ic(h)}<span>${t}</span></a>`).join("")+`<a href="#" id="tmenu">${ic("menu")}<span>Цэс</span></a>`;
+  $("#tmenu").onclick=e=>{ e.preventDefault(); e.stopPropagation(); menuOpen(!$("#nav").classList.contains("open")); };
+  const b=document.querySelector(".brand"); if(b && !b.querySelector("small")) b.insertAdjacentHTML("beforeend","<small></small>");
+  if(b) b.querySelector("small").textContent=S.user?(role==="coach"?"Багш":role==="parent"?"Эцэг эх":"Тамирчин"):"";
+  if(S.user && !$("#nav .aout")){ $("#nav").insertAdjacentHTML("beforeend",`<a href="#" class="aout">Гарах</a>`); $("#nav .aout").onclick=async e=>{ e.preventDefault(); await auth.signOut(); location.hash="#home"; }; }
+}
 function renderNav(route){
   const items=[["home","Клуб"]];
   if(S.role==="guest") items.push(["join","Элсэлт"],...(CONFIG.hidePrices?[]:[["fees","Төлбөр"]]));
@@ -695,6 +755,7 @@ function renderNav(route){
   if(S.role==="coach") pendingBadge();
   $("#who").innerHTML = S.user ? `${esc(S.role==="coach"?"Багш":S.role==="parent"?"Эцэг эх":"Тамирчин")}<button id="out">Гарах</button>` : "";
   const o=$("#out"); if(o) o.onclick=async()=>{ await auth.signOut(); location.hash="#home"; };
+  renderAppBar(route);
 }
 
 function menuOpen(v){ const n=$("#nav"), b=$("#mbtn"); if(!n||!b) return; n.classList.toggle("open",v); b.setAttribute("aria-expanded",v?"true":"false"); }
