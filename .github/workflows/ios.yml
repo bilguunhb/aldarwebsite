@@ -29,8 +29,31 @@ jobs:
         run: |
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
+            -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO build | tail -40
           test ${PIPESTATUS[0]} -eq 0
+      - name: Run in iPhone simulator (video + screenshots)
+        if: env.HAS_APPLE != 'true'
+        run: |
+          APP=$(find $RUNNER_TEMP/dd -name App.app -path '*iphonesimulator*' | head -1)
+          DT=$(xcrun simctl list devicetypes | grep -o 'iPhone 1[0-9] Pro ([^)]*)' | tail -1 | sed 's/.*(\(.*\))/\1/')
+          echo "device type: $DT"
+          UDID=$(xcrun simctl create preview "$DT")
+          xcrun simctl boot $UDID && xcrun simctl bootstatus $UDID -b
+          xcrun simctl status_bar $UDID override --time 9:41 --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl install $UDID "$APP"
+          mkdir -p $RUNNER_TEMP/preview
+          xcrun simctl io $UDID recordVideo --codec h264 --force $RUNNER_TEMP/preview/app.mp4 & REC=$!
+          sleep 3
+          xcrun simctl launch $UDID mn.aldartkd.app
+          sleep 2;  xcrun simctl io $UDID screenshot $RUNNER_TEMP/preview/1-splash.png
+          sleep 12; xcrun simctl io $UDID screenshot $RUNNER_TEMP/preview/2-home.png
+          sleep 6;  xcrun simctl io $UDID screenshot $RUNNER_TEMP/preview/3-home.png
+          kill -INT $REC; sleep 3; ls -la $RUNNER_TEMP/preview
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_APPLE != 'true'
+        with:
+          name: iphone-preview
+          path: ${{ runner.temp }}/preview
       - name: Archive and upload to TestFlight
         if: env.HAS_APPLE == 'true'
         working-directory: app/ios/App
