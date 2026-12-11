@@ -726,7 +726,7 @@ function seedDemo(){
   m["athletes/demo-a1/matches"].t5.events=(()=>{ const E=[]; const L=[[1,"me","body","direct","mid","c"],[1,"opp","punch","direct","close","me"],[1,"me","miss","direct","far","c"],[1,"me","head","counter","mid","c"],[1,"opp","body","counter","mid","c"],[1,"me","punch","direct","close","op"],
     [2,"me","body","direct","mid","op"],[2,"opp","body","direct","close","me"],[2,"me","miss","direct","close","me"],[2,"opp","punch","direct","close","me"],[2,"me","body","counter","mid","c"],[2,"opp","head","antic","far","c"],[2,"me","miss","direct","mid","c"],
     [3,"me","body","direct","mid","op"],[3,"me","head","direct","far","c"],[3,"opp","body","direct","close","me"],[3,"me","tbody","antic","mid","c"],[3,"me","punch","direct","close","op"],[3,"me","miss","direct","mid","op"]];
-    L.forEach(([r,who,k,tac,d,z],i)=>E.push({t:30+(r-1)*150+i*7,r,rt:5+(i%7)*16,who,k,tac,d,z,...(who==="me"&&k!=="punch"?{leg:i%2?"front":"back"}:{})})); return E; })();
+    L.forEach(([r,who,k,tac,d,z],i)=>E.push({t:30+(r-1)*150+i*7,r,rt:5+(i%7)*16,who,k,tac,d,z,...(who==="me"&&k!=="punch"?{leg:i%2?"front":"back",side:i%3?"R":"L"}:{})})); return E; })();
   m["athletes/demo-a1/matches"].t5.yt="aqz-KE-bpKQ";
   m["athletes/demo-a1/mental"].m3={date:d(114),context:"Тэмцээний өмнө",competition:"Хотын аварга",scores:{anx:4.0,conf:2.7,focus:2.7,mot:4.0,fat:3.0}};
   m["athletes/demo-a1/mental"].m4={date:d(15),context:"Тэмцээний өмнө",competition:"Клубуудын аварга",scores:{anx:2.0,conf:4.3,focus:3.7,mot:4.7,fat:2.0}};
@@ -1586,7 +1586,12 @@ function styleStats(EV){
     op:L.filter(e=>e.who==="opp"&&e[key]===k&&isPt(e)).reduce((s,e)=>s+ptsOf(e),0), n:L.filter(e=>e[key]===k&&e.k!=="gj").length}]));
   const dist=grp(EV,"d",DIST), zone=grp(EV,"z",ZONE);
   const dN=DIST.reduce((s,[k])=>s+dist[k].n,0), zN=ZONE.reduce((s,[k])=>s+zone[k].n,0);
-  return {ini,wait,cl,act:ini+wait+cl,oIni,oWait,dist,zone,dN,zN};
+  // хөл: зөвхөн өөрийн өшиглөлт (гар биш) — оноо ба оролдлого
+  const myK=EV.filter(e=>e.who==="me"&&e.k!=="gj"&&e.k!=="punch");
+  const legS=(key,val)=>({pts:myK.filter(e=>e[key]===val&&isPt(e)).reduce((s,e)=>s+ptsOf(e),0),n:myK.filter(e=>e[key]===val).length});
+  const legs={front:legS("leg","front"),back:legS("leg","back"),R:legS("side","R"),L:legS("side","L")};
+  const lN=legs.front.n+legs.back.n, sN=legs.R.n+legs.L.n;
+  return {ini,wait,cl,act:ini+wait+cl,oIni,oWait,dist,zone,dN,zN,legs,lN,sN};
 }
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 function styleInsights(S){
@@ -1598,10 +1603,12 @@ function styleInsights(S){
     if(pushed>=35) out.push(`Үйлдлийн <b>${pushed}%</b> нь өөрөө захад шахагдсан үед болсон — төв рүү гарах, тойрч хөдлөх дасгал хэрэгтэй.`);
     else if(push>=35) out.push(`Үйлдлийн <b>${push}%</b> нь өрсөлдөгчийг захад шахсан үед болсон — дарамт сайн.`);
     if(S.zone.me.op>=4&&S.zone.me.op>S.zone.me.me) out.push(`Захад шахагдсан үедээ ${S.zone.me.op} оноо алдсан.`); }
+  if(S.sN>=6){ const r=pct(S.legs.R.n,S.sN); if(r>=80) out.push(`Өшиглөлтийн <b>${r}%</b> нь баруун хөлөөр — зүүн хөлөө хөгжүүлбэл өрсөлдөгч таахад хэцүү болно.`); else if(r<=20) out.push(`Өшиглөлтийн <b>${100-r}%</b> нь зүүн хөлөөр — баруун хөлөө хөгжүүл.`); else out.push(`Хоёр хөлөө тэнцвэртэй ашигласан (баруун ${r}%, зүүн ${100-r}%).`); }
+  if(S.lN>=6){ const f=pct(S.legs.front.pts,S.legs.front.pts+S.legs.back.pts); out.push(f>=60?`Онооны <b>${f}%</b>-ийг урд хөлөөр авсан — урд хөл гол зэвсэг.`:f<=25?`Урд хөлөөр оноо бага (${f}%) — урд хөлийн хурдан өшиглөлтөө хөгжүүл.`:`Урд хөл ${f}%, хойд хөл ${100-f}% оноо.`); }
   return out;
 }
 function stylePanel(S){
-  if(!S.act&&!S.dN&&!S.zN) return `<p class="small muted">YouTube бичлэг дээр үйлдэл тэмдэглэхдээ "Зай", "Байрлал"-ыг сонговол энд гарна.</p>`;
+  if(!S.act&&!S.dN&&!S.zN&&!S.lN&&!S.sN) return `<p class="small muted">YouTube бичлэг дээр үйлдэл тэмдэглэхдээ "Зай", "Байрлал"-ыг сонговол энд гарна.</p>`;
   const two=(a,b,la,lb)=>{ const t=a+b; return `<div class="split2"><div style="width:${t?a/t*100:50}%">${pct(a,t)}%</div><div class="neg" style="width:${t?b/t*100:50}%">${pct(b,t)}%</div></div><p class="small muted" style="margin:4px 0 0"><b style="color:#1C3170">■</b> ${la} ${pct(a,t)}% · <b style="color:#C8102E">■</b> ${lb} ${pct(b,t)}%</p>`; };
   const pr=(L,S0)=>`<div class="bars">${L.map(([k,t])=>`<div class="bar"><span>${t}</span><div class="track" style="display:flex"><div class="fill" style="width:${S0[k].me/Math.max(1,...L.map(([q])=>Math.max(S0[q].me,S0[q].op)))*50}%"></div><div class="fill neg" style="width:${S0[k].op/Math.max(1,...L.map(([q])=>Math.max(S0[q].me,S0[q].op)))*50}%"></div></div><b class="num">${S0[k].me}:${S0[k].op}</b></div>`).join("")}</div>`;
   const share=(L,S0,N)=>`<p class="small muted" style="margin:4px 0 0">Үйлдлийн хувь: ${L.map(([k,t])=>`${t} <b>${pct(S0[k].n,N)}%</b>`).join(" · ")}</p>`;
@@ -1609,6 +1616,7 @@ function stylePanel(S){
     ${S.oIni+S.oWait?`<p class="small muted" style="margin:4px 0 0">Өрсөлдөгч: эхэлсэн ${pct(S.oIni,S.oIni+S.oWait)}%, сөрсөн ${pct(S.oWait,S.oIni+S.oWait)}%</p>`:""}
     ${S.dN?`<h4 class="sth">Зай (авсан : алдсан оноо)</h4>${pr(DIST,S.dist)}${share(DIST,S.dist,S.dN)}`:""}
     ${S.zN?`<h4 class="sth">Дэвжээний байрлал (авсан : алдсан оноо)</h4>${pr(ZONE,S.zone)}${share(ZONE,S.zone,S.zN)}`:""}
+    ${S.lN||S.sN?`<h4 class="sth">Хөл (өшиглөлт · авсан оноо)</h4>${simpleBars([...(S.lN?[["Урд хөл",S.legs.front.pts,`${S.legs.front.n} өшиглөлт · ${S.legs.front.pts} оноо`],["Хойд хөл",S.legs.back.pts,`${S.legs.back.n} өшиглөлт · ${S.legs.back.pts} оноо`]]:[]),...(S.sN?[["Баруун",S.legs.R.pts,`${S.legs.R.n} өшиглөлт · ${S.legs.R.pts} оноо`],["Зүүн",S.legs.L.pts,`${S.legs.L.n} өшиглөлт · ${S.legs.L.pts} оноо`]]:[])])}`:""}
     ${(()=>{const I=styleInsights(S);return I.length?`<div style="margin-top:8px">${I.map(x=>`<p class="small" style="margin:.25em 0">• ${x}</p>`).join("")}</div>`:"";})()}`;
 }
 const ytId=u=>{ const m=String(u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/); return m?m[1]:null; };
@@ -1780,7 +1788,7 @@ function bindReports(root){
 /* YouTube дээр үйлдэл тэмдэглэх (event tagging) */
 function bindTagger(form){
   const box=form.querySelector("#tagbox"), vin=form.querySelector('[name=video]'); if(!box||!vin) return;
-  const st={ev:[],who:"me",tac:"direct",leg:"back",d:"mid",z:"c",r:1,starts:{},player:null,vid:null};
+  const st={ev:[],who:"me",tac:"direct",leg:"back",side:"R",d:"mid",z:"c",r:1,starts:{},player:null,vid:null};
   form.__tag=st; form.__tagDraw=()=>draw();
   const now=()=>{ try{ return st.player?.getCurrentTime?.()||0; }catch(e){ return 0; } };
   const setF=(n,v)=>{ const i=form.querySelector(`[name="${n}"]`); if(i) i.value=v; };
@@ -1806,7 +1814,7 @@ function bindTagger(form){
       <div class="tg-row"><span>Тактик</span>${TAC.map(([k,t])=>chip("tac",k,t)).join("")}</div>
       <div class="tg-row"><span>Зай</span>${DIST.map(([k,t])=>chip("d",k,t)).join("")}</div>
       <div class="tg-row"><span>Байрлал</span>${ZONE.map(([k,t])=>chip("z",k,t)).join("")}</div>
-      ${st.who==="me"?`<div class="tg-row"><span>Хөл</span>${chip("leg","front","Урд хөл")}${chip("leg","back","Хойд хөл")}</div>`:""}
+      ${st.who==="me"?`<div class="tg-row"><span>Хөл</span>${chip("leg","front","Урд хөл")}${chip("leg","back","Хойд хөл")}<span style="width:10px"></span>${chip("side","R","Баруун")}${chip("side","L","Зүүн")}</div>`:""}
       <div class="tg-row"><span>Оноо</span>${TECH.map(([k,t,p])=>`<button type="button" class="tg big ${st.who==="me"?mcl:ocl}" data-k="${k}">+${p}<small>${t}</small></button>`).join("")}</div>
       <div class="tg-row"><span>Бусад</span><button type="button" class="tg" data-k="gj">Гам-жом</button><button type="button" class="tg" data-k="miss">Оноогүй довтолгоо</button><button type="button" class="tg" data-undo="1">↶ Буцаах</button></div>
       <div class="tg-log">${st.ev.length?st.ev.slice().reverse().map((e,i)=>`<div><a data-seek="${e.t}">${mmss(e.t)}</a> ${e.r}-р р. <b>${e.who==="me"?"Би":"Өрс."}</b> ${evLabel(e)}${e.tac&&e.k!=="gj"?", "+(TAC.find(x=>x[0]===e.tac)||[0,""])[1]:""}${e.d&&e.k!=="gj"?", "+(DIST.find(x=>x[0]===e.d)||[0,""])[1].toLowerCase():""}${e.z&&e.z!=="c"&&e.k!=="gj"?", "+(e.z==="me"?"захад шахагдсан":"захад шахсан"):""}${e.leg&&e.who==="me"&&e.k!=="gj"&&e.k!=="punch"?", "+(e.leg==="front"?"урд":"хойд")+" хөл":""}</div>`).join(""):"Одоогоор тэмдэглэсэн үйлдэл алга. Бичлэгийг тоглуулж, үйлдэл болох бүрд товч дарна."}</div>`;
@@ -1815,7 +1823,7 @@ function bindTagger(form){
     box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ const t=now();
       const e={t:Math.round(t*10)/10,r:st.r,who:st.who,k:b.dataset.k};
       if(st.starts[st.r]!=null) e.rt=Math.max(0,Math.round(t-st.starts[st.r]));
-      if(b.dataset.k!=="gj"){ e.tac=st.tac; e.d=st.d; e.z=st.z; if(st.who==="me"&&b.dataset.k!=="punch") e.leg=st.leg; }
+      if(b.dataset.k!=="gj"){ e.tac=st.tac; e.d=st.d; e.z=st.z; if(st.who==="me"&&b.dataset.k!=="punch"){ e.leg=st.leg; e.side=st.side; } }
       st.ev.push(e); st.ev.sort((a,b)=>a.t-b.t); sync(); draw(); });
     box.querySelector("[data-undo]").onclick=()=>{ st.ev.pop(); sync(); draw(); };
     box.querySelectorAll("[data-seek]").forEach(a=>a.onclick=()=>{ try{ st.player.seekTo(Number(a.dataset.seek)-2,true); st.player.playVideo(); }catch(e){} }); };
