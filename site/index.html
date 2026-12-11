@@ -931,6 +931,19 @@ function viewHome(app){
     </div>
   </section>
 
+  ${IS_APP?"":`
+  <section class="sec" id="getapp">
+    <h2>Апп татаж авах</h2>
+    <p class="lead">Сайтыг утсандаа апп болгон суулгаад нүүр дэлгэцнээсээ шууд нээгээрэй. Үнэгүй, App Store хэрэггүй.</p>
+    <div class="grid">
+      <div class="panel"><h3>Android</h3>
+        <p><button class="btn" id="pwaBtn" style="display:none">Утсандаа суулгах</button></p>
+        <ol class="small" style="margin:0;padding-left:1.2em"><li>Chrome-оор aldartkd.mn-г нээнэ</li><li>Баруун дээд ⋮ цэс → «Апп суулгах» эсвэл «Нүүр дэлгэцэд нэмэх»</li><li>«Суулгах» дарна</li></ol></div>
+      <div class="panel"><h3>iPhone</h3>
+        <ol class="small" style="margin:0;padding-left:1.2em"><li>Safari-аар aldartkd.mn-г нээнэ</li><li>Доод талын «Хуваалцах» товч (□↑) дарна</li><li>«Нүүр дэлгэцэд нэмэх» (Add to Home Screen) → «Нэмэх»</li></ol></div>
+    </div>
+  </section>`}
+
   ${S.role!=="guest"?`
   <section class="sec" id="howcomp">
     <h2>Тэмцээнд оролцох</h2>
