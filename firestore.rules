@@ -131,7 +131,7 @@ service cloud.firestore {
 
     // Ирц — багш бүртгэнэ, тамирчид өөрсдийн ирцээ харахад уншина
     match /attendance/{d} {
-      allow read: if isCoach() || isActiveAthlete();
+      allow read: if isCoach() || isActiveAthlete() || isActiveParent();
       allow write: if isCoach();
     }
 

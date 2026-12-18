@@ -225,6 +225,7 @@ a.item.comp.sum{background:#0F1E45;color:#fff;border-color:#0F1E45}a.item.comp.s
 .bar .track{height:12px;background:#E6E9F0;border-radius:6px;overflow:hidden}
 .bar .fill{height:100%;background:var(--navy2)}
 .bar .fill.neg{background:var(--red)}
+.tdt{text-decoration:none;color:inherit;display:block}.tdt b,.tdt span{display:block}.tdt.hot b{color:var(--red)}body.app:not(.home) .tdt.hot b{color:#FF6B6B}
 .bar.wl{grid-template-columns:minmax(130px,190px) 1fr}.bar.wl small{display:block;font-size:.74rem;color:var(--muted);font-weight:500}
 body.app:not(.home) .bar .fill:not(.neg):not(.coachf){background:var(--lime)}
 .mstyle .bar .fill:not(.neg){background:#5BC2FF!important}.mstyle .bar.wl small{color:#C9D3EE}
@@ -685,7 +686,7 @@ async function initBackend(){
 function seedDemo(){
   const y=new Date().getFullYear(), d=n=>{const t=new Date(); t.setDate(t.getDate()-n); return t.toISOString().slice(0,10);};
   const m = { "coaches":{"coach@demo":{name:"Х.Билгүүн"}}, "athletes":{
-    "demo-a1":{name:"Б.Тэмүүлэн",birthYear:y-13,gender:"Эр",belt:"Ногоон",weightCat:"-45 кг",phone:"",createdAt:d(200)},
+    "demo-a1":{name:"Б.Тэмүүлэн",email:"demo-athlete@example.com",birthYear:y-13,gender:"Эр",belt:"Ногоон",weightCat:"-45 кг",phone:"",createdAt:d(200)},
     "demo-a2":{name:"Г.Анужин",birthYear:y-15,gender:"Эм",belt:"Цэнхэр",weightCat:"-49 кг",phone:"",createdAt:d(300)},
     "demo-a3":{name:"Э.Хүслэн",birthYear:y-10,gender:"Эм",belt:"Шар",weightCat:"-30 кг",phone:"",createdAt:d(90)},
     "demo-a4":{name:"О.Мөнх-Эрдэнэ",birthYear:y-12,gender:"Эр",belt:"Цагаан",weightCat:"-41 кг",phone:"",email:"munkh@demo",status:"pending",createdAt:d(1)} } };
@@ -774,6 +775,7 @@ const IS_APP=!!(window.Capacitor?.isNativePlatform?.())||matchMedia("(display-mo
 if(IS_APP) document.body.classList.add("app");
 const IS_IOS_APP=window.Capacitor?.getPlatform?.()==="ios";
 const APP_TI={
+  today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
   athletes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-2.5-5.1"/>',
   att:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M8 13l3 3 5-6"/>',
@@ -787,7 +789,7 @@ const APP_TI={
   login:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>',
   menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'
 };
-const APP_TABS={coach:[["athletes","Гишүүд"],["att","Ирц"],["news","Мэдэгдэл"],["classes","Анги"]],
+const APP_TABS={coach:[["today","Өнөөдөр"],["athletes","Гишүүд"],["att","Ирц"],["news","Мэдэгдэл"],["classes","Анги"]],
   athlete:[["me","Самбар"],["learn","Сургалт"],["news","Мэдэгдэл"],["rank","Чансаа"]],
   parent:[["family","Хүүхдүүд"],["news","Мэдэгдэл"],["learn","Сургалт"],["rank","Чансаа"]],
   guest:[["home","Клуб"],["join","Элсэлт"],["login","Нэвтрэх"]]};
@@ -809,7 +811,7 @@ function renderNav(route){
   if(S.role==="guest") items.push(["join","Элсэлт"],...(CONFIG.hidePrices?[]:[["fees","Төлбөр"]]));
   if(S.role==="athlete") items.push(["belts","Бүс ба тууз"]);
   if(S.role==="athlete") items.push(["me","Миний самбар"],...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
-  if(S.role==="coach") items.push(["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Клубын шинжилгээ"],["exams","Бүсний шалгалт"]);
+  if(S.role==="coach") items.push(["today","Өнөөдөр"],["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Клубын шинжилгээ"],["exams","Бүсний шалгалт"]);
   if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],...(CONFIG.hidePrices?[]:[["pfees","Үнэ, төлбөр"]]),...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
   if(S.role==="guest") items.push(["login","Нэвтрэх"]);
   $("#nav").innerHTML = items.map(([h,t])=>`<a href="#${h}" class="${route===h?"on":""}">${t}</a>`).join("");
@@ -879,6 +881,7 @@ async function router(){
       if(route==="learn") return viewLearn(app);
     if(route==="classes") return viewClasses(app, id);
     if(route==="news") return viewNews(app);
+    if(route==="today") return viewToday(app);
     if(route==="att") return viewAttendance(app);
     if(route==="pay") return viewPayments(app);
     if(route==="athletes") return viewAthletes(app);
@@ -1066,7 +1069,7 @@ function levelCard(tot, mrow, mpos, div){ const L=levelOf(tot);
     <div class="lvbar"><span style="width:${L.pct}%;background:var(${beltColor(L.belt)})"></span></div>
     <p class="small muted" style="margin:6px 0 0">${L.next?`<b>${esc(L.next)} түвшин</b> хүртэл ${L.need} оноо дутуу.`:"Хамгийн дээд түвшинд хүрсэн!"} Оноо жил бүрийн 1-р сарын 1-нд 0 болж, бүгд Цагаан түвшнээс дахин эхэлнэ. <a href="#rank">Чансаа харах</a></p></div>`; }
 const isMine = id => (S.myIds||[]).includes(id) || S.athleteId===id;
-const homeHash = () => S.role==="coach"?"#athletes":S.role==="parent"?"#family":"#me";
+const homeHash = () => S.role==="coach"?"#today":S.role==="parent"?"#family":"#me";
 
 function viewChooseRole(app){
   app.innerHTML=`<section class="sec" style="max-width:640px"><h2>Тавтай морил</h2>
@@ -1177,6 +1180,7 @@ async function tabParentOverview(ctx){
       <div class="panel"><h3>Шалгалтад орох шаардлага</h3><ul class="small tick">${H.examReq.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
     </div></section>`:""}
   <section class="sec"><h3>Багшийн санал</h3>${notes.length?`<div class="list">${notes.map(m=>`<div class="item" style="display:block"><div class="small muted">${esc(m.date)}, ${esc(m.competition)}${m.opponent?" — "+esc(m.opponent):""}</div><p style="margin:6px 0 0">${esc(m.coachNote)}</p></div>`).join("")}</div>`:`<div class="empty">Багшийн санал хараахан алга.</div>`}</section>`;
+  monthReportPanel(el,id,a,true);
 }
 function viewParentFees(app){
   const P=CONFIG.pricing, PF=CONFIG.parentFees, c=P.classes.find(x=>!x.hidden), H=CONFIG.handbook;
@@ -1419,6 +1423,9 @@ async function tabOverview({id,a,el}){
   ${CONFIG.trackPayments&&pays.length?`<section class="sec" style="margin-top:18px"><h3>Төлбөрийн түүх</h3><div class="tbl-wrap"><table style="min-width:0"><thead><tr><th>Сар</th>${amtOK?`<th class="num">Төлсөн</th>`:""}<th>Төлөв</th></tr></thead><tbody>
     ${pays.slice(0,6).map(p=>{const s2=payStatus(p); return `<tr><td>${esc(p.id)}</td>${amtOK?`<td class="num">${fmt(+p.amount||0)}₮ / ${fmt(+p.expected||0)}₮</td>`:""}<td><span class="chip ${s2[1]}">${s2[0]}</span></td></tr>`;}).join("")}</tbody></table></div></section>`:""}
   <section class="sec" style="margin-top:22px"><h3>Сүүлийн сэтгэлзүйн дүн</h3>${lastM?mentalBars(lastM.scores)+`<p class="small muted">${esc(lastM.date)}, ${esc(lastM.context)}</p>`:`<div class="empty">Асуулга бөглөөгүй байна.</div>`}</section>`;
+  if(S.role==="coach") monthReportPanel(el,id,a,false);
+  if(S.role==="athlete"){ const d0=today(), hr=await store.get(`athletes/${id}/hr/${d0}`).catch(()=>null);
+    if(!hr&&!w.some(x=>x.date===d0)) el.insertAdjacentHTML("afterbegin",`<div class="alert warn" style="margin-bottom:12px"><b>Өнөөдрийн мэдээллээ бөглөөгүй байна.</b> Өглөөний зүрхний цохилт, жингээ оруулаарай — багш өдөр бүр хардаг. <a href="#me/weights">Жин</a> · <a href="#me/matches" id="goHr">Зүрхний цохилт</a></div>`); }
 }
 
 /* ---- weight ---- */
@@ -2688,6 +2695,98 @@ async function viewAttendance(app){
   $("#asave").onclick=async()=>{ const ids=boxes().filter(b=>b.checked).map(b=>b.value);
     await store.set("attendance/"+date,{date,present:ids,count:ids.length,updatedAt:new Date().toISOString().slice(0,16)});
     toast(`${date}: ${ids.length} хүүхэд ирсэн гэж хадгаллаа`); viewAttendance(app); };
+}
+
+/* ---------------- ӨНӨӨДӨР (багшийн самбар) ---------------- */
+async function viewToday(app){
+  app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
+  const d=today(), mo=d.slice(0,7), WK=["sun","mon","tue","wed","thu","fri","sat"], WN=["Ням","Даваа","Мягмар","Лхагва","Пүрэв","Баасан","Бямба"], dn=new Date(d+"T12:00").getDay(), wk=WK[dn];
+  const [all, cls, att]=await Promise.all([store.list("athletes"), store.list("classes").catch(()=>[]), CONFIG.trackAttendance?store.list("attendance").catch(()=>[]):[]]);
+  const ath=all.filter(a=>a.status!=="pending"), pending=all.filter(a=>a.status==="pending");
+  const doc=att.find(x=>x.id===d), present=new Set(doc?.present||[]);
+  const liveC=cls.filter(c=>classStatus(c)[0]==="on"), tC=liveC.filter(c=>c.days?.[wk]).sort((a,b)=>String(a.days[wk]).localeCompare(String(b.days[wk])));
+  const tmr=liveC.filter(c=>c.days?.[WK[(dn+1)%7]]);
+  const last={}; att.forEach(x=>(x.present||[]).forEach(id=>{ if(!last[id]||x.id>last[id]) last[id]=x.id; }));
+  const d14=new Date(Date.now()-14*864e5).toISOString().slice(0,10), rec=att.filter(x=>x.id>=d14).length;
+  const inC=a=>liveC.some(c=>(c.members||[]).includes(a.id));
+  const away=rec>=3?ath.filter(a=>(liveC.length?inC(a):true)&&(!last[a.id]||last[a.id]<d14)).sort((a,b)=>(last[a.id]||"").localeCompare(last[b.id]||"")):[];
+  const tile=(id,href,label)=>`<a class="panel stat tdt" href="${href}" id="${id}"><b>…</b><span>${label}</span></a>`;
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Өнөөдөр</h2><p>${d}, ${WN[dn]} гараг</p></div></div>
+    <h3 style="margin:4px 0 8px">Өнөөдрийн хичээл</h3>
+    ${tC.length?`<div class="list">${tC.map(c=>{ const mem=c.members||[], came=mem.filter(id=>present.has(id)).length, off=(c.offDays||[]).find(o=>o.date===d);
+      return `<div class="item" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 170px"><h3>${esc(c.days[wk])} · ${esc(c.name)}</h3><div class="small muted">${c.hall?esc(c.hall)+" · ":""}${mem.length} хүүхэд${doc&&!off?` · ирсэн <b>${came}</b>`:""}</div></div>
+        ${off?`<span class="chip warn">Хичээл орохгүй${off.note?": "+esc(off.note):""}</span>`:CONFIG.trackAttendance?`<button class="btn sm ${doc&&came?"ghost":""}" data-att="${esc(c.id)}">${doc&&came?"Ирц засах":"Ирц бүртгэх"}</button>`:""}</div>`; }).join("")}</div>`
+      :`<div class="empty">Өнөөдөр хичээлтэй анги алга.${CONFIG.trackAttendance?` <a href="#att">Ирц бүртгэх</a>`:""}</div>`}
+    ${tmr.length?`<p class="small muted" style="margin:8px 0 0">Маргааш: ${tmr.map(c=>esc(c.days[WK[(dn+1)%7]])+" "+esc(c.name)).join(" · ")}</p>`:""}
+    <h3 style="margin:20px 0 8px">Анхаарах зүйлс</h3>
+    <div class="grid stats">
+      ${CONFIG.trackAttendance?`<a class="panel stat tdt" href="#att"><b>${doc?present.size:"—"}</b><span>Өнөөдөр ирсэн${doc?"":" (бүртгээгүй)"}</span></a>`:""}
+      ${CONFIG.trackPayments?tile("tdPay","#pay",`${Number(mo.slice(5))}-р сарын төлбөр төлөөгүй`):""}
+      <a class="panel stat tdt" href="#athletes"><b>${pending.length}</b><span>Шинэ бүртгэл (зөвшөөрөх)</span></a>
+      ${tile("tdNote","#athletes","Тамирчдын шинэ тэмдэглэл")}
+      ${tile("tdFight","#fight","Шалгаагүй тулааны шинжилгээ")}
+    </div>
+    <div id="tdUnpaid"></div><div id="tdDaily"></div>
+    ${away.length?`<h3 style="margin:20px 0 6px">14 хоног ирээгүй <span class="chip warn">${away.length}</span></h3><div class="list">${away.slice(0,12).map(a=>`<a class="item" href="#athlete/${esc(a.id)}/overview" style="text-decoration:none;color:inherit"><div><h3>${esc(a.name)}</h3><div class="small muted">${last[a.id]?"Сүүлд ирсэн: "+last[a.id]:"Ирц бүртгэгдээгүй"}${a.phone?" · утас "+esc(a.phone):""}</div></div></a>`).join("")}</div>${away.length>12?`<p class="small muted">…өөр ${away.length-12}</p>`:""}`:""}
+    <h3 style="margin:20px 0 8px">Түргэн үйлдэл</h3>
+    <div class="cta"><a class="btn sm" href="#news">Мэдэгдэл илгээх</a><a class="btn sm ghost" href="#athletes">Гишүүд</a><a class="btn sm ghost" href="#classes">Анги</a><a class="btn sm ghost" href="#report">Тайлан</a><a class="btn sm ghost" href="#exams">Бүсний шалгалт</a></div>
+  </section>`;
+  app.querySelectorAll("[data-att]").forEach(b=>b.onclick=()=>{ sessionStorage.setItem("attDate",d); sessionStorage.setItem("attDiv",b.dataset.att); location.hash="#att"; });
+  const put=(id,v,warn)=>{ const e=$("#"+id); if(e){ e.querySelector("b").textContent=v; if(warn&&v) e.classList.add("hot"); } };
+  if(CONFIG.trackPayments) Promise.all(ath.map(async a=>[a, await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null)])).then(R=>{
+    const un=R.filter(([a,p])=>{ const exp=p?.expected??monthFee(a,cls); return exp>0&&payStatus(p?{...p,expected:exp}:null)[0]!=="Төлсөн"; });
+    put("tdPay",un.length,true); const box=$("#tdUnpaid");
+    if(box&&un.length) box.innerHTML=`<p class="small muted" style="margin:8px 0 0">Төлөөгүй: ${un.slice(0,10).map(([a])=>esc(a.name)).join(", ")}${un.length>10?` …өөр ${un.length-10}`:""}. <a href="#pay" id="tdPayGo">Төлбөр рүү</a></p>`;
+    const g=$("#tdPayGo"); if(g) g.onclick=()=>sessionStorage.setItem("payFilt","Төлөөгүй"); }).catch(()=>put("tdPay","—"));
+  // Өдөр тутмын мэдээлэл (өглөөний зүрхний цохилт эсвэл жин) бөглөөгүй тамирчид: зөвхөн өөрөө нэвтэрдэг тамирчид
+  const self=ath.filter(a=>a.email||a.regBy==="self"), days=[0,1,2].map(i=>new Date(Date.now()-i*864e5).toISOString().slice(0,10));
+  Promise.all(self.map(async a=>{ const [h,wl]=await Promise.all([Promise.all(days.map(x=>store.get(`athletes/${a.id}/hr/${x}`).catch(()=>null))), store.list(`athletes/${a.id}/weights`).catch(()=>[])]);
+    const ok=days.map((x,i)=>!!h[i]||wl.some(z=>z.date===x)); let miss=0; while(miss<3&&!ok[miss]) miss++; return {a,miss}; })).then(R=>{
+    const M=R.filter(r=>r.miss).sort((x,y)=>y.miss-x.miss), box=$("#tdDaily"); if(!box||!self.length) return;
+    box.innerHTML=`<h3 style="margin:20px 0 6px">Өнөөдрийн мэдээллээ бөглөөгүй ${M.length?`<span class="chip warn">${M.length}</span>`:`<span class="chip ok">Бүгд бөглөсөн</span>`}</h3>
+      <p class="small muted" style="margin:0 0 6px">Өглөөний зүрхний цохилт эсвэл жингээ оруулаагүй тамирчид (өөрөө нэвтэрдэг ${self.length} тамирчнаас).</p>
+      ${M.length?`<div class="list">${M.map(r=>`<a class="item" href="#athlete/${esc(r.a.id)}/overview" style="text-decoration:none;color:inherit"><div><h3>${esc(r.a.name)} ${r.miss>=3?`<span class="chip bad">3+ өдөр</span>`:r.miss===2?`<span class="chip warn">2 өдөр</span>`:""}</h3>${r.a.phone?`<div class="small muted">утас ${esc(r.a.phone)}</div>`:""}</div></a>`).join("")}</div>
+      <div class="cta" style="margin-top:8px"><button class="btn sm ghost" id="tdCopy">Нэрсийг хуулах (сануулга илгээх)</button></div>`:""}`;
+    const c=$("#tdCopy"); if(c) c.onclick=async()=>{ try{ await navigator.clipboard.writeText(`Өнөөдрийн мэдээллээ (өглөөний зүрхний цохилт, жин) бөглөөгүй байна: ${M.map(r=>r.a.name).join(", ")}. Сайтад ороод бөглөөрэй.`); toast("Хуулагдлаа"); }catch(e){ toast("Хуулж чадсангүй"); } }; }).catch(()=>{});
+  Promise.all(ath.map(a=>store.list(`athletes/${a.id}/notes`).catch(()=>[]))).then(R=>put("tdNote",R.flat().filter(n=>!n.seen).length,true)).catch(()=>put("tdNote","—"));
+  Promise.all(ath.map(a=>store.list(`athletes/${a.id}/matches`).catch(()=>[]))).then(R=>put("tdFight",R.flat().filter(t=>!t.checked).length,true)).catch(()=>put("tdFight","—"));
+}
+
+/* ---------------- САРЫН ТАЙЛАН (эцэг эхэд) ---------------- */
+async function monthReportText(id, a, mo){
+  const [att, pay, w, ex, t, res, cls, lb]=await Promise.all([CONFIG.trackAttendance?store.list("attendance").catch(()=>null):null, CONFIG.trackPayments?store.get(`athletes/${id}/payments/${mo}`).catch(()=>null):null,
+    store.list(`athletes/${id}/weights`).catch(()=>[]), store.list(`athletes/${id}/exams`).catch(()=>[]), store.list(`athletes/${id}/matches`).catch(()=>[]), store.list(`athletes/${id}/results`).catch(()=>[]),
+    store.list("classes").catch(()=>[]), getLeaderboard(mo).catch(()=>null)]);
+  const inM=x=>String(x.date||x.id||"").startsWith(mo), WK=["sun","mon","tue","wed","thu","fri","sat"];
+  const my=cls.filter(c=>(c.members||[]).includes(id)&&classStatus(c)[0]!=="done"), L=[];
+  L.push(`${a.name} — ${mo.slice(0,4)} оны ${Number(mo.slice(5))}-р сарын тайлан`, "Алдар Таеквондо Клуб", "");
+  L.push(`Бүс: ${a.belt||"Цагаан"}${my.length?" · Анги: "+my.map(c=>c.name).join(", "):""}`);
+  if(att){ const M=att.filter(x=>x.id.startsWith(mo)), S1=my.length?M.filter(x=>my.some(c=>c.days?.[WK[new Date(x.id+"T12:00").getDay()]])):M, S0=S1.length?S1:M, came=M.filter(x=>(x.present||[]).includes(id)).length, tot=Math.max(S0.length,came);
+    L.push(M.length?`Ирц: ${tot} бэлтгэлээс ${came} удаа ирсэн (${Math.round(came/Math.max(1,tot)*100)}%)`:"Ирц: энэ сард бүртгэл алга"); }
+  if(CONFIG.trackPayments){ const st=payStatus(pay), amt=S.role==="coach"||!CONFIG.hidePrices; L.push(`Төлбөр: ${st[0]}${amt&&pay&&+pay.amount?` (${fmt(+pay.amount)}₮)`:""}`); }
+  const W=w.filter(inM).sort((x,y)=>String(x.date).localeCompare(String(y.date)));
+  if(W.length){ const df=+W[W.length-1].weight-+W[0].weight; L.push(`Жин: ${W[W.length-1].weight} кг${W.length>1?` (сарын эхэнд ${W[0].weight} кг, ${df>0?"+":""}${df.toFixed(1)} кг)`:""}`); }
+  const pts=(lb?.rows||[]).find(r=>r.id===id)?.total; if(pts) L.push(`Алдар түвшний оноо: энэ сард ${pts}`);
+  const E=ex.filter(inM); if(E.length){ L.push("", "Бүсний шалгалт:"); E.forEach(e=>L.push(`• ${e.date}: ${e.toBelt||""} — ${e.pass?"тэнцсэн":"тэнцээгүй"}${e.total!=null?`, ${e.total}${e.max?"/"+e.max:""} оноо`:""}`)); }
+  const T=t.filter(inM), R=res.filter(inM);
+  if(T.length||R.length){ L.push("", "Тэмцээн:"); const G={}; T.forEach(x=>{ const k=x.competition||"Тэмцээн"; (G[k]=G[k]||[]).push(x); });
+    [...new Set([...Object.keys(G),...R.map(r=>r.competition)])].forEach(k=>{ const g=G[k]||[], wn=g.filter(x=>x.result==="Ялсан").length, r=R.find(z=>z.competition===k);
+      L.push(`• ${k}${g.length?`: ${g.length} тулаан, ${wn} ялалт, ${g.length-wn} ялагдал`:""}${r?.place?` — ${r.place}${/медаль|байр/.test(r.place)?"":" медаль"}`:""}`); }); }
+  const N=T.filter(x=>x.coachNote); if(N.length){ L.push("", "Багшийн санал:"); N.forEach(x=>L.push(`• ${x.coachNote}`)); }
+  L.push("", `Багш: ${CONFIG.coachName||"Х.Билгүүн"}`);
+  return L.join("\n");
+}
+function monthReportPanel(el, id, a, open){
+  const now=new Date(), mons=[0,1,2,3,4,5].map(i=>{ const x=new Date(Date.UTC(now.getFullYear(),now.getMonth()-i,15)); return x.toISOString().slice(0,7); });
+  const box=document.createElement("details"); box.className="panel rep noprint"; box.style.marginBottom="14px"; if(open) box.open=true;
+  box.innerHTML=`<summary><b>Сарын тайлан${S.role==="coach"?" (эцэг эхэд илгээх)":""}</b></summary>
+    <div class="cta" style="margin:8px 0"><select id="mrM" style="width:auto">${mons.map(m=>`<option value="${m}">${m.slice(0,4)} оны ${Number(m.slice(5))}-р сар</option>`).join("")}</select></div>
+    <pre class="reptxt" id="mrT">…</pre><div class="cta"><button class="btn sm" id="mrC">Хуулах</button><button class="btn sm ghost" id="mrP">Хэвлэх / PDF</button></div>`;
+  el.prepend(box);
+  let txt="", loaded=false; const load=async()=>{ loaded=true; box.querySelector("#mrT").textContent="Бэлтгэж байна…"; try{ txt=await monthReportText(id,a,box.querySelector("#mrM").value); }catch(e){ txt="Тайлан гаргаж чадсангүй."; } box.querySelector("#mrT").textContent=txt; };
+  box.querySelector("#mrM").onchange=load; if(open) load(); else box.addEventListener("toggle",()=>{ if(box.open&&!loaded) load(); });
+  box.querySelector("#mrC").onclick=async()=>{ try{ await navigator.clipboard.writeText(txt); toast("Хуулагдлаа: Messenger-т буулгаж илгээнэ үү"); }catch(e){ toast("Хуулж чадсангүй"); } };
+  box.querySelector("#mrP").onclick=()=>{ const w=window.open("","_blank"); if(!w) return toast("Хэвлэх цонх нээгдсэнгүй"); w.document.write(`<meta charset="utf-8"><title>${esc(a.name)} — сарын тайлан</title><pre style="font:15px/1.6 system-ui;white-space:pre-wrap;max-width:680px;margin:32px auto">${esc(txt)}</pre>`); w.document.close(); w.print(); };
 }
 
 /* ---------------- PAYMENTS (төлбөр) ---------------- */
