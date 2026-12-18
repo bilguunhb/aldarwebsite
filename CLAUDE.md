@@ -56,6 +56,10 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 - Owner's open need (2026-12-18): attendance when he is away, and parents knowing attendance without calling. Proposed, not built: QR self check-in in the hall (new self-writable collection + rules) and/or an assistant coach (`coaches/{email}` can only be added in the Firebase console).
 - `firestore.rules`: attendance read now also `isActiveParent()` (needed for the parent report's attendance line). **Not yet published in the Firebase console** (owner's PC was offline); until then the parent report simply omits attendance.
 
+### Туузны шалгалт (2026-12-18)
+- Coach awards the stripe on the spot: `#exams` → "Туузны шалгалт (тууз өгөх)" list (belt tabs), or the athlete's Бүсний шалгалт tab. Stored on the athlete doc: `stripes:[{c:<next belt>,from:<current belt>,date,by}]` (`stripeNext`, `setStripe`, `stripeStatus`). Having the stripe for the next belt = eligible for that belt exam; shown to the athlete (exams tab) and the parent (kid overview).
+- `firestore.rules`: athlete self-update may not change `stripes` (in repo, **not yet published**).
+
 ### Other features already live
 Exam result delete buttons; "Алдар түвшин" yearly points levels (0/30/80/160/280/450, reset on 1 January) and monthly leaderboard; YouTube event tagging, match report (scoreboard, timeline linked to the video, body map); "Сургалт" page (`courses/{c}/lessons/{l}`, YouTube lessons in sets, athletes mark lessons as seen in `athletes/{id}/meta/learn`).
 

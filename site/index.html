@@ -1175,7 +1175,7 @@ async function tabParentOverview(ctx){
       ${last.sections?.length?simpleBars(last.sections.map(s=>[esc(s.name),s.max?s.v/s.max*100:s.v,`${s.v}/${s.max}`])):simpleBars(CONFIG.examItems.filter(i=>last.items?.[i.k]!=null).map(i=>[i.label,last.items[i.k],`${last.items[i.k]}/${i.max}`]))}`:`<p class="small muted">Шалгалт өгөөгүй байна.</p>`}</div>
   </div>
   ${next?`<section class="sec" style="margin-top:20px"><h3>Дараагийн шалгалтад бэлтгэх: ${beltChip(next.from)} → ${beltChip(next.to)}</h3>
-    <p class="small muted">Гэртээ хүүхэдтэйгээ хамт давтахад зориулав.</p>
+    ${stripeStatus(a)}<p class="small muted">Гэртээ хүүхэдтэйгээ хамт давтахад зориулав.</p>
     <div class="grid">
       ${stripe?`<div class="panel"><h3>${esc(stripe.c)} тууз — ${esc(stripe.t)}</h3><p class="small muted" style="margin:0">Бүсний шалгалтын өмнө туузны шалгалт өгнө.</p><ul class="small tick">${stripe.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
       ${next.tech?`<div class="panel"><h3>Үндсэн техник</h3><ul class="small tick">${next.tech.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
@@ -2315,12 +2315,14 @@ function bindExamForm(form, id, after){
 async function tabExams(ctx){
   const {id,a,el}=ctx;
   const list=(await store.list(`athletes/${id}/exams`)).sort(byDate);
-  el.innerHTML=`
+  el.innerHTML=`${stripeStatus(a)}
+  ${S.role==="coach"&&stripeNext(a).next?`<div class="cta" style="margin:0 0 12px"><button class="btn sm ${stripeNext(a).has?"ghost":""}" id="strOne">${stripeNext(a).has?"Туузыг буцаах":stripeNext(a).next.to+" тууз өгөх (туузны шалгалтад тэнцсэн)"}</button></div>`:""}
   ${S.role==="coach"?`<details class="add" ${list.length?"":"open"}><summary>Шалгалтын дүн оруулах</summary>${examForm(a)}</details>`:""}
   ${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Огноо</th><th>Бүс</th>${CONFIG.examItems.map(i=>`<th class="num">${esc(i.label)}</th>`).join("")}<th class="num">Нийт</th><th>Дүн</th>${S.role==="coach"?"<th></th>":""}</tr></thead><tbody>
     ${list.map(x=>`<tr><td>${esc(x.date)}</td><td>${beltChip(x.toBelt)}</td>${x.sections?.length?`<td colspan="${CONFIG.examItems.length}" class="small">${x.sections.map(s=>`${esc(s.name)} <b>${s.v}</b>/${s.max}`).join(" · ")}</td>`:CONFIG.examItems.map(i=>`<td class="num">${x.items?.[i.k]??"—"}</td>`).join("")}<td class="num"><b>${x.total}</b>${x.max?`<span class="muted">/${x.max}</span>`:""}</td><td><span class="chip ${x.pass?"ok":"bad"}">${x.pass?"Тэнцсэн":"Тэнцээгүй"}</span></td>${S.role==="coach"?`<td><button class="btn link sm" data-dx="${esc(x.id)}" style="color:var(--red)">Устгах</button></td>`:""}</tr>`).join("")}
   </tbody></table></div>`:`<div class="empty">Бүсний шалгалтын дүн алга.</div>`}`;
   if(S.role==="coach") bindExamForm($("#ef"), id, ctx.refresh);
+  const so=$("#strOne"); if(so) so.onclick=async()=>{ const on=!stripeNext(a).has; a.id=a.id||id; await setStripe(a,on); toast(on?"Тууз өглөө — бүсний шалгалтад орох эрхтэй":"Туузыг буцаалаа"); ctx.refresh(); };
   el.querySelectorAll("[data-dx]").forEach(b=>b.onclick=async()=>{ const x=list.find(e=>e.id===b.dataset.dx);
     if(!confirm(`${x.date} өдрийн ${x.toBelt} бүсний шалгалтын дүнг устгах уу?`)) return;
     await store.del(`athletes/${id}/exams/${x.id}`); toast("Устгалаа"); ctx.refresh(); });
@@ -2398,6 +2400,16 @@ async function viewResearch(app){
 }
 
 /* ---------------- EXAMS overview (coach) ---------------- */
+// Туузны шалгалт: багш тэнцсэн хүүхдэд шууд тууз өгнө (athletes/{id}.stripes), тууз авсан хүн бүсний шалгалтад орох эрхтэй
+function stripeNext(a){ const H=CONFIG.handbook, from=a.belt||"Цагаан", next=H.exams.find(e=>e.from===from), st=next&&H.stripes.find(x=>x.c===next.to);
+  return {from, next, st, has:next?(a.stripes||[]).find(x=>x.c===next.to&&x.from===from):null}; }
+function stripeStatus(a){ const N=stripeNext(a); if(!N.next) return "";
+  return N.has?`<div class="alert ok" style="margin:0 0 12px"><b>✓ ${esc(N.next.to)} тууз авсан</b> (${esc(N.has.date)}). ${beltChip(N.next.to)} бүсний шалгалтад орох эрхтэй.</div>`
+    :`<div class="alert warn" style="margin:0 0 12px"><b>${esc(N.next.to)} тууз аваагүй байна.</b> Туузны шалгалтад тэнцсэний дараа ${esc(N.next.to)} бүсний шалгалтад орох эрхтэй болно.</div>`; }
+async function setStripe(a, on){ const N=stripeNext(a); if(!N.next) return;
+  const rest=(a.stripes||[]).filter(x=>!(x.c===N.next.to&&x.from===N.from));
+  a.stripes=on?[...rest,{c:N.next.to,from:N.from,date:today(),by:S.user?.email||""}]:rest;
+  await store.set("athletes/"+a.id,{stripes:a.stripes}); }
 async function viewExamsAll(app){
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
   const ath=(await store.list("athletes")).filter(a=>a.status!=="pending").sort((a,b)=>(a.name||"").localeCompare(b.name||"","mn"));
@@ -2410,6 +2422,11 @@ async function viewExamsAll(app){
       <em>Нээх ›</em>
     </a>
     <p class="small muted" style="margin:-4px 0 18px">Шалгалтын өдөр зөөврийн компьютер эсвэл таблет дээр нээхэд дүнгийн хүснэгт өргөн харагдана. <a href="${esc(CONFIG.beltExamAppUrl)}" target="_blank" rel="noopener">Шинэ цонхонд нээх</a></p>
+    <details class="add" id="strBox" ${sessionStorage.getItem("strOpen")?"open":""}><summary>Туузны шалгалт (тууз өгөх)</summary>
+      <p class="small muted" style="margin:6px 0 10px">Туузны шалгалтад тэнцсэн хүүхдийн "Тууз өгөх" товчийг дарна. Тууз авсан хүүхэд дараагийн бүсний шалгалтад орох эрхтэй болж, эцэг эхэд нь харагдана.</p>
+      <nav class="tabs" id="strT">${["Бүгд",...CONFIG.belts.filter(b=>ath.some(a=>(a.belt||"Цагаан")===b&&stripeNext(a).next))].map((b,i)=>`<a href="#exams" data-b="${esc(b)}" class="${i?"":"on"}">${esc(b)}</a>`).join("")}</nav>
+      <div class="list" id="strL">${ath.filter(a=>stripeNext(a).next).map(a=>{ const N=stripeNext(a); return `<div class="item" data-belt="${esc(N.from)}" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 160px"><h3>${esc(a.name)} ${beltChip(a.belt)}</h3><div class="small muted">${esc(N.next.to)} тууз${N.st?" — "+esc(N.st.t):""}${N.has?` · авсан ${esc(N.has.date)}`:""}</div></div>
+        ${N.has?`<span class="chip ok">✓ Эрхтэй</span><button class="btn sm ghost" data-str="${esc(a.id)}" data-on="0">Буцаах</button>`:`<button class="btn sm" data-str="${esc(a.id)}" data-on="1">Тууз өгөх</button>`}</div>`; }).join("")}</div></details>
     <details class="add"><summary>Дүн оруулах</summary>
       <label class="l" style="max-width:360px;margin-bottom:12px">Тамирчин<select id="pick"><option value="">Сонгох</option>${ath.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.belt||"Цагаан")})</option>`).join("")}</select></label>
       <div id="exf"></div>
@@ -2422,6 +2439,11 @@ async function viewExamsAll(app){
     await store.del(`athletes/${aid}/exams/${xid}`); toast("Устгалаа"); viewExamsAll(app); });
   $("#pick").onchange=e=>{ const a=ath.find(x=>x.id===e.target.value); $("#exf").innerHTML=a?examForm(a):""; if(a) bindExamForm($("#ef"),a.id,()=>viewExamsAll(app)); };
   document.querySelectorAll("tr.click").forEach(r=>r.onclick=()=>location.hash=`#athlete/${r.dataset.id}/exams`);
+  $("#strBox").addEventListener("toggle",()=>{ $("#strBox").open?sessionStorage.setItem("strOpen","1"):sessionStorage.removeItem("strOpen"); });
+  app.querySelectorAll("#strT a").forEach(x=>x.onclick=e=>{ e.preventDefault(); app.querySelectorAll("#strT a").forEach(y=>y.classList.toggle("on",y===x)); app.querySelectorAll("#strL .item").forEach(r=>r.style.display=x.dataset.b==="Бүгд"||r.dataset.belt===x.dataset.b?"":"none"); });
+  app.querySelectorAll("[data-str]").forEach(b=>b.onclick=async()=>{ const a=ath.find(z=>z.id===b.dataset.str), on=b.dataset.on==="1";
+    if(!on&&!confirm(`${a.name}-н туузыг буцаах уу?`)) return;
+    await setStripe(a,on); toast(on?`${a.name}: ${stripeNext(a).next.to} тууз өглөө — бүсний шалгалтад орох эрхтэй`:"Туузыг буцаалаа"); viewExamsAll(app); });
 }
 
 /* ---------------- COMPETITIONS ---------------- */
