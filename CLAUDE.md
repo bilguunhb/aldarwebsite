@@ -52,6 +52,8 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 ### Coach "Өнөөдөр" + monthly report (2026-12-18)
 - `#today` (`viewToday`) is the coach's landing page (`homeHash`): today's classes with "Ирц бүртгэх", tiles (present today, unpaid this month, pending registrations, unread notes, unchecked analyses), "14 хоног ирээгүй", and "Өнөөдрийн мэдээллээ бөглөөгүй" = self-login athletes (`email` or `regBy:"self"`) with no `hr/{date}` and no weight for today (shows 2 / 3+ day streaks, copy-names button). Athletes see a reminder banner on their overview. Owner asked for point deduction too: NOT built yet (waiting for his decision on how many points).
 - `monthReportPanel/monthReportText`: "Сарын тайлан" for parents (kid overview, open) and coach (athlete overview): attendance, payment status, weight, level points, exams, competitions, coach notes; copy / print.
+- `attCalPanel(el,id)`: month attendance calendar on the athlete overview (coach, athlete) and the parent's kid overview (parent needs the rules change below).
+- Owner's open need (2026-12-18): attendance when he is away, and parents knowing attendance without calling. Proposed, not built: QR self check-in in the hall (new self-writable collection + rules) and/or an assistant coach (`coaches/{email}` can only be added in the Firebase console).
 - `firestore.rules`: attendance read now also `isActiveParent()` (needed for the parent report's attendance line). **Not yet published in the Firebase console** (owner's PC was offline); until then the parent report simply omits attendance.
 
 ### Other features already live

@@ -225,6 +225,10 @@ a.item.comp.sum{background:#0F1E45;color:#fff;border-color:#0F1E45}a.item.comp.s
 .bar .track{height:12px;background:#E6E9F0;border-radius:6px;overflow:hidden}
 .bar .fill{height:100%;background:var(--navy2)}
 .bar .fill.neg{background:var(--red)}
+body.app:not(.home) .reptxt{background:#12140F;color:var(--ink);border:1px solid var(--line)}
+.attcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}.attcal u{text-decoration:none;font-size:.72rem;color:var(--muted)}
+.attcal i{font-style:normal;font-size:.82rem;padding:7px 0;border-radius:8px;background:rgba(127,127,127,.1)}.attcal i:empty{background:none}
+.attcal i.in{background:#1F9D55;color:#fff;font-weight:700}.attcal i.out{background:#C8102E;color:#fff}.attcal i.td{outline:2px solid var(--ink)}
 .tdt{text-decoration:none;color:inherit;display:block}.tdt b,.tdt span{display:block}.tdt.hot b{color:var(--red)}body.app:not(.home) .tdt.hot b{color:#FF6B6B}
 .bar.wl{grid-template-columns:minmax(130px,190px) 1fr}.bar.wl small{display:block;font-size:.74rem;color:var(--muted);font-weight:500}
 body.app:not(.home) .bar .fill:not(.neg):not(.coachf){background:var(--lime)}
@@ -1180,7 +1184,7 @@ async function tabParentOverview(ctx){
       <div class="panel"><h3>Шалгалтад орох шаардлага</h3><ul class="small tick">${H.examReq.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
     </div></section>`:""}
   <section class="sec"><h3>Багшийн санал</h3>${notes.length?`<div class="list">${notes.map(m=>`<div class="item" style="display:block"><div class="small muted">${esc(m.date)}, ${esc(m.competition)}${m.opponent?" — "+esc(m.opponent):""}</div><p style="margin:6px 0 0">${esc(m.coachNote)}</p></div>`).join("")}</div>`:`<div class="empty">Багшийн санал хараахан алга.</div>`}</section>`;
-  monthReportPanel(el,id,a,true);
+  monthReportPanel(el,id,a,true); attCalPanel(el,id);
 }
 function viewParentFees(app){
   const P=CONFIG.pricing, PF=CONFIG.parentFees, c=P.classes.find(x=>!x.hidden), H=CONFIG.handbook;
@@ -1424,6 +1428,7 @@ async function tabOverview({id,a,el}){
     ${pays.slice(0,6).map(p=>{const s2=payStatus(p); return `<tr><td>${esc(p.id)}</td>${amtOK?`<td class="num">${fmt(+p.amount||0)}₮ / ${fmt(+p.expected||0)}₮</td>`:""}<td><span class="chip ${s2[1]}">${s2[0]}</span></td></tr>`;}).join("")}</tbody></table></div></section>`:""}
   <section class="sec" style="margin-top:22px"><h3>Сүүлийн сэтгэлзүйн дүн</h3>${lastM?mentalBars(lastM.scores)+`<p class="small muted">${esc(lastM.date)}, ${esc(lastM.context)}</p>`:`<div class="empty">Асуулга бөглөөгүй байна.</div>`}</section>`;
   if(S.role==="coach") monthReportPanel(el,id,a,false);
+  await attCalPanel(el,id);
   if(S.role==="athlete"){ const d0=today(), hr=await store.get(`athletes/${id}/hr/${d0}`).catch(()=>null);
     if(!hr&&!w.some(x=>x.date===d0)) el.insertAdjacentHTML("afterbegin",`<div class="alert warn" style="margin-bottom:12px"><b>Өнөөдрийн мэдээллээ бөглөөгүй байна.</b> Өглөөний зүрхний цохилт, жингээ оруулаарай — багш өдөр бүр хардаг. <a href="#me/weights">Жин</a> · <a href="#me/matches" id="goHr">Зүрхний цохилт</a></div>`); }
 }
@@ -2775,6 +2780,23 @@ async function monthReportText(id, a, mo){
   const N=T.filter(x=>x.coachNote); if(N.length){ L.push("", "Багшийн санал:"); N.forEach(x=>L.push(`• ${x.coachNote}`)); }
   L.push("", `Багш: ${CONFIG.coachName||"Х.Билгүүн"}`);
   return L.join("\n");
+}
+// Ирцийн календарь: эцэг эх, тамирчин, багш харна (ногоон = ирсэн, улаан = тасалсан)
+async function attCalPanel(el, id){
+  if(!CONFIG.trackAttendance) return;
+  const att=await store.list("attendance").catch(()=>null); if(!att) return;
+  const cls=await store.list("classes").catch(()=>[]), my=cls.filter(c=>(c.members||[]).includes(id)), WK=["sun","mon","tue","wed","thu","fri","sat"];
+  const box=document.createElement("div"); box.className="panel"; box.style.marginBottom="14px"; let mo=today().slice(0,7);
+  const draw=()=>{ const [Y,M]=mo.split("-").map(Number), n=new Date(Y,M,0).getDate(), first=(new Date(Y,M-1,1).getDay()+6)%7; let came=0, miss=0;
+    const cells=[...Array(first).fill(`<i></i>`),...Array.from({length:n},(_,i)=>{ const d=`${mo}-${String(i+1).padStart(2,"0")}`, doc=att.find(x=>x.id===d), wk=WK[new Date(d+"T12:00").getDay()];
+      const st=doc?((doc.present||[]).includes(id)?"in":(!my.length||my.some(c=>c.days?.[wk]))?"out":""):""; if(st==="in") came++; if(st==="out") miss++;
+      return `<i class="${st}${d===today()?" td":""}">${i+1}</i>`; })].join("");
+    const prev=new Date(Date.UTC(Y,M-2,15)).toISOString().slice(0,7), next=new Date(Date.UTC(Y,M,15)).toISOString().slice(0,7);
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Ирц: ${Y} оны ${M}-р сар</h3><span class="noprint"><button class="btn sm ghost" data-m="${prev}">‹</button> <button class="btn sm ghost" data-m="${next}" ${next>today().slice(0,7)?"disabled":""}>›</button></span></div>
+      <div class="attcal"><u>Да</u><u>Мя</u><u>Лх</u><u>Пү</u><u>Ба</u><u>Бя</u><u>Ня</u>${cells}</div>
+      <p class="small muted" style="margin:6px 0 0"><b style="color:var(--ok)">●</b> Ирсэн ${came} · <b style="color:var(--red)">●</b> Тасалсан ${miss}${came+miss?` · ${Math.round(came/(came+miss)*100)}%`:""}</p>`;
+    box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ mo=b.dataset.m; draw(); }); };
+  draw(); el.prepend(box);
 }
 function monthReportPanel(el, id, a, open){
   const now=new Date(), mons=[0,1,2,3,4,5].map(i=>{ const x=new Date(Date.UTC(now.getFullYear(),now.getMonth()-i,15)); return x.toISOString().slice(0,7); });
