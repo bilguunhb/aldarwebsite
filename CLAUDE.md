@@ -43,6 +43,12 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 - Mental questionnaire (`mental`) has context from MCTX ("Бэлтгэлийн үе", "Тэмцээний өмнө", "N-р тулааны дараа", "Тэмцээний дараа"), competition, compKey.
 - Heart rate (`hr/{YYYY-MM-DD}`): morning, pre, post, post1 (1 min after), note; 7-measurement morning baseline, warning at +7 bpm.
 
+### Analysis upgrade (2026-12-18)
+- Tagger: new event fields `kt` (kick type, list `KICK`: dollyo, cut, dwit, spin, naeryo, other), `leg`/`side` now also for the opponent, gam-jeom buttons with reason `gr` (keys of `GJ`, fills `gjWhy` automatically), ⏪/⏯/⏩ video buttons, "Энгийн/Дэлгэрэнгүй горим" (localStorage `tagAdv`).
+- Metrics: `styleStats` adds efficiency (hit/attempts) overall, per kick type and per distance, opponent kicks/legs, gam-jeom reasons; `situStats(ev)` = points while leading / tied / trailing (per round running score). Shown by `stylePanel`, advice in `styleInsights`.
+- Coach `#fight`: "Тамирчдыг харьцуулах" (`cmpRows`), "Өрсөлдөгчийн тагнуул" (`scoutPanel`, uses `flipEv`), "PDF / Хэвлэх" buttons (`[data-print]`, print CSS also for the dark app theme).
+- `simpleBars`: long labels go under the title (`.bar.wl`).
+
 ### Other features already live
 Exam result delete buttons; "Алдар түвшин" yearly points levels (0/30/80/160/280/450, reset on 1 January) and monthly leaderboard; YouTube event tagging, match report (scoreboard, timeline linked to the video, body map); "Сургалт" page (`courses/{c}/lessons/{l}`, YouTube lessons in sets, athletes mark lessons as seen in `athletes/{id}/meta/learn`).
 
