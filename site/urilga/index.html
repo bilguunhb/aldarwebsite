@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Урилга · 2027 оныг угтах шинэ жилийн цэнгүүн</title>
+<meta name="description" content="Монголын Таеквондогийн Холбоо таныг 2027 оныг угтах шинэ жилийн цэнгүүнд урьж байна. 12 сарын 25, 18:00, Сөүл ресторан.">
+<meta property="og:title" content="Урилга · Шинэ жилийн цэнгүүн">
+<meta property="og:description" content="12 сарын 25, 18:00 · Сөүл ресторан. Ирэх эсэхээ хариулна уу.">
+<meta property="og:image" content="https://www.aldartkd.mn/urilga_poster.jpg">
+<meta name="theme-color" content="#0b1630">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans:wght@400;600;700&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
+<style>
+:root{--navy:#0b1630;--navy2:#13244a;--gold:#e9c46a;--red:#c8102e;--cream:#f6efe2;--mut:#a9b3c9}
+*{box-sizing:border-box}html,body{margin:0;background:var(--navy);color:var(--cream);font-family:'Noto Sans',system-ui,sans-serif}
+body{background:radial-gradient(120% 60% at 50% 0%,#1d3466 0%,var(--navy) 60%) fixed}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px 60px}
+.vid{position:relative;margin:0 -18px;aspect-ratio:9/16;max-height:88vh;background:#000;overflow:hidden}
+.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.snd{position:absolute;right:14px;bottom:14px;border:0;border-radius:999px;padding:10px 14px;background:rgba(0,0,0,.55);color:#fff;font:600 14px 'Noto Sans';backdrop-filter:blur(6px)}
+.hi{margin:26px 0 4px;font:600 17px 'Noto Sans';color:var(--gold);text-align:center}
+h1{font:700 34px/1.12 'Oswald',sans-serif;letter-spacing:.5px;text-align:center;margin:8px 0 14px;text-transform:uppercase}
+h1 span{color:var(--gold)}
+.lead{text-align:center;font-size:16px;line-height:1.65;color:#e6dfd1;margin:0 0 22px}
+.lead b{color:#fff}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(233,196,106,.28);border-radius:18px;padding:6px 18px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.row:last-child{border-bottom:0}
+.ic{width:42px;height:42px;flex:none;border-radius:12px;background:rgba(233,196,106,.14);display:grid;place-items:center;font-size:20px}
+.k{font-size:12px;letter-spacing:1.5px;color:var(--mut);text-transform:uppercase}
+.v{font:700 19px 'Oswald';letter-spacing:.3px}
+.map{margin-left:auto;text-decoration:none;color:var(--navy);background:var(--gold);font:700 13px 'Noto Sans';padding:9px 12px;border-radius:10px;white-space:nowrap}
+h2{font:700 24px 'Oswald';text-align:center;margin:34px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+.sub{text-align:center;color:var(--mut);font-size:14px;margin:0 0 16px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+input,select{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff;font:16px 'Noto Sans'}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.btn{border:0;border-radius:14px;padding:16px 10px;font:700 17px 'Noto Sans';cursor:pointer}
+.yes{background:var(--gold);color:var(--navy)}.no{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.btn[disabled]{opacity:.5}
+.msg{margin-top:14px;text-align:center;font-size:15px;min-height:22px}
+.done{text-align:center;padding:26px 10px}
+.done .big{font:700 30px 'Oswald';color:var(--gold);margin:6px 0}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin-top:40px}
+.adm table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.adm td,.adm th{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.p-y{background:#1f7a3f}.p-n{background:#6b2230}
+.stat{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.stat div{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;text-align:center}
+.stat b{display:block;font:700 26px 'Oswald';color:var(--gold)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="vid">
+    <video id="v" src="/urilga_video.mp4" poster="/urilga_poster.jpg" autoplay muted playsinline loop></video>
+    <button class="snd" id="snd">🔊 Дуутай үзэх</button>
+  </div>
+
+  <div id="main">
+    <p class="hi" id="hi">Эрхэм зочин танаа</p>
+    <h1>2027 оныг угтах<br><span>шинэ жилийн цэнгүүн</span></h1>
+    <p class="lead">Амжилт бүтээлээ дүгнэж, дурсамж бүхнээ хуваалцан,<br><b>эрхэм багш нараа</b> нэгэн үдшийг хамтдаа<br><b>өнгөрүүлэхийг урьж байна.</b></p>
+
+    <div class="card">
+      <div class="row"><div class="ic">📅</div><div><div class="k">Огноо</div><div class="v">2026.12.25 · Баасан</div></div></div>
+      <div class="row"><div class="ic">🕕</div><div><div class="k">Цаг</div><div class="v">18:00</div></div></div>
+      <div class="row"><div class="ic">📍</div><div><div class="k">Газар</div><div class="v">Сөүл ресторан</div></div>
+        <a class="map" href="https://maps.app.goo.gl/NdiZGY3Bg2aAFEwi9" target="_blank" rel="noopener">Газрын зураг</a></div>
+      <div class="row"><div class="ic">🥋</div><div><div class="k">Зохион байгуулагч</div><div class="v">Монголын Таеквондогийн Холбоо</div></div></div>
+    </div>
+
+    <div id="formBox">
+      <h2>Ирэх үү?</h2>
+      <p class="sub">Хариугаа 12 сарын 23-ны дотор өгнө үү</p>
+      <label for="nm">Таны нэр</label>
+      <input id="nm" autocomplete="name" placeholder="Жишээ нь: Б.Болд" maxlength="80">
+      <label for="ph">Утас</label>
+      <input id="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="9911 2233" maxlength="20">
+      <label for="cnt">Хэдүүлээ ирэх вэ?</label>
+      <select id="cnt"><option value="1">Ганцаараа</option><option value="2">Хоёулаа</option><option value="3">3 хүн</option><option value="4">4 хүн</option></select>
+      <div class="two">
+        <button class="btn yes" id="bYes">✅ Ирнэ</button>
+        <button class="btn no" id="bNo">Ирэх боломжгүй</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div id="doneBox" class="card done hidden">
+      <div style="font-size:42px" id="doneIc">🎉</div>
+      <div class="big" id="doneT">Баярлалаа!</div>
+      <div id="doneS">Таныг 12 сарын 25-нд 18:00 цагт хүлээж байна.</div>
+      <p><a href="#" id="again" style="color:var(--mut);font-size:13px">Хариугаа өөрчлөх</a></p>
+    </div>
+  </div>
+
+  <div id="adm" class="adm hidden">
+    <h2>Ирэх хүмүүс</h2>
+    <p class="sub" id="admMsg">Ачаалж байна…</p>
+    <div class="stat" id="stat"></div>
+    <table><thead><tr><th>Нэр</th><th>Утас</th><th>Тоо</th><th>Хариу</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+
+  <p class="foot">Монголын Таеквондогийн Холбоо · aldartkd.mn</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const P = new URLSearchParams(location.search);
+// sound toggle
+$("snd").onclick = () => { const v = $("v"); v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play(); } $("snd").textContent = v.muted ? "🔊 Дуутай үзэх" : "🔇 Дууг хаах"; };
+
+// personal greeting ?n=Нэр
+const nm = (P.get("n") || "").trim().slice(0, 60);
+if (nm) { $("hi").textContent = "Эрхэм " + nm + " танаа"; $("nm").value = nm; }
+
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyDOHEfSkHD8xdRxhPMviBbGAnOlH6zptsI",
+  authDomain: "aldar-taekwondo-club.firebaseapp.com",
+  projectId: "aldar-taekwondo-club",
+  storageBucket: "aldar-taekwondo-club.firebasestorage.app",
+  messagingSenderId: "219105183098",
+  appId: "1:219105183098:web:30b37a0381dd8ba357c2c3"
+});
+const db = getFirestore(app);
+const EVENT = "shinejil2027";
+
+const KEY = "rsvp-" + EVENT;
+function showDone(ans) {
+  $("formBox").classList.add("hidden"); $("doneBox").classList.remove("hidden");
+  if (ans === "no") { $("doneIc").textContent = "🙏"; $("doneT").textContent = "Хариу өгсөнд баярлалаа"; $("doneS").textContent = "Дараагийн удаа уулзъя. Шинэ оны мэнд хүргэе!"; }
+  else { $("doneIc").textContent = "🎉"; $("doneT").textContent = "Баярлалаа!"; $("doneS").textContent = "Таныг 12 сарын 25-нд 18:00 цагт Сөүл ресторанд хүлээж байна."; }
+}
+try { const prev = localStorage.getItem(KEY); if (prev) showDone(prev); } catch (e) {}
+$("again").onclick = e => { e.preventDefault(); $("doneBox").classList.add("hidden"); $("formBox").classList.remove("hidden"); };
+
+async function send(ans) {
+  const name = $("nm").value.trim(), phone = $("ph").value.trim();
+  if (name.length < 2) { $("msg").textContent = "Нэрээ бичнэ үү."; $("nm").focus(); return; }
+  $("bYes").disabled = $("bNo").disabled = true; $("msg").textContent = "Илгээж байна…";
+  try {
+    await addDoc(collection(db, "rsvp"), { event: EVENT, name, phone, count: ans === "yes" ? Number($("cnt").value) : 0, answer: ans, at: serverTimestamp(), ua: navigator.userAgent.slice(0, 120) });
+    try { localStorage.setItem(KEY, ans); } catch (e) {}
+    $("msg").textContent = ""; showDone(ans);
+  } catch (e) {
+    console.error(e); $("msg").textContent = "Илгээж чадсангүй. Дахин оролдоно уу.";
+  } finally { $("bYes").disabled = $("bNo").disabled = false; }
+}
+$("bYes").onclick = () => send("yes");
+$("bNo").onclick = () => send("no");
+
+// coach view: /urilga/?admin
+if (P.has("admin")) {
+  $("main").classList.add("hidden"); $("adm").classList.remove("hidden");
+  const auth = getAuth(app);
+  onAuthStateChanged(auth, u => {
+    if (!u) { $("admMsg").innerHTML = ""; const b = document.createElement("button"); b.className = "btn yes"; b.textContent = "Google-ээр нэвтрэх"; b.onclick = () => signInWithPopup(auth, new GoogleAuthProvider()); $("admMsg").appendChild(b); return; }
+    $("admMsg").textContent = u.email;
+    onSnapshot(query(collection(db, "rsvp"), orderBy("at", "desc")), s => {
+      const rows = s.docs.map(d => d.data()).filter(r => r.event === EVENT);
+      const yes = rows.filter(r => r.answer === "yes"), people = yes.reduce((a, r) => a + (r.count || 1), 0);
+      $("stat").innerHTML = `<div><b>${yes.length}</b>Ирнэ</div><div><b>${people}</b>Нийт хүн</div><div><b>${rows.length - yes.length}</b>Ирэхгүй</div>`;
+      const tb = $("tb"); tb.textContent = "";
+      for (const r of rows) {
+        const tr = document.createElement("tr");
+        for (const t of [r.name, r.phone || "", r.answer === "yes" ? String(r.count || 1) : "—"]) { const td = document.createElement("td"); td.textContent = t; tr.appendChild(td); }
+        const td = document.createElement("td"); const sp = document.createElement("span"); sp.className = "pill " + (r.answer === "yes" ? "p-y" : "p-n"); sp.textContent = r.answer === "yes" ? "Ирнэ" : "Ирэхгүй"; td.appendChild(sp); tr.appendChild(td); tb.appendChild(tr);
+      }
+    }, e => { $("admMsg").textContent = "Зөвхөн багш нар үзнэ (" + u.email + ")"; });
+  });
+}
+</script>
+</body>
+</html>

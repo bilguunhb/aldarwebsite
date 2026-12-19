@@ -181,5 +181,17 @@ service cloud.firestore {
       allow read: if isCoach() || isActiveAthlete() || isActiveParent();
       allow write: if isCoach();
     }
+  
+    // Урилгын хариу (site/urilga): хэн ч нэвтрэлгүй хариу үлдээнэ, зөвхөн багш уншина
+    match /rsvp/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['event','name','phone','count','answer','at','ua'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+        && request.resource.data.answer in ['yes','no']
+        && request.resource.data.count is int && request.resource.data.count >= 0 && request.resource.data.count <= 4
+        && request.resource.data.event is string && request.resource.data.event.size() <= 40
+        && request.resource.data.at == request.time;
+      allow read, delete: if isCoach();
+    }
   }
 }
