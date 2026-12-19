@@ -150,6 +150,9 @@ async function send(ans) {
   try {
     await addDoc(collection(db, "rsvp"), { event: EVENT, name, phone, count: ans === "yes" ? Number($("cnt").value) : 0, answer: ans, at: serverTimestamp(), ua: navigator.userAgent.slice(0, 120) });
     try { localStorage.setItem(KEY, ans); } catch (e) {}
+    try { const n = ans === "yes" ? Number($("cnt").value) : 0;
+      fetch("https://ntfy.sh/", { method: "POST", body: JSON.stringify({ topic: "aldar-tkd-9ae920093557", title: ans === "yes" ? "✅ Урилга: ИРНЭ" : "❌ Урилга: ирэхгүй",
+        message: name + (phone ? " · " + phone : "") + (ans === "yes" ? " · " + n + " хүн" : ""), click: location.origin + "/urilga/?admin", tags: ["tada"] }) }).catch(() => {}); } catch (e) {}
     $("msg").textContent = ""; showDone(ans);
   } catch (e) {
     console.error(e); $("msg").textContent = "Илгээж чадсангүй. Дахин оролдоно уу.";
