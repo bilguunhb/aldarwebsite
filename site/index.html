@@ -2801,8 +2801,25 @@ async function viewSettings(app){
 // localStorage "clubi-import": [{i,k,l,f,m,b,g,r,a,n,d}] (Clubi-ийн жагсаалтаас хуулсан). Идэвхтэй (a=1) нь athletes, бусад нь archive/clubi-N {items[]} руу орно.
 const impName=c=>{ const cap=x=>String(x||"").trim().replace(/\s+/g," ").split(" ").map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():"").join(" "), f=cap(c.f), l=String(c.l||"").trim(); return (l&&l.toLowerCase()!==f.toLowerCase()?l[0].toUpperCase()+".":"")+f; };
 const impAth=c=>({name:impName(c)||"Нэргүй",lastName:c.l||"",phone:c.m||"",birthDate:c.b||"",birthYear:c.b?Number(c.b.slice(0,4)):null,gender:c.g==="Эрэгтэй"?"Эр":c.g==="Эмэгтэй"?"Эм":"",belt:"Цагаан",weightCat:"",status:"active",regBy:"coach",src:"clubi",clubiId:c.i,clubiCode:c.k||"",debt:+c.r||0,note:c.n||"",createdAt:c.d||today()});
+// localStorage "clubi-classes": [{cid,name,days,extra[],dur,prices[],members[clubiId],paid[clubiId]}] → classes (+ энэ сарын төлбөр: Clubi-д үлдэгдэлгүй бол "Төлсөн")
+async function viewImportClasses(app, K){
+  app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
+  const [ath, cls]=await Promise.all([store.list("athletes"), store.list("classes").catch(()=>[])]), byC=Object.fromEntries(ath.filter(a=>a.clubiId).map(a=>[a.clubiId,a])), mo=today().slice(0,7);
+  const rows=K.map(k=>({k, ex:cls.find(c=>c.clubiId===k.cid), mem:k.members.map(i=>byC[i]).filter(Boolean), paid:k.paid.map(i=>byC[i]).filter(Boolean)}));
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Clubi-гаас анги, төлбөр оруулах</h2><p>${K.length} анги, гишүүдийн хуваарилалт, ${Number(mo.slice(5))}-р сарын төлбөрийн төлөв.</p></div></div>
+    <div class="list">${rows.map(r=>`<div class="item" style="display:block"><h3>${esc(r.k.name)} ${r.ex?`<span class="chip ok">байгаа — шинэчилнэ</span>`:""}</h3><div class="small muted">${WD.filter(([d])=>r.k.days[d]).map(([d,l])=>l+" "+r.k.days[d]).join(" · ")}${r.k.extra.length?" · мөн "+r.k.extra.join(", "):""}<br>${r.mem.length} / ${r.k.members.length} гишүүн олдсон · төлсөн ${r.paid.length} · ${r.k.prices.map(p=>p.n+" сар "+fmt(p.price)+"₮").join(", ")}</div></div>`).join("")}</div>
+    <p class="small muted">Clubi-д төлбөрийн үлдэгдэлгүй хүүхдийг энэ сард "Төлсөн" гэж тэмдэглэнэ (арга: Clubi). Үлдэгдэлтэй нь "Төлөөгүй" хэвээр үлдэнэ.</p>
+    <div class="cta"><button class="btn" id="icGo">Оруулж эхлэх</button></div><p id="impSt" class="small"></p></section>`;
+  $("#icGo").onclick=async()=>{ if(!confirm(`${K.length} анги болон төлбөрийн төлөвийг оруулах уу?`)) return; $("#icGo").disabled=true; const st=m=>$("#impSt").textContent=m;
+    try{ let i=0; for(const r of rows){ const k=r.k, d={name:k.name,desc:k.extra.length?"Нэмэлт цаг: "+k.extra.join(", "):"",days:k.days,durationMin:k.dur,prices:k.prices,members:r.mem.map(a=>a.id),clubiId:k.cid,order:i++};
+        if(r.ex) await store.set("classes/"+r.ex.id,d); else await store.add("classes",{...d,coaches:"",hall:"",type:"",capacity:null,sessions:null,startDate:mo+"-01",endDate:"",free:false,qpay:"",showPrice:true,open:true,past:[],offDays:[]});
+        const fee=+((k.prices.find(p=>p.n===1)||{}).price)||0; let n=0;
+        for(const a of r.paid){ const cur=await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null); if(!cur||!(+cur.amount)) await store.set(`athletes/${a.id}/payments/${mo}`,{amount:fee,expected:fee,method:"Clubi",paidAt:today(),note:"Clubi-гаас шилжүүлсэн"}); if(++n%10===0) st(`${k.name}: төлбөр ${n} / ${r.paid.length}`); } }
+      try{ localStorage.removeItem("clubi-classes"); }catch(e){} st("Дууслаа."); toast("Анги, төлбөр орлоо"); }catch(e){ st("Алдаа: "+(e.message||e)+". Дахин дарж үргэлжлүүлнэ үү."); $("#icGo").disabled=false; } };
+}
 async function viewImport(app){
   let C=[]; try{ C=JSON.parse(localStorage.getItem("clubi-import")||"[]"); }catch(e){}
+  if(!C.length){ let K=[]; try{ K=JSON.parse(localStorage.getItem("clubi-classes")||"[]"); }catch(e){} if(K.length) return viewImportClasses(app,K); }
   if(!C.length){ app.innerHTML=`<section class="sec"><h2>Clubi-гаас оруулах</h2><div class="empty">Оруулах мэдээлэл алга. <a href="#athletes">Гишүүд рүү буцах</a></div></section>`; return; }
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
   const ex=await store.list("athletes"), nrm=x=>String(x||"").toLowerCase().replace(/[^a-zа-яөүё0-9]/gi,""), have=new Set(ex.map(a=>a.clubiId).filter(Boolean));
