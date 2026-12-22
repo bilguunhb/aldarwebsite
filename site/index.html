@@ -3066,13 +3066,14 @@ async function viewSched(app){
   const coach=S.role==="coach", cls=(await store.list("classes").catch(()=>[])).filter(c=>classStatus(c)[0]!=="done");
   const ath=coach?(await store.list("athletes")).filter(a=>a.status!=="pending").sort((a,b)=>(a.name||"").localeCompare(b.name||"","mn")):[];
   const myIds=S.role==="parent"?(S.myIds||[]):S.role==="athlete"?[S.athleteId]:[], mine=c=>(c.members||[]).some(m=>myIds.includes(m));
-  const teachers=[...new Set(cls.flatMap(c=>String(c.coaches||"").split(/[,;]/).map(x=>x.trim()).filter(Boolean)))], halls=[...new Set(cls.map(c=>(c.hall||"").trim()).filter(Boolean))];
+  const coList=coach&&!S.assist?await store.list("coaches").catch(()=>[]):[];
+  let teachers=[...new Set([...coList.map(x=>x.name||x.id),...cls.flatMap(c=>String(c.coaches||"").split(/[,;]/).map(x=>x.trim()).filter(Boolean))])]; const halls=[...new Set(cls.map(c=>(c.hall||"").trim()).filter(Boolean))];
   const end=(t,m)=>{ const [h,mi]=t.split(":").map(Number), x=h*60+mi+(+m||90); return String(Math.floor(x/60)%24).padStart(2,"0")+":"+String(x%60).padStart(2,"0"); };
   let mode=sessionStorage.getItem("schM")||"all", val=sessionStorage.getItem("schV")||"";
   app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Хуваарь</h2><p>7 хоногийн хичээлийн хуваарь.</p></div><button type="button" class="btn sm ghost noprint" data-print="1">🖨 Хэвлэх</button></div>
     ${coach?`<nav class="tabs noprint" id="schT">${[["all","Бүх анги"],["class","Ангиар"],["teacher","Багшаар"],["hall","Заал, салбараар"],["ath","Тамирчнаар"]].map(([k,t])=>`<a href="#sched" data-m="${k}">${t}</a>`).join("")}</nav><div id="schF" class="noprint" style="margin-bottom:10px"></div>`:""}
     <div id="schB"></div></section>`;
-  const draw=()=>{ const L=cls.filter(c=>!coach?true:mode==="all"||!val?true:mode==="class"?c.id===val:mode==="teacher"?String(c.coaches||"").includes(val):mode==="hall"?(c.hall||"").trim()===val:(c.members||[]).includes(val));
+  const draw=()=>{ const L=cls.filter(c=>!coach?true:mode==="all"||!val?true:mode==="class"?c.id===val:mode==="teacher"?coachNames(c).includes(val):mode==="hall"?(c.hall||"").trim()===val:(c.members||[]).includes(val));
     const today1=WD[(new Date().getDay()+6)%7][0];
     const PARTS=[["Өглөө","☀️",0,12],["Өдөр","🌤",12,17],["Орой","🌙",17,24]], hr=t=>Number(String(t).split(":")[0])||0;
     const card=(c,d)=>`<${coach?`a href="#classes"`:"div"} class="schc ${!coach&&mine(c)?"me":""}" style="--h:${[222,265,152,24,340,190,48][cls.indexOf(c)%7]}"><b>${esc(c.days[d])}–${end(c.days[d],c.durationMin)}</b><span>${esc(c.name)}</span>${c.coaches?`<em>👤 ${esc(c.coaches)}</em>`:coach?`<em class="no">Багш оноогоогүй</em>`:""}${c.hall?`<small>${esc(c.hall)}</small>`:""}${coach?`<small>${(c.members||[]).length} хүүхэд</small>`:mine(c)?`<small>Миний анги</small>`:""}</${coach?"a":"div"}>`;
@@ -3086,7 +3087,10 @@ async function viewSched(app){
       const O=mode==="class"?cls.map(c=>[c.id,c.name]):mode==="teacher"?teachers.map(t=>[t,t]):mode==="hall"?halls.map(t=>[t,t]):mode==="ath"?ath.map(a=>[a.id,a.name]):[];
       if(mode!=="all"&&!O.some(o=>o[0]===val)) val=O[0]?.[0]||"";
       $("#schF").innerHTML=mode==="all"?"":O.length?`<select id="schS">${O.map(([k,t])=>`<option value="${esc(k)}" ${k===val?"selected":""}>${esc(t)}</option>`).join("")}</select>`:`<p class="small muted">${mode==="teacher"?"Ангиудад багшийн нэр оруулаагүй байна (Анги → засах).":mode==="hall"?"Ангиудад заал, салбар оруулаагүй байна (Анги → засах).":"Алга."}</p>`;
-      const sl=$("#schS"); if(sl) sl.onchange=()=>{ val=sl.value; sessionStorage.setItem("schV",val); draw(); }; draw(); };
+      // Багшаар: сонгосон багшид ангиудыг эндээс шууд хуваарилна
+      if(mode==="teacher"&&val&&!S.assist) $("#schF").insertAdjacentHTML("beforeend",`<div class="cta" id="schA" style="gap:6px;margin-top:8px;align-items:center"><span class="small muted"><b>${esc(val)}</b> багшийн ордог анги (дарж нэмнэ, хасна):</span>${cls.map(c=>{ const on=coachNames(c).includes(val); return `<button type="button" class="btn sm ${on?"navy":"ghost"}" data-sa="${esc(c.id)}">${on?"✓ ":"+ "}${esc(c.name)}</button>`; }).join("")}</div>`);
+      app.querySelectorAll("[data-sa]").forEach(b=>b.onclick=async()=>{ const c=cls.find(x=>x.id===b.dataset.sa), cur=coachNames(c), nx=(cur.includes(val)?cur.filter(x=>x!==val):[...cur,val]).join(", "); b.disabled=true; await store.set("classes/"+c.id,{coaches:nx}); c.coaches=nx; toast(cur.includes(val)?`${c.name}: багшийг хаслаа`:`${c.name}: багш нэмэгдлээ`); setM(); });
+      const sl=$("#schS"); if(sl) sl.onchange=()=>{ val=sl.value; sessionStorage.setItem("schV",val); setM(); }; draw(); };
     app.querySelectorAll("#schT a").forEach(a=>a.onclick=e=>{ e.preventDefault(); mode=a.dataset.m; sessionStorage.setItem("schM",mode); setM(); }); setM(); } else draw();
 }
 
