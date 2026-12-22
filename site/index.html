@@ -278,6 +278,8 @@ body.assist #app a[href^="#athlete/"]{pointer-events:none;text-decoration:none;c
 body.app:not(.home) .pgh{background:rgba(255,255,255,.05)}
 .cimg{height:120px;border-radius:10px;background:linear-gradient(135deg,hsl(var(--h,222) 60% 42%),hsl(var(--h,222) 70% 24%));display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.2rem;font-weight:800;overflow:hidden;margin:-4px -4px 4px}.cimg img{width:100%;height:100%;object-fit:cover;max-width:none}
 .cgrid.aslist .cimg{width:92px;height:64px;font-size:1.4rem;margin:0;flex:none}
+tr.csep td{background:#FBE5E8;color:#7D0A1C;font-weight:700;font-size:.82rem;padding:7px 12px;border-top:2px dashed #C8102E}tr.cdue td{background:#FFF8F8}tr.cdue td:first-child{box-shadow:inset 3px 0 0 #C8102E}tr.cdue .avn b{color:#B00D22}
+body.app:not(.home) tr.csep td{background:rgba(255,90,90,.16);color:#FFB3B3}body.app:not(.home) tr.cdue td{background:rgba(255,90,90,.06)}
 .vmt{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card);flex:none}.vmt button{border:0;background:none;padding:7px 11px;font-size:1.05rem;line-height:1;cursor:pointer;color:var(--muted)}.vmt button.on{background:var(--navy);color:#fff}
 #mview.vm-list .mgrid{display:none}#mview.vm-grid .tbl-wrap{display:none}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
@@ -2886,7 +2888,7 @@ async function classDetail(app, id){
     <div class="cta"><select id="cadd" aria-label="Ангид тамирчин нэмэх" style="width:auto"><option value="">Тамирчин сонгох…</option>${free.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} · ${esc(a.belt||"")} · ${esc(ageDiv(a.birthYear))}</option>`).join("")}</select>
     <button class="btn sm" id="caddb">Ангид нэмэх</button></div></div>
     ${c.capacity&&mem.length>=c.capacity?'<div class="alert">Анги дүүрсэн байна.</div>':""}
-    ${mem.length?`<div class="tbl-wrap"><table><thead><tr><th>Нэр</th><th>Бүс</th><th>Ангилал</th><th>${Number(today().slice(5,7))}-р сарын төлбөр</th><th></th></tr></thead><tbody>
+    ${mem.length?`<div class="pseg noprint" id="cseg" style="margin-bottom:10px"></div><div class="tbl-wrap"><table><thead><tr><th>Нэр</th><th>Бүс</th><th>Ангилал</th><th>${Number(today().slice(5,7))}-р сарын төлбөр</th><th></th></tr></thead><tbody>
       ${mem.map(m=>{const a=by[m]; return `<tr><td><div class="avn">${avatar(a)}<div><a href="#athlete/${esc(a.id)}"><b>${esc(a.name)}</b></a>${a.phone?`<small>${esc(a.phone)}</small>`:""}</div></div></td><td>${beltChip(a.belt)}</td><td>${esc(ageDiv(a.birthYear))}</td><td data-cpay="${esc(a.id)}"><span class="small muted">…</span></td><td class="num"><button class="btn sm ghost" data-out="${esc(a.id)}">Ангиас гаргах</button></td></tr>`;}).join("")}
     </tbody></table></div>`:`<div class="empty">Ангид тамирчин нэмээгүй байна.</div>`}
     ${past.length?`<details class="add"><summary>Өмнө суралцаж байсан (${past.length})</summary><ul>${past.map(m=>`<li>${esc(by[m].name)} <button class="btn sm ghost" data-back="${esc(m)}">Буцааж нэмэх</button></li>`).join("")}</ul></details>`:""}
@@ -2899,15 +2901,22 @@ async function classDetail(app, id){
   </section>`;
   // Ангийн гишүүдийн энэ сарын төлбөр: төлөв харах, эндээс шууд "Төлсөн" гэж бүртгэх
   if(CONFIG.trackPayments&&!S.assist){ const mo=today().slice(0,7), cls1=[c];
+    let cflt="all";
+    const arrange=()=>{ const tb=app.querySelector("[data-cpay]")?.closest("tbody"); if(!tb) return; tb.querySelectorAll("tr.csep").forEach(x=>x.remove());
+      const R=[...tb.querySelectorAll("tr")], P=R.filter(r=>r.dataset.paid!=="0"), U=R.filter(r=>r.dataset.paid==="0"); P.forEach(r=>tb.appendChild(r));
+      if(U.length&&cflt!=="paid"){ const sp=document.createElement("tr"); sp.className="csep"; sp.innerHTML=`<td colspan="5">Сунгах шаардлагатай: төлбөрөө төлөөгүй ${U.length} хүүхэд</td>`; tb.appendChild(sp); } U.forEach(r=>tb.appendChild(r));
+      R.forEach(r=>{ r.classList.toggle("cdue",r.dataset.paid==="0"); r.style.display=cflt==="all"||(cflt==="paid"?r.dataset.paid!=="0":r.dataset.paid==="0")?"":"none"; });
+      const seg=$("#cseg"); if(seg) seg.innerHTML=[["all","Бүгд",R.length],["paid","Төлсөн",P.length],["due","Сунгах",U.length]].map(([k,t,n])=>`<button type="button" data-k="${k}" class="${cflt===k?"on":""}">${t} ${n}</button>`).join(""), seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ cflt=b.dataset.k; arrange(); }); };
     const cell=(a,p)=>{ const exp=+(p?.expected??monthFee(a,cls1)), amt=+(p?.amount||0), st=payStatus(p?{...p,expected:exp}:null), el=app.querySelector(`[data-cpay="${a.id}"]`); if(!el) return;
+      el.closest("tr").dataset.paid=exp>0&&st[0]!=="Төлсөн"?"0":"1";
       el.innerHTML=exp<=0?`<span class="small muted">Үнэгүй</span>`:st[0]==="Төлсөн"?`<span class="chip ok">Төлсөн</span> <span class="small muted">${fmt(amt)}₮${p?.method&&!/clubi/i.test(p.method)?" · "+esc(p.method):""}</span> <button class="btn link sm" data-cundo>Буцаах</button>`
         :`<span class="chip ${st[1]}">${st[0]}</span> <b class="small" style="color:var(--red)">${fmt(exp-amt)}₮</b> <button class="btn sm navy" data-cext>Сунгах</button> <button class="btn sm ghost" data-carc>Архивлах</button>
           <span class="cconf" hidden><span class="small">Төлбөр ${fmt(exp)}₮ авсан уу?</span> <select data-cpm style="width:auto;padding:4px 6px;font-size:.82rem"><option>Бэлнээр</option><option>Дансаар</option><option>QPay</option><option>ПОС-оор</option></select> <button class="btn sm" data-cfull>Тийм, төлсөн</button> <button class="btn link sm" data-cno>Болих</button></span>`;
       const xb=el.querySelector("[data-cext]"), cf=el.querySelector(".cconf"); if(xb){ xb.onclick=()=>{ cf.hidden=false; xb.hidden=true; el.querySelector("[data-carc]").hidden=true; }; el.querySelector("[data-cno]").onclick=()=>{ cf.hidden=true; xb.hidden=false; el.querySelector("[data-carc]").hidden=false; };
         el.querySelector("[data-carc]").onclick=async()=>{ if(!confirm(`${a.name}-г архивлах уу? Ангиас болон гишүүдийн жагсаалтаас хасагдаж, Архив хэсэгт хадгалагдана. Дараа нь "Сэргээх" дарж буцааж болно.`)) return; await archiveAthlete(a); toast("Архивлалаа"); classDetail(app,id); }; }
-      const fb=el.querySelector("[data-cfull]"); if(fb) fb.onclick=async()=>{ fb.disabled=true; const doc={month:mo,expected:exp,amount:exp,paidAt:today(),updatedAt:today(),method:el.querySelector("[data-cpm]").value}; await store.set(`athletes/${a.id}/payments/${mo}`,doc); toast(`${a.name}: төлбөр бүртгэлээ`); cell(a,{...(p||{}),...doc}); };
-      const ub=el.querySelector("[data-cundo]"); if(ub) ub.onclick=async()=>{ if(!confirm(`${a.name}-ийн төлбөрийн бүртгэлийг буцаах уу?`)) return; const doc={amount:0,paidAt:"",updatedAt:today()}; await store.set(`athletes/${a.id}/payments/${mo}`,doc); cell(a,{...(p||{}),...doc}); }; };
-    mem.forEach(async m=>{ const a=by[m]; cell(a, await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null)); }); }
+      const fb=el.querySelector("[data-cfull]"); if(fb) fb.onclick=async()=>{ fb.disabled=true; const doc={month:mo,expected:exp,amount:exp,paidAt:today(),updatedAt:today(),method:el.querySelector("[data-cpm]").value}; await store.set(`athletes/${a.id}/payments/${mo}`,doc); toast(`${a.name}: төлбөр бүртгэлээ`); cell(a,{...(p||{}),...doc}); arrange(); };
+      const ub=el.querySelector("[data-cundo]"); if(ub) ub.onclick=async()=>{ if(!confirm(`${a.name}-ийн төлбөрийн бүртгэлийг буцаах уу?`)) return; const doc={amount:0,paidAt:"",updatedAt:today()}; await store.set(`athletes/${a.id}/payments/${mo}`,doc); cell(a,{...(p||{}),...doc}); arrange(); }; };
+    Promise.all(mem.map(async m=>{ const a=by[m]; cell(a, await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null)); })).then(arrange); }
   else app.querySelectorAll("[data-cpay]").forEach(e=>e.innerHTML="");
   $("#copen").onclick=()=>save({open:c.open===false});
   $("#caddb").onclick=()=>{ const v=$("#cadd").value; if(!v) return toast("Тамирчин сонгоно уу"); save({members:[...mem,v],past:(c.past||[]).filter(x=>x!==v)}); };
