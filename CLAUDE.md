@@ -49,6 +49,10 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 - Coach `#fight`: "Тамирчдыг харьцуулах" (`cmpRows`), "Өрсөлдөгчийн тагнуул" (`scoutPanel`, uses `flipEv`), "PDF / Хэвлэх" buttons (`[data-print]`, print CSS also for the dark app theme).
 - `simpleBars`: long labels go under the title (`.bar.wl`).
 
+### Stance + last 15 seconds (2026-12-22)
+- Tagger (Дэлгэрэнгүй горим) row "Зогсолт": `sn` closed|open (`STANCE`; хаалттай = both fighters have the same lead leg, нээлттэй = opposite), sticky like the other selectors, stored on every non-gam-jeom event.
+- `styleStats` adds `sn`/`snN`/`snEff` (points for:against and my efficiency per stance) and `l15` (points scored/conceded in the last `LAST_SEC`=15 s of a round, from `rt`; needs the ⏱ round-start button). Shown in `stylePanel` (bout report, competition, club, scout) with advice in `styleInsights`.
+
 ### Coach "Өнөөдөр" + monthly report (2026-12-18)
 - `#today` (`viewToday`) is the coach's landing page (`homeHash`): today's classes with "Ирц бүртгэх", tiles (present today, unpaid this month, pending registrations, unread notes, unchecked analyses), "14 хоног ирээгүй", and "Өнөөдрийн мэдээллээ бөглөөгүй" = self-login athletes (`email` or `regBy:"self"`) with no `hr/{date}` and no weight for today (shows 2 / 3+ day streaks, copy-names button). Athletes see a reminder banner on their overview. Owner asked for point deduction too: NOT built yet (waiting for his decision on how many points).
 - `monthReportPanel/monthReportText`: "Сарын тайлан" for parents (kid overview, open) and coach (athlete overview): attendance, payment status, weight, level points, exams, competitions, coach notes; copy / print.
