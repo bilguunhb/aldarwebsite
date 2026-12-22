@@ -362,6 +362,9 @@ body.app:not(.home) .panel.lvl{background:var(--card)!important;color:var(--ink)
 .lvlp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lvlp span{border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--muted)}.lvlp b{color:var(--ink);margin-right:5px}
 .sbar{display:inline-flex;vertical-align:middle;border-radius:5px;overflow:hidden;border:1px solid rgba(0,0,0,.18);height:12px}.sbar i{display:block;width:16px;height:100%}
 .sbar.big{height:16px;border-radius:6px}.sbar.big i{width:22px}body.app:not(.home) .sbar{border-color:rgba(255,255,255,.25)}
+.strsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.strsel button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit}
+.strsel button i{width:14px;height:14px;border-radius:4px;background:var(--bc);border:1px solid rgba(0,0,0,.2)}.strsel button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+body.app:not(.home) .strsel button.on{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime) inset}
 .strck{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:.9rem}.strck input{width:20px;height:20px;flex:none;margin-top:1px}.strck:has(input:checked){border-color:var(--ok);background:rgba(31,157,85,.08)}
 .strrow summary::-webkit-details-marker{display:none}
 .attlist{display:grid;gap:6px}
@@ -905,6 +908,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") menuOpen(false); }
 
 async function router(){
   const [route, id, tab] = (location.hash.slice(1)||"home").split("/");
+  if(route!=="stripes"&&route!=="exams") STR_SEL="";
   renderNav(route);
   const app=$("#app");
   try{
@@ -2507,21 +2511,27 @@ async function viewResearch(app){
 
 /* ---------------- EXAMS overview (coach) ---------------- */
 // Туузны шалгалт: багш тэнцсэн хүүхдэд шууд тууз өгнө (athletes/{id}.stripes), тууз авсан хүн бүсний шалгалтад орох эрхтэй
-function stripeNext(a){ const H=CONFIG.handbook, from=a.belt||"Цагаан", next=H.exams.find(e=>e.from===from), st=next&&H.stripes.find(x=>x.c===next.to), cur=x=>x&&next&&x.c===next.to&&x.from===from?x:null;
-  return {from, next, st, has:next?(a.stripes||[]).find(x=>x.c===next.to&&x.from===from):null, req:cur(a.stripeReq), tr:cur(a.stripeTry)}; }
+// Аль туузны шалгалт вэ: багшийн сонгосон (STR_SEL) → хүүхдэд хадгалсан (stripeSel) → дараагийн бүсний өнгө. Туузыг дарааллаар заавал авах шаардлагагүй.
+let STR_SEL="";
+const chkOf=(a,c)=>{ const k=a.stripeChk; return k&&k[c]&&Array.isArray(k[c].items)?k[c].items:[]; };
+function stripeNext(a){ const H=CONFIG.handbook, from=a.belt||"Цагаан", ex=H.exams.find(e=>e.from===from), C=H.stripes.map(x=>x.c);
+  const tgt=(STR_SEL&&C.includes(STR_SEL)?STR_SEL:"")||(C.includes(a.stripeSel)?a.stripeSel:"")||(ex&&C.includes(ex.to)?ex.to:"")||"";
+  const cur=x=>x&&x.c===tgt?x:null;
+  return {from, next:tgt?{to:tgt}:null, exam:ex, st:H.stripes.find(x=>x.c===tgt), has:tgt?(a.stripes||[]).find(x=>x.c===tgt):null, req:cur(a.stripeReq), tr:cur(a.stripeTry)}; }
 // Эцэг эхэд буруу ойлголт төрүүлэхгүй үг хэллэг: "тэнцээгүй" гэхгүй, "дахин бэлтгээд өгнө" гэнэ
 function stripeStatus(a){ const N=stripeNext(a); if(!N.next) return ""; const to=stripeBar(a)+" "+esc(N.next.to);
-  const ckp0=()=>{ const k=a.stripeChk; if(!k||k.c!==N.next.to||k.from!==N.from||!N.st) return ""; const ok=N.st.items.filter((_,i)=>k.items[i]), no=N.st.items.filter((_,i)=>!k.items[i]); return ok.length?`<br><b>Болсон (${ok.length}/${N.st.items.length}):</b> ${ok.map(esc).join("; ")}${no.length?`<br><b>Үлдсэн:</b> ${no.map(esc).join("; ")}`:""}`:""; };
-  if(N.has) return `<div class="alert ok" style="margin:0 0 12px"><b>✓ ${to} тууз авсан</b> (${esc(N.has.date)}). ${beltChip(N.next.to)} бүсний шалгалтад орох эрхтэй.</div>`;
+  const ckp0=()=>{ const k={items:chkOf(a,N.next.to)}; if(!N.st) return ""; const ok=N.st.items.filter((_,i)=>k.items[i]), no=N.st.items.filter((_,i)=>!k.items[i]); return ok.length?`<br><b>Болсон (${ok.length}/${N.st.items.length}):</b> ${ok.map(esc).join("; ")}${no.length?`<br><b>Үлдсэн:</b> ${no.map(esc).join("; ")}`:""}`:""; };
+  const elig=N.exam&&N.exam.to===N.next.to;
+  if(N.has) return `<div class="alert ok" style="margin:0 0 12px"><b>✓ ${to} тууз авсан</b> (${esc(N.has.date)}).${elig?` ${beltChip(N.next.to)} бүсний шалгалтад орох эрхтэй.`:""}</div>`;
   if(N.req) return `<div class="alert info" style="margin:0 0 12px"><b>${to} туузны шалгалтад бүртгүүлсэн</b> (${esc(N.req.date)}). Багш шалгалт авсны дараа дүн энд гарна.</div>`;
   if(N.tr) return `<div class="alert info" style="margin:0 0 12px"><b>${to} туузны шалгалтыг ${esc(N.tr.date)}-нд өгсөн, дахин бэлтгээд өгнө.</b> Туузны шалгалтыг бэлэн болсон үедээ хэдэн ч удаа өгч болно; энэ нь бүсний шалгалтын дүн биш.${N.tr.note?`<br><b>Багшийн зөвлөгөө:</b> ${esc(N.tr.note)}`:""}${typeof ckp0==="function"?ckp0():""}</div>`;
-  const ckp=(()=>{ const k=a.stripeChk; if(!k||k.c!==N.next.to||k.from!==N.from||!N.st) return ""; const ok=N.st.items.filter((_,i)=>k.items[i]), no=N.st.items.filter((_,i)=>!k.items[i]); if(!ok.length) return "";
+  const ckp=(()=>{ const k={items:chkOf(a,N.next.to)}; if(!N.st) return ""; const ok=N.st.items.filter((_,i)=>k.items[i]), no=N.st.items.filter((_,i)=>!k.items[i]); if(!ok.length) return "";
     return `<br><b>Болсон (${ok.length}/${N.st.items.length}):</b> ${ok.map(esc).join("; ")}${no.length?`<br><b>Үлдсэн:</b> ${no.map(esc).join("; ")}`:""}`; })();
   if(ckp&&!N.req&&!N.tr) return `<div class="alert info" style="margin:0 0 12px"><b>${to} туузны шалгалт явагдаж байна.</b>${ckp}</div>`;
-  return `<div class="alert info" style="margin:0 0 12px"><b>${to} туузны шалгалтаа хараахан өгөөгүй байна.</b> Бэлэн болсон үедээ бүртгүүлж өгнө. Тууз авсны дараа ${to} бүсний шалгалтад орох эрхтэй болно.</div>`; }
+  return `<div class="alert info" style="margin:0 0 12px"><b>${to} туузны шалгалтаа хараахан өгөөгүй байна.</b> Бэлэн болсон үедээ бүртгүүлж өгнө.${elig?` Тууз авсны дараа ${esc(N.next.to)} бүсний шалгалтад орох эрхтэй болно.`:""}</div>`; }
 // mode: "pass" тууз өгөх · "undo" буцаах · "retry" дахин өгнө (note) · "req" бүртгүүлэх · "unreq" бүртгэл цуцлах
 async function setStripe(a, mode, note){ const N=stripeNext(a); if(!N.next) return;
-  const rest=(a.stripes||[]).filter(x=>!(x.c===N.next.to&&x.from===N.from)), tag={c:N.next.to,from:N.from,date:today()}, d={};
+  const rest=(a.stripes||[]).filter(x=>x.c!==N.next.to), tag={c:N.next.to,from:N.from,date:today()}, d={stripeSel:N.next.to};
   if(mode==="pass"){ d.stripes=[...rest,{...tag,by:S.user?.email||""}]; d.stripeReq=null; d.stripeTry=null; }
   if(mode==="undo") d.stripes=rest;
   if(mode==="retry"){ d.stripeTry={...tag,note:note||""}; d.stripeReq=null; }
@@ -2529,10 +2539,12 @@ async function setStripe(a, mode, note){ const N=stripeNext(a); if(!N.next) retu
   if(mode==="unreq") d.stripeReq=null;
   Object.assign(a,d); await store.set("athletes/"+a.id,d); }
 let STR_ONLY=false;
+// Нэг хүүхдийн эцэг эх, тамирчинд л харагдах мэдэгдэл ("Мэдэгдэл" хэсэгт)
+const notifyOne=(aid,title,body)=>store.add("announcements",{title,body,to:[aid],toLabel:"Хувийн мэдэгдэл",classId:null,className:null,by:S.user.email,at:new Date().toISOString(),sent:0}).catch(()=>{});
 // Туузны тэмдэг: 5 өнгийн жижиг тууз нэг мөрөнд (Шар, Ногоон, Цэнхэр, Улаан, Хар). a өгвөл авсан туузууд нь тод, бусад нь бүдэг.
-function stripeBar(a, big){ const C=CONFIG.handbook.stripes.map(x=>x.c); let lit=C.length;
-  if(a){ const N=stripeNext(a), i=C.indexOf(N.next?N.next.to:""); lit=N.next?(N.has?i+1:Math.max(0,i)):C.length; }
-  return `<span class="sbar ${big?"big":""}" title="Туузны шалгалт">${C.map((c,i)=>`<i style="background:var(${beltColor(c)});${i<lit?"":"opacity:.22"}"></i>`).join("")}</span>`; }
+function stripeBar(a, big){ const C=CONFIG.handbook.stripes.map(x=>x.c), bi=a?CONFIG.belts.indexOf(a.belt||"Цагаан"):99;
+  const lit=c=>!a||(a.stripes||[]).some(x=>x.c===c)||bi>=CONFIG.belts.indexOf(c);
+  return `<span class="sbar ${big?"big":""}" title="Туузны шалгалт">${C.map(c=>`<i style="background:var(${beltColor(c)});${lit(c)?"":"opacity:.22"}"></i>`).join("")}</span>`; }
 async function viewExamsAll(app){
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
   const ath=(await store.list("athletes")).filter(a=>a.status!=="pending").sort((a,b)=>(a.name||"").localeCompare(b.name||"","mn"));
@@ -2548,9 +2560,11 @@ async function viewExamsAll(app){
     <p class="small muted" style="margin:-4px 0 18px">Шалгалтын өдөр зөөврийн компьютер эсвэл таблет дээр нээхэд дүнгийн хүснэгт өргөн харагдана. <a href="${esc(CONFIG.beltExamAppUrl)}" target="_blank" rel="noopener">Шинэ цонхонд нээх</a></p>
     <details class="add" id="strBox" ${sessionStorage.getItem("strOpen")?"open":""}><summary>Туузны шалгалт (тууз өгөх)</summary>
       <p class="small muted" style="margin:6px 0 10px">Хүүхдийн нэрийг дарж шалгуур бүрийг чагтална. Тэнцвэл "Тууз өгөх", хараахан болоогүй бол "Дахин өгнө". Чагталсан шалгуур хадгалагдаж, эцэг эхэд аль нь болсон, аль нь үлдсэн нь харагдана.</p>
+      <div class="strsel"><span class="small muted">Аль туузны шалгалт авах вэ:</span>${[["","Автомат (дараагийн тууз)"],...CONFIG.handbook.stripes.map(x=>[x.c,x.c+" тууз"])].map(([k,t])=>`<button type="button" class="${STR_SEL===k?"on":""}" data-ssel="${esc(k)}" ${k?`style="--bc:var(${beltColor(k)})"`:""}>${k?`<i></i>`:""}${esc(t)}</button>`).join("")}</div>
+      ${STR_SEL?`<p class="small" style="margin:0 0 8px"><b>${esc(STR_SEL)} тууз — ${esc((CONFIG.handbook.stripes.find(x=>x.c===STR_SEL)||{}).t||"")}</b>. Доорх бүх хүүхдэд энэ туузны шалгуур гарна.</p>`:""}
       <input id="strQ" placeholder="Нэрээр хайх" style="margin-bottom:8px">
       <nav class="tabs" id="strT">${(()=>{ const T=[["all","Бүгд"],...(strCls.length?strCls.map(c=>["c:"+c.id,c.name]):CONFIG.belts.filter(b=>ath.some(a=>(a.belt||"Цагаан")===b&&stripeNext(a).next)).map(b=>["b:"+b,b]))], cur=sessionStorage.getItem("strTab"); return T.map(([k,t],i)=>`<a href="#exams" data-b="${esc(k)}" class="${(cur?k===cur:!i)?"on":""}">${esc(t)}</a>`).join(""); })()}</nav>
-      <div class="list" id="strL">${ath.filter(a=>stripeNext(a).next).sort((x,y)=>(stripeNext(y).req?1:0)-(stripeNext(x).req?1:0)).map(a=>{ const N=stripeNext(a), items=N.st?N.st.items:[], ck=(a.stripeChk&&a.stripeChk.c===N.next.to&&a.stripeChk.from===N.from?a.stripeChk.items:[])||[], n=items.filter((_,i)=>ck[i]).length;
+      <div class="list" id="strL">${ath.filter(a=>stripeNext(a).next).sort((x,y)=>(stripeNext(y).req?1:0)-(stripeNext(x).req?1:0)).map(a=>{ const N=stripeNext(a), items=N.st?N.st.items:[], ck=chkOf(a,N.next.to), n=items.filter((_,i)=>ck[i]).length;
         return `<details class="item strrow" data-id="${esc(a.id)}" data-belt="b:${esc(N.from)}" data-cls="${strCls.filter(c=>(c.members||[]).includes(a.id)).map(c=>"c:"+c.id).join(" ")}" data-nm="${esc((a.name||"").toLowerCase())}" style="display:block">
           <summary style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;cursor:pointer;list-style:none"><div style="flex:1 1 160px;min-width:0"><h3 style="margin:0">${esc(a.name)} ${beltChip(a.belt)} ${N.req&&!N.has?`<span class="chip warn">Бүртгүүлсэн</span>`:""}</h3><div class="small muted">${esc(N.next.to)} тууз${N.st?" — "+esc(N.st.t):""}${N.has?` · авсан ${esc(N.has.date)}`:N.tr?` · ${esc(N.tr.date)}-нд өгсөн, дахин өгнө`:""}</div><div style="margin-top:5px">${stripeBar(a)}</div></div>
             ${N.has?`<span class="chip ok">✓ Тууз авсан</span>`:`<span class="chip strn ${n===items.length&&n?"ok":n?"warn":""}">${n} / ${items.length}</span>`}</summary>
@@ -2575,14 +2589,18 @@ async function viewExamsAll(app){
   const strF=()=>{ const k=(app.querySelector("#strT a.on")||{}).dataset?.b||"all", q=($("#strQ").value||"").trim().toLowerCase(); app.querySelectorAll("#strL .strrow").forEach(r=>{ r.style.display=(k==="all"||r.dataset.belt===k||(" "+r.dataset.cls+" ").includes(" "+k+" "))&&(!q||r.dataset.nm.includes(q))?"block":"none"; }); };
   app.querySelectorAll("#strT a").forEach(x=>x.onclick=e=>{ e.preventDefault(); app.querySelectorAll("#strT a").forEach(y=>y.classList.toggle("on",y===x)); sessionStorage.setItem("strTab",x.dataset.b); strF(); });
   $("#strQ").oninput=strF; strF();
-  const saveChk=async r=>{ const a=ath.find(z=>z.id===r.dataset.id), N=stripeNext(a); a.stripeChk={c:N.next.to,from:N.from,items:[...r.querySelectorAll("[data-ci]")].map(b=>b.checked),date:today()}; await store.set("athletes/"+a.id,{stripeChk:a.stripeChk});
-    const n=a.stripeChk.items.filter(Boolean).length, ch=r.querySelector(".strn"); if(ch){ ch.textContent=`${n} / ${a.stripeChk.items.length}`; ch.className="chip strn "+(n===a.stripeChk.items.length?"ok":n?"warn":""); } };
+  const saveChk=async r=>{ const a=ath.find(z=>z.id===r.dataset.id), N=stripeNext(a), it=[...r.querySelectorAll("[data-ci]")].map(b=>b.checked); a.stripeChk={...(a.stripeChk&&!a.stripeChk.items?a.stripeChk:{}),[N.next.to]:{items:it,date:today()}}; a.stripeSel=N.next.to; await store.set("athletes/"+a.id,{stripeChk:{[N.next.to]:a.stripeChk[N.next.to]},stripeSel:N.next.to});
+    const n=it.filter(Boolean).length, ch=r.querySelector(".strn"); if(ch){ ch.textContent=`${n} / ${it.length}`; ch.className="chip strn "+(n===it.length?"ok":n?"warn":""); } };
+  app.querySelectorAll("[data-ssel]").forEach(b=>b.onclick=()=>{ STR_SEL=b.dataset.ssel; sessionStorage.setItem("strOpen","1"); viewExamsAll(app); });
   app.querySelectorAll("#strL [data-ci]").forEach(b=>b.onchange=()=>saveChk(b.closest(".strrow")));
   app.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>{ const r=b.closest(".strrow"); r.querySelectorAll("[data-ci]").forEach(x=>x.checked=true); saveChk(r); });
   app.querySelectorAll("[data-str]").forEach(b=>b.onclick=async()=>{ const a=ath.find(z=>z.id===b.dataset.str), m=b.dataset.on; let note="";
     if(m==="undo"&&!confirm(`${a.name}-н туузыг буцаах уу?`)) return;
     if(m==="retry"){ note=prompt(`${a.name}: юуг сайжруулах вэ? (эцэг эхэд харагдана, хоосон байж болно)`,""); if(note===null) return; }
-    await setStripe(a,m,note); toast(m==="pass"?`${a.name}: тууз өглөө — бүсний шалгалтад орох эрхтэй`:m==="retry"?"Дахин өгнө гэж тэмдэглэлээ":"Туузыг буцаалаа"); viewExamsAll(app); });
+    await setStripe(a,m,note); const sc=stripeNext(a).next.to;
+    if(m==="pass") notifyOne(a.id,`${a.name}: ${sc} тууз авлаа 🎉`,`${a.name} ${sc} туузны шалгалтад тэнцэж тууз авлаа. Баяр хүргэе!`);
+    if(m==="retry") notifyOne(a.id,`${a.name}: ${sc} туузны шалгалт`,`${sc} туузны шалгалтыг дахин бэлтгээд өгнө.${note?" Багшийн зөвлөгөө: "+note:""} Асуух зүйл байвал "Чөлөө, санал" хэсгээс багшид бичээрэй.`);
+    toast(m==="pass"?`${a.name}: тууз өглөө — бүсний шалгалтад орох эрхтэй`:m==="retry"?"Дахин өгнө гэж тэмдэглэлээ":"Туузыг буцаалаа"); viewExamsAll(app); });
 }
 
 /* ---------------- COMPETITIONS ---------------- */
