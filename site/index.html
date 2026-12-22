@@ -362,6 +362,9 @@ body.app:not(.home) .panel.lvl{background:var(--card)!important;color:var(--ink)
 .lvlp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lvlp span{border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--muted)}.lvlp b{color:var(--ink);margin-right:5px}
 .sbar{display:inline-flex;vertical-align:middle;border-radius:5px;overflow:hidden;border:1px solid rgba(0,0,0,.18);height:12px}.sbar i{display:block;width:16px;height:100%}
 .sbar.big{height:16px;border-radius:6px}.sbar.big i{width:22px}body.app:not(.home) .sbar{border-color:rgba(255,255,255,.25)}
+.av{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--s);height:var(--s);border-radius:50%;object-fit:cover;background:hsl(var(--h,220) 55% 88%);color:hsl(var(--h,220) 45% 30%);font-weight:700;font-size:calc(var(--s)*.42);border:1px solid hsl(var(--h,220) 40% 78%)}
+body.app:not(.home) .av{background:hsl(var(--h,220) 30% 24%);color:hsl(var(--h,220) 70% 80%);border-color:hsl(var(--h,220) 30% 34%)}
+.avn{display:flex;align-items:center;gap:10px;min-width:0}.avn small{display:block;font-size:.76rem;color:var(--muted)}
 .strsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.strsel button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit}
 .strsel button i{width:14px;height:14px;border-radius:4px;background:var(--bc);border:1px solid rgba(0,0,0,.2)}.strsel button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
 body.app:not(.home) .strsel button.on{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime) inset}
@@ -1434,7 +1437,7 @@ async function viewAthletes(app){
       <p class="small muted">Тамирчин өөрөө Google-ээр нэвтэрвэл тусдаа бүртгэл үүснэ. Багшийн нэмсэн тамирчны мэдээллийг багш нар оруулна.</p>
     </details>
     ${list.length? `<div class="tbl-wrap"><table><thead><tr><th>Нэр</th><th>Бүс</th><th>Насны ангилал</th><th>Жин</th><th>Эцэг эх</th><th>Бүртгүүлсэн</th><th></th></tr></thead><tbody id="tb">
-      ${list.map(a=>`<tr class="click" data-id="${esc(a.id)}" data-s="${src(a)}" data-n="${esc((a.name||"").toLowerCase())}"><td><b>${esc(a.name)}</b></td><td>${beltChip(a.belt)}</td><td>${ageDiv(a.birthYear)}</td><td>${esc(a.weightCat||"—")}</td><td class="small">${(a.parents||[]).map(pname).filter(Boolean).map(esc).join(", ")||"—"}</td><td>${srcChip(a)}</td><td><button class="btn link sm" data-rma="${esc(a.id)}" style="color:var(--red)">Хасах</button></td></tr>`).join("")}
+      ${list.map(a=>`<tr class="click" data-id="${esc(a.id)}" data-s="${src(a)}" data-n="${esc((a.name||"").toLowerCase()+" "+(a.phone||""))}"><td><div class="avn">${avatar(a)}<div><b>${esc(a.name)}</b>${a.phone||+a.debt>0?`<small>${a.phone?esc(a.phone):""}${+a.debt>0?`${a.phone?" · ":""}<span style="color:var(--red);font-weight:600">үлдэгдэл ${fmt(+a.debt)}₮</span>`:""}</small>`:""}</div></div></td><td>${beltChip(a.belt)}</td><td>${ageDiv(a.birthYear)}</td><td>${esc(a.weightCat||"—")}</td><td class="small">${(a.parents||[]).map(pname).filter(Boolean).map(esc).join(", ")||"—"}</td><td>${srcChip(a)}</td><td style="white-space:nowrap"><button class="btn link sm" data-arc="${esc(a.id)}">Архивлах</button> <button class="btn link sm" data-rma="${esc(a.id)}" style="color:var(--red)">Хасах</button></td></tr>`).join("")}
     </tbody></table></div>` : `<div class="empty">Одоогоор тамирчин алга. Дээрх “Тамирчин нэмэх” хэсгээс эхлээрэй.</div>`}
   </section>
   <section class="sec"><h2>Эцэг эхчүүд <span class="muted" style="font-size:1rem">(${parents.length})</span></h2>
@@ -1456,6 +1459,10 @@ async function viewAthletes(app){
     await store.del("parents/"+p.id); toast("Хаслаа"); viewAthletes(app); });
   coachParentRequests($("#preq"), list, ()=>viewAthletes(app));
   coachDeleteRequests($("#dreq"));
+  app.querySelectorAll("[data-arc]").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const a=all.find(x=>x.id===b.dataset.arc); if(!a||!confirm(`${a.name}-г архивлах уу? Гишүүдийн жагсаалтаас хасагдаж, Архив хэсэгт хадгалагдана. Дараа нь "Сэргээх" дарж буцааж болно.`)) return;
+    const d=await store.get("archive/site-0").catch(()=>null); await store.set("archive/site-0",{src:"site",items:[...(d?.items||[]),{i:a.clubiId||a.id,k:a.clubiCode||"",l:"",f:a.name,m:a.phone||"",b:a.birthDate||(a.birthYear?a.birthYear+"-01-01":""),g:a.gender==="Эр"?"Эрэгтэй":a.gender==="Эм"?"Эмэгтэй":"",r:+a.debt||0,a:0,n:a.note||"",d:a.createdAt||"",belt:a.belt||"",ad:today()}]});
+    for(const c of await store.list("classes").catch(()=>[])) if((c.members||[]).includes(a.id)) await store.set("classes/"+c.id,{members:c.members.filter(m=>m!==a.id),past:[...new Set([...(c.past||[]),a.id])]});
+    await store.del("athletes/"+a.id); toast("Архивлалаа"); viewAthletes(app); });
   app.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{ b.disabled=true; const sel=app.querySelector(`[data-link="${b.dataset.ok}"]`), from=sel&&sel.value;
     if(from){ toast("Холбож байна…"); await mergeAthlete(from,b.dataset.ok); }
     await store.set("athletes/"+b.dataset.ok,{status:"active",approvedAt:today()}); toast(from?"Зөвшөөрч, бүртгэлтэй нь холболоо":"Зөвшөөрлөө"); viewAthletes(app); });
@@ -2539,6 +2546,9 @@ async function setStripe(a, mode, note){ const N=stripeNext(a); if(!N.next) retu
   if(mode==="unreq") d.stripeReq=null;
   Object.assign(a,d); await store.set("athletes/"+a.id,d); }
 let STR_ONLY=false;
+// Хүүхдийн зураг: photo байвал зураг, үгүй бол нэрийн эхний үсэгтэй өнгөт дугуй
+function avatar(a, sz){ const n=String(a&&a.name||"?"), ini=(n.split(".").pop()||n).trim().slice(0,1).toUpperCase(), h=[...n].reduce((x,c)=>(x*31+c.charCodeAt(0))%360,7);
+  return a&&a.photo?`<img class="av" src="${esc(a.photo)}" alt="" style="--s:${sz||38}px">`:`<span class="av" style="--s:${sz||38}px;--h:${h}">${esc(ini)}</span>`; }
 // Нэг хүүхдийн эцэг эх, тамирчинд л харагдах мэдэгдэл ("Мэдэгдэл" хэсэгт)
 const notifyOne=(aid,title,body)=>store.add("announcements",{title,body,to:[aid],toLabel:"Хувийн мэдэгдэл",classId:null,className:null,by:S.user.email,at:new Date().toISOString(),sent:0}).catch(()=>{});
 // Туузны тэмдэг: 5 өнгийн жижиг тууз нэг мөрөнд (Шар, Ногоон, Цэнхэр, Улаан, Хар). a өгвөл авсан туузууд нь тод, бусад нь бүдэг.
@@ -2566,7 +2576,7 @@ async function viewExamsAll(app){
       <nav class="tabs" id="strT">${(()=>{ const T=[["all","Бүгд"],...(strCls.length?strCls.map(c=>["c:"+c.id,c.name]):CONFIG.belts.filter(b=>ath.some(a=>(a.belt||"Цагаан")===b&&stripeNext(a).next)).map(b=>["b:"+b,b]))], cur=sessionStorage.getItem("strTab"); return T.map(([k,t],i)=>`<a href="#exams" data-b="${esc(k)}" class="${(cur?k===cur:!i)?"on":""}">${esc(t)}</a>`).join(""); })()}</nav>
       <div class="list" id="strL">${ath.filter(a=>stripeNext(a).next).sort((x,y)=>(stripeNext(y).req?1:0)-(stripeNext(x).req?1:0)).map(a=>{ const N=stripeNext(a), items=N.st?N.st.items:[], ck=chkOf(a,N.next.to), n=items.filter((_,i)=>ck[i]).length;
         return `<details class="item strrow" data-id="${esc(a.id)}" data-belt="b:${esc(N.from)}" data-cls="${strCls.filter(c=>(c.members||[]).includes(a.id)).map(c=>"c:"+c.id).join(" ")}" data-nm="${esc((a.name||"").toLowerCase())}" style="display:block">
-          <summary style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;cursor:pointer;list-style:none"><div style="flex:1 1 160px;min-width:0"><h3 style="margin:0">${esc(a.name)} ${beltChip(a.belt)} ${N.req&&!N.has?`<span class="chip warn">Бүртгүүлсэн</span>`:""}</h3><div class="small muted">${esc(N.next.to)} тууз${N.st?" — "+esc(N.st.t):""}${N.has?` · авсан ${esc(N.has.date)}`:N.tr?` · ${esc(N.tr.date)}-нд өгсөн, дахин өгнө`:""}</div><div style="margin-top:5px">${stripeBar(a)}</div></div>
+          <summary style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;cursor:pointer;list-style:none">${avatar(a,40)}<div style="flex:1 1 160px;min-width:0"><h3 style="margin:0">${esc(a.name)} ${beltChip(a.belt)} ${N.req&&!N.has?`<span class="chip warn">Бүртгүүлсэн</span>`:""}</h3><div class="small muted">${esc(N.next.to)} тууз${N.st?" — "+esc(N.st.t):""}${N.has?` · авсан ${esc(N.has.date)}`:N.tr?` · ${esc(N.tr.date)}-нд өгсөн, дахин өгнө`:""}</div><div style="margin-top:5px">${stripeBar(a)}</div></div>
             ${N.has?`<span class="chip ok">✓ Тууз авсан</span>`:`<span class="chip strn ${n===items.length&&n?"ok":n?"warn":""}">${n} / ${items.length}</span>`}</summary>
           <div style="margin-top:10px">${items.map((t,i)=>`<label class="strck"><input type="checkbox" data-ci="${i}" ${ck[i]||N.has?"checked":""} ${N.has?"disabled":""}><span>${esc(t)}</span></label>`).join("")}
             <div class="cta" style="margin-top:10px">${N.has?`<button class="btn sm ghost" data-str="${esc(a.id)}" data-on="undo">Туузыг буцаах</button>`:`<button class="btn sm" data-str="${esc(a.id)}" data-on="pass">Тууз өгөх</button><button class="btn sm ghost" data-str="${esc(a.id)}" data-on="retry">Дахин өгнө</button><button class="btn sm ghost" data-call="${esc(a.id)}">Бүгдийг чагтлах</button>`}</div></div></details>`; }).join("")}</div></details>
@@ -2867,7 +2877,7 @@ async function viewAttendance(app){
     <div class="cta" style="margin:0 0 10px;gap:6px"><input id="aq" placeholder="Нэрээр хайх" style="flex:1 1 140px"><button class="btn sm ghost" id="aextra" type="button">+ Нэмж ирц бүртгэх</button></div>
     <div id="aexbox" style="display:none;margin-bottom:10px"><select id="aexsel"><option value="">— Энэ ангид бүртгэлгүй хүүхэд сонгох —</option>${ath.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}${a.phone?" · "+esc(a.phone):""}</option>`).join("")}</select></div>
     ${ath.length?`<div class="attlist" id="al">${ath.map(a=>`<div class="attrow" data-id="${esc(a.id)}"><label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer"><input type="checkbox" value="${esc(a.id)}" ${present.has(a.id)?"checked":""}>
-      <span class="nm">${esc(a.name)}${a.phone?`<small class="muted" style="display:block;font-weight:400">${esc(a.phone)}${+a.debt>0?` · <b style="color:var(--red)">өр ${fmt(+a.debt)}₮</b>`:""}</small>`:""}</span></label><span class="small muted">${cnt[a.id]||0} удаа</span>
+      ${avatar(a,34)}<span class="nm">${esc(a.name)}${a.phone?`<small class="muted" style="display:block;font-weight:400">${esc(a.phone)}${+a.debt>0?` · <b style="color:var(--red)">өр ${fmt(+a.debt)}₮</b>`:""}</small>`:""}</span></label><span class="small muted">${cnt[a.id]||0} удаа</span>
       <span class="ast"><button type="button" data-s="lv" title="Чөлөөтэй">Чөлөө</button><button type="button" data-s="ab" title="Тасалсан">Тас</button></span></div>`).join("")}</div>`
       :`<div class="empty">Тамирчин алга.</div>`}
     <div class="savebar"><span id="acnt"></span><button class="btn" id="asave">Ирц хадгалах</button></div></div>
@@ -2974,7 +2984,7 @@ async function viewSettings(app){
 
 /* ---------------- CLUBI-ГААС МЭДЭЭЛЭЛ ОРУУЛАХ, АРХИВ ---------------- */
 // localStorage "clubi-import": [{i,k,l,f,m,b,g,r,a,n,d}] (Clubi-ийн жагсаалтаас хуулсан). Идэвхтэй (a=1) нь athletes, бусад нь archive/clubi-N {items[]} руу орно.
-const impName=c=>{ const cap=x=>String(x||"").trim().replace(/\s+/g," ").split(" ").map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():"").join(" "), f=cap(c.f), l=String(c.l||"").trim(); return (l&&l.toLowerCase()!==f.toLowerCase()?l[0].toUpperCase()+".":"")+f; };
+const impName=c=>{ if(!String(c.l||"").trim()&&/\./.test(String(c.f||""))) return String(c.f).trim(); const cap=x=>String(x||"").trim().replace(/\s+/g," ").split(" ").map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():"").join(" "), f=cap(c.f), l=String(c.l||"").trim(); return (l&&l.toLowerCase()!==f.toLowerCase()?l[0].toUpperCase()+".":"")+f; };
 const impAth=c=>({name:impName(c)||"Нэргүй",lastName:c.l||"",phone:c.m||"",birthDate:c.b||"",birthYear:c.b?Number(c.b.slice(0,4)):null,gender:c.g==="Эрэгтэй"?"Эр":c.g==="Эмэгтэй"?"Эм":"",belt:"Цагаан",weightCat:"",status:"active",regBy:"coach",src:"clubi",clubiId:c.i,clubiCode:c.k||"",debt:+c.r||0,note:c.n||"",createdAt:c.d||today()});
 // localStorage "clubi-classes": [{cid,name,days,extra[],dur,prices[],members[clubiId],paid[clubiId]}] → classes (+ энэ сарын төлбөр: Clubi-д үлдэгдэлгүй бол "Төлсөн")
 async function viewImportClasses(app, K){
@@ -3024,9 +3034,9 @@ async function viewArchive(app){
   app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Архив <span class="muted small">${all.length} хүн</span></h2><p>Өмнө нь суралцаж байсан гишүүд. Эргэж ирвэл "Сэргээх" дарж гишүүдэд нэмнэ.</p></div><a class="btn sm ghost" href="#athletes">‹ Гишүүд</a></div>
     <input id="arq" placeholder="Нэр эсвэл утсаар хайх" style="margin-bottom:10px"><div id="arl"></div></section>`;
   const draw=()=>{ const q=$("#arq").value.trim().toLowerCase(), L=(q?all.filter(c=>(impName(c)+" "+c.l+" "+c.m).toLowerCase().includes(q)):all).slice(0,40);
-    $("#arl").innerHTML=L.length?`<div class="list">${L.map(c=>`<div class="item" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 170px"><h3>${esc(impName(c))}</h3><div class="small muted">${c.m?"утас "+esc(c.m):""}${c.b?" · "+esc(c.b):""}${c.d?" · бүртгүүлсэн "+esc(c.d):""}${c.r>0?` · <b>өр ${fmt(c.r)}₮</b>`:""}</div></div><button class="btn sm ghost" data-rs="${esc(c.i)}">Сэргээх</button></div>`).join("")}</div>${!q&&all.length>40?`<p class="small muted">Эхний 40-ийг харуулж байна. Хайж олоорой.</p>`:""}`:`<div class="empty">${all.length?"Олдсонгүй.":"Архив хоосон байна."}</div>`;
+    $("#arl").innerHTML=L.length?`<div class="list">${L.map(c=>`<div class="item" style="flex-wrap:wrap;gap:10px;align-items:center">${avatar({name:impName(c)},44)}<div style="flex:1 1 170px"><h3 style="margin:0">${esc(impName(c))}${c.belt?" "+beltChip(c.belt):""}</h3><div class="small muted">${c.m?"утас "+esc(c.m):""}${c.b?" · "+esc(c.b):""}${c.d?" · бүртгүүлсэн "+esc(c.d):""}${c.r>0?` · <b>өр ${fmt(c.r)}₮</b>`:""}</div></div><button class="btn sm ghost" data-rs="${esc(c.i)}">Сэргээх</button></div>`).join("")}</div>${!q&&all.length>40?`<p class="small muted">Эхний 40-ийг харуулж байна. Хайж олоорой.</p>`:""}`:`<div class="empty">${all.length?"Олдсонгүй.":"Архив хоосон байна."}</div>`;
     $("#arl").querySelectorAll("[data-rs]").forEach(b=>b.onclick=async()=>{ const c=all.find(x=>x.i===b.dataset.rs); if(!confirm(`${impName(c)}-г гишүүдэд сэргээх үү?`)) return;
-      const id=await store.add("athletes",impAth(c)); const d=docs.find(x=>x.id===c._d); d.items=d.items.filter(x=>x.i!==c.i); await store.set("archive/"+d.id,{items:d.items}); toast("Сэргээлээ"); location.hash="#athlete/"+id; }); };
+      const id=await store.add("athletes",{...impAth(c),...(c.belt?{belt:c.belt}:{})}); const d=docs.find(x=>x.id===c._d); d.items=d.items.filter(x=>x.i!==c.i); await store.set("archive/"+d.id,{items:d.items}); toast("Сэргээлээ"); location.hash="#athlete/"+id; }); };
   $("#arq").oninput=draw; draw();
 }
 
