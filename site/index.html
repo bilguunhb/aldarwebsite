@@ -815,7 +815,7 @@ function renderNav(route){
   if(S.role==="guest") items.push(["join","Элсэлт"],...(CONFIG.hidePrices?[]:[["fees","Төлбөр"]]));
   if(S.role==="athlete") items.push(["belts","Бүс ба тууз"]);
   if(S.role==="athlete") items.push(["me","Миний самбар"],...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["req","Чөлөө, санал"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
-  if(S.role==="coach") items.push(["today","Өнөөдөр"],["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["req","Чөлөө, санал"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Клубын шинжилгээ"],["exams","Бүсний шалгалт"]);
+  if(S.role==="coach") items.push(["today","Өнөөдөр"],["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["req","Чөлөө, санал"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Клубын шинжилгээ"],["exams","Бүсний шалгалт"],["settings","Тохиргоо"]);
   if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],...(CONFIG.hidePrices?[]:[["pfees","Үнэ, төлбөр"]]),...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["req","Чөлөө, санал"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
   if(S.role==="guest") items.push(["login","Нэвтрэх"]);
   $("#nav").innerHTML = items.map(([h,t])=>`<a href="#${h}" class="${route===h?"on":""}">${t}</a>`).join("");
@@ -889,6 +889,9 @@ async function router(){
     if(route==="news") return viewNews(app);
     if(route==="today") return viewToday(app);
     if(route==="req") return viewReq(app);
+    if(route==="import") return viewImport(app);
+    if(route==="settings") return viewSettings(app);
+    if(route==="archive") return viewArchive(app);
     if(route==="att") return viewAttendance(app);
     if(route==="pay") return viewPayments(app);
     if(route==="athletes") return viewAthletes(app);
@@ -1330,7 +1333,7 @@ async function viewAthletes(app){
   const SRC={self:["Тамирчин өөрөө","ok"],parent:["Эцэг эхээр","warn"],coach:["Багш нэмсэн",""]};
   const srcChip=a=>{const s=SRC[src(a)]||SRC.coach; return `<span class="chip ${s[1]}">${s[0]}</span>`;};
   const cnt=k=>list.filter(a=>src(a)===k).length;
-  app.innerHTML=`<div id="dreq"></div><div id="preq"></div>${unread.length?`<section class="sec"><h2>Тамирчдын багшид бичсэн шинэ зүйл <span class="chip warn">${unread.length}</span></h2>
+  app.innerHTML=`<div class="cta noprint" style="justify-content:flex-end;margin-bottom:6px"><a class="btn sm ghost" href="#archive">Архив (хуучин гишүүд)</a>${(()=>{ try{ return localStorage.getItem("clubi-import")?`<a class="btn sm" href="#import">Clubi-гаас оруулах</a>`:""; }catch(e){ return ""; } })()}</div><div id="dreq"></div><div id="preq"></div>${unread.length?`<section class="sec"><h2>Тамирчдын багшид бичсэн шинэ зүйл <span class="chip warn">${unread.length}</span></h2>
     <div class="list">${unread.map(n=>`<a class="item" href="#athlete/${esc(n.a.id)}/notes" style="text-decoration:none;color:inherit;display:block"><h3>${esc(n.a.name)} ${n.mood?NOTE_MOOD[n.mood-1]:""}</h3>
       <div class="small muted">${esc(n.date||"")}, ${esc(noteCat(n.cat))}</div><p class="small" style="margin:.3em 0 0">${esc((n.text||"").slice(0,140))}${(n.text||"").length>140?"…":""}</p></a>`).join("")}</div></section>`:""}${pending.length?`<section class="sec"><h2>Шинэ бүртгэл <span class="chip warn">${pending.length}</span></h2>
     <p class="muted small">Танай клубын тамирчин мөн бол зөвшөөрнө. Танихгүй хүн бол татгалзахад бүртгэл устна.</p>
@@ -2757,6 +2760,64 @@ async function viewAttendance(app){
   $("#asave").onclick=async()=>{ const ids=boxes().filter(b=>b.checked).map(b=>b.value);
     await store.set("attendance/"+date,{date,present:ids,count:ids.length,updatedAt:new Date().toISOString().slice(0,16)});
     toast(`${date}: ${ids.length} хүүхэд ирсэн гэж хадгаллаа`); viewAttendance(app); };
+}
+
+/* ---------------- ТОХИРГОО (багш нар, холбоосууд) ---------------- */
+const OWNER_EMAIL="bilguunhb777@gmail.com";
+async function viewSettings(app){
+  app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
+  const co=(await store.list("coaches").catch(()=>[])).sort((a,b)=>a.id.localeCompare(b.id)), own=(S.user.email||"").toLowerCase()===OWNER_EMAIL;
+  const link=(h,t,d)=>`<a class="item" href="${h}" style="text-decoration:none;color:inherit"><div><h3>${t}</h3><div class="small muted">${d}</div></div><span class="muted">›</span></a>`;
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Тохиргоо</h2><p>Клубын үндсэн тохиргоо.</p></div></div>
+    <h3>Багш нар</h3><p class="small muted" style="margin:0 0 8px">Энд нэмсэн Gmail хаягтай хүн сайтад багшийн эрхтэй нэвтэрч ирц, төлбөр, шалгалт бүртгэнэ.${own?"":" Багш нэмэх, хасахыг зөвхөн ахлах багш хийнэ."}</p>
+    <div class="list">${co.map(c=>`<div class="item" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 170px"><h3>${esc(c.name||c.id)} ${c.id===OWNER_EMAIL?`<span class="chip ok">Ахлах багш</span>`:""}</h3><div class="small muted">${esc(c.id)}</div></div>${own&&c.id!==OWNER_EMAIL?`<button class="btn sm ghost" data-cdel="${esc(c.id)}">Хасах</button>`:""}</div>`).join("")||`<div class="empty">Багш бүртгэгдээгүй.</div>`}</div>
+    ${own?`<form id="cof" class="cta" style="margin-top:10px;gap:8px"><input name="name" placeholder="Нэр" required style="flex:1 1 120px"><input name="email" type="email" placeholder="Gmail хаяг" required style="flex:2 1 180px"><button class="btn sm">Багш нэмэх</button></form>`:""}
+    <h3 style="margin-top:22px">Үйлчилгээ ба бусад</h3>
+    <div class="list">${link("#classes","Анги, үйлчилгээ","Анги, хуваарь, үнэ, багц, ажиллахгүй өдөр")}${link("#archive","Архив","Өмнө суралцаж байсан гишүүд")}${link("#req","Чөлөө, санал гомдол","Ирсэн хүсэлтүүд")}${link("#news","Мэдэгдэл","Гишүүд, эцэг эхэд мэдэгдэл илгээх")}${link("#exams","Бүсний шалгалт","Туузны шалгалт, шалгалтын апп")}</div>
+  </section>`;
+  const f=$("#cof"); if(f) f.onsubmit=async e=>{ e.preventDefault(); const em=f.email.value.trim().toLowerCase(); await store.set("coaches/"+em,{name:f.name.value.trim(),addedAt:today(),addedBy:S.user.email}); toast("Багш нэмэгдлээ"); viewSettings(app); };
+  app.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=async()=>{ if(!confirm(`${b.dataset.cdel} хаягийн багшийн эрхийг хасах уу?`)) return; await store.del("coaches/"+b.dataset.cdel); toast("Хаслаа"); viewSettings(app); });
+}
+
+/* ---------------- CLUBI-ГААС МЭДЭЭЛЭЛ ОРУУЛАХ, АРХИВ ---------------- */
+// localStorage "clubi-import": [{i,k,l,f,m,b,g,r,a,n,d}] (Clubi-ийн жагсаалтаас хуулсан). Идэвхтэй (a=1) нь athletes, бусад нь archive/clubi-N {items[]} руу орно.
+const impName=c=>{ const cap=x=>String(x||"").trim().replace(/\s+/g," ").split(" ").map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():"").join(" "), f=cap(c.f), l=String(c.l||"").trim(); return (l&&l.toLowerCase()!==f.toLowerCase()?l[0].toUpperCase()+".":"")+f; };
+const impAth=c=>({name:impName(c)||"Нэргүй",lastName:c.l||"",phone:c.m||"",birthDate:c.b||"",birthYear:c.b?Number(c.b.slice(0,4)):null,gender:c.g==="Эрэгтэй"?"Эр":c.g==="Эмэгтэй"?"Эм":"",belt:"Цагаан",weightCat:"",status:"active",regBy:"coach",src:"clubi",clubiId:c.i,clubiCode:c.k||"",debt:+c.r||0,note:c.n||"",createdAt:c.d||today()});
+async function viewImport(app){
+  let C=[]; try{ C=JSON.parse(localStorage.getItem("clubi-import")||"[]"); }catch(e){}
+  if(!C.length){ app.innerHTML=`<section class="sec"><h2>Clubi-гаас оруулах</h2><div class="empty">Оруулах мэдээлэл алга. <a href="#athletes">Гишүүд рүү буцах</a></div></section>`; return; }
+  app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
+  const ex=await store.list("athletes"), nrm=x=>String(x||"").toLowerCase().replace(/[^a-zа-яөүё0-9]/gi,""), have=new Set(ex.map(a=>a.clubiId).filter(Boolean));
+  const act=C.filter(c=>c.a), old=C.filter(c=>!c.a);
+  const match=c=>ex.find(a=>!a.clubiId&&(nrm(a.name)===nrm(impName(c))||(c.m&&a.phone===c.m&&nrm(a.name).includes(nrm(c.f)))));
+  const done=act.filter(c=>have.has(c.i)), todo=act.filter(c=>!have.has(c.i)), mt=todo.filter(match), nw=todo.filter(c=>!match(c));
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Clubi-гаас мэдээлэл оруулах</h2><p>Clubi-д бүртгэлтэй ${C.length} хүнийг энэ сайт руу зөөнө.</p></div></div>
+    <div class="grid stats"><div class="panel stat"><b>${nw.length}</b><span>Шинээр "Гишүүд"-д нэмэгдэнэ (одоо суралцаж буй)</span></div>
+      <div class="panel stat"><b>${mt.length}</b><span>Сайтад аль хэдийн байгаа — мэдээллийг нь нөхнө</span></div>
+      <div class="panel stat"><b>${old.length}</b><span>Архивт орно (одоо суралцаагүй)</span></div>${done.length?`<div class="panel stat"><b>${done.length}</b><span>Өмнө нь оруулсан</span></div>`:""}</div>
+    <p class="small muted">Нэмэгдэх хүүхдүүд "Цагаан" бүстэй орно — бүсийг нь дараа нь гишүүний хуудаснаас засна. Clubi дахь төлбөрийн үлдэгдэл "өр" болж хадгалагдана. Буруу болбол "Clubi-гаас орсныг буцаах" товчоор бүгдийг арилгаж болно.</p>
+    ${mt.length?`<details class="add"><summary>Таарсан ${mt.length} хүүхэд</summary><p class="small">${mt.map(c=>esc(impName(c))+" → "+esc(match(c).name)).join(" · ")}</p></details>`:""}
+    <div class="cta" style="margin-top:12px"><button class="btn" id="impGo" ${nw.length+mt.length+old.length?"":"disabled"}>Оруулж эхлэх</button><button class="btn ghost" id="impUndo">Clubi-гаас орсныг буцаах</button></div><p id="impSt" class="small"></p></section>`;
+  const st=m=>$("#impSt").textContent=m;
+  $("#impGo").onclick=async()=>{ if(!confirm(`${nw.length} гишүүн нэмж, ${mt.length}-г шинэчилж, ${old.length}-г архивт оруулах уу?`)) return; $("#impGo").disabled=true;
+    try{ let n=0; for(const c of nw){ await store.add("athletes",impAth(c)); if(++n%10===0) st(`Гишүүд: ${n} / ${nw.length}`); }
+      for(const c of mt){ const a=match(c); await store.set("athletes/"+a.id,{clubiId:c.i,clubiCode:c.k||"",debt:+c.r||0,...(a.phone?{}:{phone:c.m||""}),...(a.birthDate||!c.b?{}:{birthDate:c.b})}); }
+      for(let i=0;i<old.length;i+=250){ await store.set("archive/clubi-"+(i/250),{src:"clubi",items:old.slice(i,i+250)}); st(`Архив: ${Math.min(i+250,old.length)} / ${old.length}`); }
+      try{ localStorage.removeItem("clubi-import"); }catch(e){}
+      st(`Дууслаа: ${nw.length} гишүүн нэмэгдэж, ${mt.length} шинэчлэгдэж, ${old.length} архивт орлоо.`); toast("Мэдээлэл орлоо"); }catch(e){ st("Алдаа гарлаа: "+(e.message||e)+". Дахин дарвал үлдсэнийг нь үргэлжлүүлнэ."); $("#impGo").disabled=false; } };
+  $("#impUndo").onclick=async()=>{ const X=ex.filter(a=>a.src==="clubi"); if(!X.length) return toast("Clubi-гаас орсон гишүүн алга"); if(!confirm(`Clubi-гаас орсон ${X.length} гишүүнийг болон архивыг устгах уу? Тэдний ирц, төлбөрийн бүртгэл үлдэнэ.`)) return;
+    let n=0; for(const a of X){ await store.del("athletes/"+a.id); if(++n%10===0) st(`Устгаж байна: ${n} / ${X.length}`); } for(const d of await store.list("archive").catch(()=>[])) await store.del("archive/"+d.id); st("Буцаалаа."); };
+}
+async function viewArchive(app){
+  app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
+  const docs=await store.list("archive").catch(()=>[]), all=docs.flatMap(d=>(d.items||[]).map(c=>({...c,_d:d.id})));
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Архив <span class="muted small">${all.length} хүн</span></h2><p>Өмнө нь суралцаж байсан гишүүд. Эргэж ирвэл "Сэргээх" дарж гишүүдэд нэмнэ.</p></div><a class="btn sm ghost" href="#athletes">‹ Гишүүд</a></div>
+    <input id="arq" placeholder="Нэр эсвэл утсаар хайх" style="margin-bottom:10px"><div id="arl"></div></section>`;
+  const draw=()=>{ const q=$("#arq").value.trim().toLowerCase(), L=(q?all.filter(c=>(impName(c)+" "+c.l+" "+c.m).toLowerCase().includes(q)):all).slice(0,40);
+    $("#arl").innerHTML=L.length?`<div class="list">${L.map(c=>`<div class="item" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 170px"><h3>${esc(impName(c))}</h3><div class="small muted">${c.m?"утас "+esc(c.m):""}${c.b?" · "+esc(c.b):""}${c.d?" · бүртгүүлсэн "+esc(c.d):""}${c.r>0?` · <b>өр ${fmt(c.r)}₮</b>`:""}</div></div><button class="btn sm ghost" data-rs="${esc(c.i)}">Сэргээх</button></div>`).join("")}</div>${!q&&all.length>40?`<p class="small muted">Эхний 40-ийг харуулж байна. Хайж олоорой.</p>`:""}`:`<div class="empty">${all.length?"Олдсонгүй.":"Архив хоосон байна."}</div>`;
+    $("#arl").querySelectorAll("[data-rs]").forEach(b=>b.onclick=async()=>{ const c=all.find(x=>x.i===b.dataset.rs); if(!confirm(`${impName(c)}-г гишүүдэд сэргээх үү?`)) return;
+      const id=await store.add("athletes",impAth(c)); const d=docs.find(x=>x.id===c._d); d.items=d.items.filter(x=>x.i!==c.i); await store.set("archive/"+d.id,{items:d.items}); toast("Сэргээлээ"); location.hash="#athlete/"+id; }); };
+  $("#arq").oninput=draw; draw();
 }
 
 /* ---------------- ЧӨЛӨӨНИЙ ХҮСЭЛТ, САНАЛ ГОМДОЛ ---------------- */

@@ -32,10 +32,11 @@ service cloud.firestore {
         isActive(request.auth.uid);
     }
 
-    // Багш нарын жагсаалт — Firebase console-оос гараар нэмнэ
+    // Багш нарын жагсаалт — ахлах багш сайтын Тохиргоо хэсгээс нэмнэ
     match /coaches/{email} {
       allow read: if signedIn() && (request.auth.token.email == email || isCoach());
-      allow write: if false;
+      // Багш нэмэх, хасахыг зөвхөн ахлах багш (эзэмшигч) хийнэ; өөрийгөө хасаж чадахгүй
+      allow write: if signedIn() && request.auth.token.email == "bilguunhb777@gmail.com" && email != "bilguunhb777@gmail.com";
     }
 
     // Бүртгэл устгах хүсэлт (App Store-ийн шаардлага): хэрэглэгч өөрийнхийгөө үүсгэнэ, багш харж устгана
@@ -184,6 +185,11 @@ service cloud.firestore {
       allow create: if isCoach() && request.resource.data.by == request.auth.token.email;
       allow delete: if isCoach();
       allow update: if false;
+    }
+
+    // Архив (хуучин гишүүд) — зөвхөн багш
+    match /archive/{x} {
+      allow read, write: if isCoach();
     }
 
     // Санал, гомдол: хэрэглэгч өөрийн баримтад бичнэ, багш уншина; хариуг багш feedbackRe-д бичнэ
