@@ -267,6 +267,7 @@ body.coachside:not(.app)[data-r=home] #app>*:not(.hero){max-width:1080px;margin-
 .helpd{margin:8px 0}.helpd ul{margin:8px 0 4px;padding-left:20px}.helpd li{margin:6px 0;line-height:1.55}@media print{.helpd:not([open])>*:not(summary){display:block}}
 body.assist #tdPay,body.assist #tdUnpaid,body.assist #app a[href="#pay"],body.assist #app a[href="#news"],body.assist #app a[href="#athletes"],body.assist #app a[href="#classes"],body.assist #app a[href="#report"],body.assist #app a[href="#exams"],body.assist #app a[href="#req"],body.assist #app a.tdt:not([href="#att"]):not([href="#stripes"]){display:none}
 body.assist #app a[href^="#athlete/"]{pointer-events:none;text-decoration:none;color:inherit}
+.adebt{display:inline-flex;align-items:center;gap:6px;flex:none}.adebt b{color:var(--red);font-size:.82rem;white-space:nowrap}.adebt .btn{padding:4px 9px;font-size:.78rem}
 .vmt{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card);flex:none}.vmt button{border:0;background:none;padding:7px 11px;font-size:1.05rem;line-height:1;cursor:pointer;color:var(--muted)}.vmt button.on{background:var(--navy);color:#fff}
 #mview.vm-list .mgrid{display:none}#mview.vm-grid .tbl-wrap{display:none}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
@@ -2941,6 +2942,17 @@ async function viewAttendance(app){
   const LV=new Set(doc?.leave||[]), AB=new Set(doc?.absent||[]), EX=new Set(doc?.extra||[]);
   allLeaves(ath).then(L=>{ app.querySelectorAll(".attrow").forEach(r=>{ const l=onLeave(L,r.dataset.id,date); if(l&&l.status==="ok"&&!present.has(r.dataset.id)&&!AB.has(r.dataset.id)) LV.add(r.dataset.id); }); paint(); upd(); }).catch(()=>{});
   allLeaves(ath).then(L=>app.querySelectorAll(".attrow").forEach(r=>{ const l=onLeave(L,r.dataset.id,date); if(l) r.querySelector(".nm").insertAdjacentHTML("afterend",`<span class="chip ${l.status==="ok"?"ok":"warn"}" title="${esc(l.reason||"")}">Чөлөөтэй${l.status==="pending"?" (хүсэлт)":""}</span>`); })).catch(()=>{});
+  // Ирц бүртгэх зуураа төлбөр нэхэх (Clubi шиг): энэ сарын төлбөрөө төлөөгүй хүүхдийн мөрөнд үлдэгдэл + "Нэхэх" товч
+  if(CONFIG.trackPayments&&!S.assist&&div&&div!=="Бүгд"){ const kc=liveC.find(x=>x.id===div), mo=today().slice(0,7), mN=Number(mo.slice(5)), M=kc?ath.filter(a=>(kc.members||[]).includes(a.id)):[];
+    const sentK="payAsk-"+mo, sent=()=>{ try{ return JSON.parse(localStorage.getItem(sentK)||"{}"); }catch(e){ return {}; } };
+    const ask=async(a,left)=>{ await notifyOne(a.id,`${mN}-р сарын төлбөрийн сануулга`,`${a.name}-ийн ${mN}-р сарын сургалтын төлбөр ${fmt(left)}₮ төлөгдөөгүй байна. Төлбөрөө төлнө үү. Асуух зүйл байвал багштай холбогдоорой.`); const o=sent(); o[a.id]=today(); try{ localStorage.setItem(sentK,JSON.stringify(o)); }catch(e){} };
+    Promise.all(M.map(async a=>[a, await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null)])).then(R=>{ if(!document.body.contains($("#al"))) return;
+      const U=R.map(([a,p])=>{ const exp=+(p?.expected??monthFee(a,cls)), amt=+(p?.amount||0); return {a,left:exp-amt}; }).filter(x=>x.left>0), sn=sent();
+      U.forEach(({a,left})=>{ const r=app.querySelector(`.attrow[data-id="${a.id}"]`); if(!r||r.querySelector(".adebt")) return;
+        r.querySelector(".ast").insertAdjacentHTML("beforebegin",`<span class="adebt"><b>${fmt(left)}₮</b><button type="button" class="btn sm ghost" data-ask="${esc(a.id)}">${sn[a.id]?"✓ Нэхсэн "+esc(sn[a.id].slice(5)):"🔔 Нэхэх"}</button></span>`); });
+      app.querySelectorAll("[data-ask]").forEach(b=>b.onclick=async()=>{ const u=U.find(x=>x.a.id===b.dataset.ask); b.disabled=true; await ask(u.a,u.left); b.textContent="✓ Нэхсэн"; toast(`${u.a.name}: төлбөрийн сануулга илгээлээ`); });
+      if(U.length&&!$("#askall")){ $("#aextra").insertAdjacentHTML("afterend",`<button class="btn sm ghost" id="askall" type="button">🔔 Төлөөгүй ${U.length} хүнд нэхэх</button>`);
+        $("#askall").onclick=async()=>{ if(!confirm(`Энэ ангийн ${mN}-р сарын төлбөрөө төлөөгүй ${U.length} хүүхдийн эцэг эх, тамирчинд сануулга илгээх үү?`)) return; $("#askall").disabled=true; for(const u of U) await ask(u.a,u.left); app.querySelectorAll("[data-ask]").forEach(b=>{ b.textContent="✓ Нэхсэн"; b.disabled=true; }); toast(`${U.length} хүнд сануулга илгээлээ`); }; } }).catch(()=>{}); }
   const boxes=()=>[...app.querySelectorAll("#al input")];
   const vis=()=>boxes().filter(b=>b.closest(".attrow").style.display!=="none");
   const byId=Object.fromEntries(ath.map(a=>[a.id,a]));
