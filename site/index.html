@@ -363,9 +363,15 @@ details.add[open]{padding-bottom:16px}
 body.app:not(.home) .apc{background:linear-gradient(160deg,hsl(var(--h) 35% 16%),#1A1D18 75%);border-color:hsl(var(--h) 30% 26%);color:var(--ink);--c:hsl(var(--h) 80% 66%)}
 body.app:not(.home) .apc.on{--c:var(--lime);border-color:var(--lime);box-shadow:0 4px 22px rgba(205,243,92,.18)}body.app:not(.home) .apc.on .apn{color:#12140F}
 body.app:not(.home) .apc .apr{background:rgba(255,255,255,.1)}body.app:not(.home) .apc.all{background:#1A1D18;--c:#9AA290}
-.schg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}@media(max-width:900px){.schg{grid-template-columns:1fr}}
-.schd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.schd.td{border-color:var(--ok)}.schd h4{margin:0 0 8px;font-size:.9rem}
-.schc{display:block;text-decoration:none;color:var(--ink);border-left:4px solid hsl(var(--h) 62% 50%);background:hsl(var(--h) 70% 96%);border-radius:8px;padding:7px 9px;margin-bottom:6px}
+.scht{display:grid;grid-template-columns:86px repeat(7,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.schh{padding:10px 8px;font-weight:700;font-size:.88rem;text-align:center;background:var(--navy);color:#fff}.schh.td{background:var(--navy2)}
+.schp{padding:14px 8px;border-top:1px solid var(--line);background:rgba(16,30,72,.04);text-align:center}.schp i{font-style:normal;font-size:1.2rem;display:block}.schp b{display:block;font-size:.86rem}.schp small{color:var(--muted);font-size:.68rem}
+.schcell{padding:10px 8px;border-top:1px solid var(--line);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px;min-width:0;min-height:74px}.schcell.td{background:rgba(31,138,76,.06)}
+.schm{display:none}.schpl{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px}.schpl:first-of-type{margin-top:2px}
+@media(max-width:900px){.scht{display:none}.schm{display:grid;gap:10px}}
+@media print{.schm{display:none!important}.scht{display:grid!important}}
+.schd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.schd.td{border-color:var(--ok)}.schd h4{margin:0 0 8px;font-size:.95rem}body.app:not(.home) .scht{background:transparent}body.app:not(.home) .schp{background:rgba(255,255,255,.04)}
+.schc{display:block;text-decoration:none;color:var(--ink);border-left:4px solid hsl(var(--h) 62% 50%);background:hsl(var(--h) 70% 96%);border-radius:9px;padding:8px 10px;box-shadow:0 1px 2px rgba(16,30,72,.06)}.schm .schc{margin-bottom:8px}
 .schc b{display:block;font-size:.82rem}.schc span{display:block;font-size:.82rem;line-height:1.25;overflow-wrap:anywhere}.schc small{display:block;font-size:.7rem;color:var(--muted)}
 .schc.me{outline:2px solid var(--ok)}body.app:not(.home) .schc{background:hsl(var(--h) 30% 17%)}
 .lvl{margin:10px 0 14px}.lvlg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}@media(max-width:560px){.lvlg{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -2983,8 +2989,13 @@ async function viewSched(app){
     <div id="schB"></div></section>`;
   const draw=()=>{ const L=cls.filter(c=>!coach?true:mode==="all"||!val?true:mode==="class"?c.id===val:mode==="teacher"?String(c.coaches||"").includes(val):mode==="hall"?(c.hall||"").trim()===val:(c.members||[]).includes(val));
     const today1=WD[(new Date().getDay()+6)%7][0];
-    $("#schB").innerHTML=L.some(c=>WD.some(([d])=>c.days?.[d]))?`<div class="schg">${WD.map(([d,l])=>{ const R=L.filter(c=>c.days?.[d]).sort((a,b)=>a.days[d].localeCompare(b.days[d]));
-      return `<div class="schd ${d===today1?"td":""}"><h4>${l}${d===today1?` <span class="chip ok">Өнөөдөр</span>`:""}</h4>${R.map(c=>`<${coach?`a href="#classes"`:"div"} class="schc ${!coach&&mine(c)?"me":""}" style="--h:${[222,265,152,24,340,190,48][cls.indexOf(c)%7]}"><b>${esc(c.days[d])}–${end(c.days[d],c.durationMin)}</b><span>${esc(c.name)}</span>${c.coaches||c.hall?`<small>${esc([c.coaches,c.hall].filter(Boolean).join(" · "))}</small>`:""}${coach?`<small>${(c.members||[]).length} хүүхэд</small>`:mine(c)?`<small>Миний анги</small>`:""}</${coach?"a":"div"}>`).join("")||`<p class="small muted" style="margin:4px 0">Хичээлгүй</p>`}</div>`; }).join("")}</div>
+    const PARTS=[["Өглөө","☀️",0,12],["Өдөр","🌤",12,17],["Орой","🌙",17,24]], hr=t=>Number(String(t).split(":")[0])||0;
+    const card=(c,d)=>`<${coach?`a href="#classes"`:"div"} class="schc ${!coach&&mine(c)?"me":""}" style="--h:${[222,265,152,24,340,190,48][cls.indexOf(c)%7]}"><b>${esc(c.days[d])}–${end(c.days[d],c.durationMin)}</b><span>${esc(c.name)}</span>${c.coaches||c.hall?`<small>${esc([c.coaches,c.hall].filter(Boolean).join(" · "))}</small>`:""}${coach?`<small>${(c.members||[]).length} хүүхэд</small>`:mine(c)?`<small>Миний анги</small>`:""}</${coach?"a":"div"}>`;
+    const at=(d,p)=>L.filter(c=>c.days?.[d]&&hr(c.days[d])>=p[2]&&hr(c.days[d])<p[3]).sort((a,b)=>a.days[d].localeCompare(b.days[d]));
+    const P=PARTS.filter(p=>WD.some(([d])=>at(d,p).length));
+    $("#schB").innerHTML=L.some(c=>WD.some(([d])=>c.days?.[d]))?`<div class="scht"><div class="schh"></div>${WD.map(([d,l])=>`<div class="schh ${d===today1?"td":""}">${l}${d===today1?` <span class="chip ok">Өнөөдөр</span>`:""}</div>`).join("")}
+      ${P.map(p=>`<div class="schp"><i>${p[1]}</i><b>${p[0]}</b><small>${String(p[2]).padStart(2,"0")}:00–${p[3]}:00</small></div>${WD.map(([d])=>`<div class="schcell ${d===today1?"td":""}">${at(d,p).map(c=>card(c,d)).join("")}</div>`).join("")}`).join("")}</div>
+      <div class="schm">${WD.map(([d,l])=>`<div class="schd ${d===today1?"td":""}"><h4>${l}${d===today1?` <span class="chip ok">Өнөөдөр</span>`:""}</h4>${P.map(p=>at(d,p).length?`<div class="schpl">${p[1]} ${p[0]}</div>${at(d,p).map(c=>card(c,d)).join("")}`:"").join("")||`<p class="small muted" style="margin:4px 0">Хичээлгүй</p>`}</div>`).join("")}</div>
       ${L.filter(c=>c.desc&&/Нэмэлт цаг/.test(c.desc)).map(c=>`<p class="small muted">${esc(c.name)}: ${esc(c.desc)}</p>`).join("")}`:`<div class="empty">Хуваарь алга.</div>`; };
   if(coach){ const setM=()=>{ app.querySelectorAll("#schT a").forEach(a=>a.classList.toggle("on",a.dataset.m===mode));
       const O=mode==="class"?cls.map(c=>[c.id,c.name]):mode==="teacher"?teachers.map(t=>[t,t]):mode==="hall"?halls.map(t=>[t,t]):mode==="ath"?ath.map(a=>[a.id,a.name]):[];
