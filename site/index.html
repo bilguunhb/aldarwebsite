@@ -814,9 +814,9 @@ function renderNav(route){
   const items=[["home","Клуб"]];
   if(S.role==="guest") items.push(["join","Элсэлт"],...(CONFIG.hidePrices?[]:[["fees","Төлбөр"]]));
   if(S.role==="athlete") items.push(["belts","Бүс ба тууз"]);
-  if(S.role==="athlete") items.push(["me","Миний самбар"],...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
-  if(S.role==="coach") items.push(["today","Өнөөдөр"],["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Клубын шинжилгээ"],["exams","Бүсний шалгалт"]);
-  if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],...(CONFIG.hidePrices?[]:[["pfees","Үнэ, төлбөр"]]),...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
+  if(S.role==="athlete") items.push(["me","Миний самбар"],...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["req","Чөлөө, санал"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
+  if(S.role==="coach") items.push(["today","Өнөөдөр"],["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["req","Чөлөө, санал"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Клубын шинжилгээ"],["exams","Бүсний шалгалт"]);
+  if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],...(CONFIG.hidePrices?[]:[["pfees","Үнэ, төлбөр"]]),...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["req","Чөлөө, санал"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
   if(S.role==="guest") items.push(["login","Нэвтрэх"]);
   $("#nav").innerHTML = items.map(([h,t])=>`<a href="#${h}" class="${route===h?"on":""}">${t}</a>`).join("");
   const cur=items.find(([h])=>h===route); $("#mcur").textContent=cur?cur[1]:"Цэс";
@@ -855,6 +855,7 @@ async function router(){
       if(route==="pfees") return viewParentFees(app);
       if(route==="qpay") return viewQpay(app);
       if(route==="news") return viewNews(app);
+      if(route==="req") return viewReq(app);
       if(route==="belts") return viewBelts(app);
       if(route==="learn") return viewLearn(app);
       if(route==="comps") return viewComps(app, id);
@@ -868,6 +869,7 @@ async function router(){
       if(route==="me") return viewAthlete(app, S.athleteId, id||"overview");
       if(route==="qpay") return viewQpay(app);
       if(route==="news") return viewNews(app);
+      if(route==="req") return viewReq(app);
       if(route==="comps") return viewComps(app, id);
       if(route==="club") return viewChallenges(app, id);
       if(route==="rank") return viewRank(app);
@@ -886,6 +888,7 @@ async function router(){
     if(route==="classes") return viewClasses(app, id);
     if(route==="news") return viewNews(app);
     if(route==="today") return viewToday(app);
+    if(route==="req") return viewReq(app);
     if(route==="att") return viewAttendance(app);
     if(route==="pay") return viewPayments(app);
     if(route==="athletes") return viewAthletes(app);
@@ -2739,6 +2742,7 @@ async function viewAttendance(app){
     ${ath.map(a=>{ const n=cnt[a.id]||0, my=liveC.filter(c=>(c.members||[]).includes(a.id)), pct=Math.round(n/(my.length?Math.max(1,mAtt.filter(x=>my.some(c=>c.days?.[["sun","mon","tue","wed","thu","fri","sat"][new Date(x.id+"T12:00").getDay()]])).length):mAtt.length)*100); return `<tr><td>${esc(a.name)}</td><td>${my.length?my.map(c=>esc(c.name)).join(", "):esc(ageDiv(a.birthYear))}</td><td class="num">${n}</td><td class="num"><span class="chip ${pct>=80?"ok":pct>=50?"warn":"bad"}">${pct}%</span></td></tr>`; }).join("")}
     </tbody></table></div><p class="small muted">Хувийг тухайн сард ангийнх нь хичээлтэй өдрүүдэд ирц бүртгэгдсэн тоонд харьцуулсан. Ангигүй хүүхдийнхийг бүх бүртгэлтэй өдөрт харьцуулна.</p>`:`<div class="empty">Энэ сард ирц бүртгэгдээгүй байна.</div>`}
   </section>`;
+  allLeaves(ath).then(L=>app.querySelectorAll(".attrow").forEach(r=>{ const l=onLeave(L,r.dataset.id,date); if(l) r.querySelector(".nm").insertAdjacentHTML("afterend",`<span class="chip ${l.status==="ok"?"ok":"warn"}" title="${esc(l.reason||"")}">Чөлөөтэй${l.status==="pending"?" (хүсэлт)":""}</span>`); })).catch(()=>{});
   const boxes=()=>[...app.querySelectorAll("#al input")];
   const vis=()=>boxes().filter(b=>b.closest(".attrow").style.display!=="none");
   const upd=()=>{ const n=boxes().filter(b=>b.checked).length; $("#acnt").textContent=`Ирсэн: ${n} / ${ath.length}`; };
@@ -2753,6 +2757,61 @@ async function viewAttendance(app){
   $("#asave").onclick=async()=>{ const ids=boxes().filter(b=>b.checked).map(b=>b.value);
     await store.set("attendance/"+date,{date,present:ids,count:ids.length,updatedAt:new Date().toISOString().slice(0,16)});
     toast(`${date}: ${ids.length} хүүхэд ирсэн гэж хадгаллаа`); viewAttendance(app); };
+}
+
+/* ---------------- ЧӨЛӨӨНИЙ ХҮСЭЛТ, САНАЛ ГОМДОЛ ---------------- */
+// athletes/{id}/leaves/{x} {from,to,reason,status:pending|ok|no,by,byName,date}; feedback/{uid} {name,role,items[{id,date,type,text}]}; feedbackRe/{uid} {re:{id:{text,date}}}
+const LV_ST={pending:["Хүлээгдэж буй","warn"],ok:["Зөвшөөрсөн","ok"],no:["Татгалзсан","bad"]}, FB_T=["Санал","Хүсэлт","Гомдол","Талархал"];
+const onLeave=(L,id,d)=>L.find(l=>l.aid===id&&l.status!=="no"&&l.from<=d&&(l.to||l.from)>=d);
+async function allLeaves(ath){ return (await Promise.all(ath.map(async a=>(await store.list(`athletes/${a.id}/leaves`).catch(()=>[])).map(l=>({...l,aid:a.id,aname:a.name}))))).flat(); }
+async function viewReq(app){
+  app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
+  const coach=S.role==="coach", uid=S.user.uid, d0=today();
+  if(coach){
+    const ath=(await store.list("athletes")).filter(a=>a.status!=="pending");
+    const [L, F, R]=await Promise.all([allLeaves(ath), store.list("feedback").catch(()=>[]), store.list("feedbackRe").catch(()=>[])]);
+    const re=Object.fromEntries(R.map(r=>[r.id,r.re||{}]));
+    const P=L.filter(l=>l.status==="pending").sort((a,b)=>a.from.localeCompare(b.from)), O=L.filter(l=>l.status!=="pending"&&(l.to||l.from)>=d0.slice(0,8)+"01").sort((a,b)=>b.from.localeCompare(a.from));
+    const row=l=>`<div class="item" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 180px"><h3>${esc(l.aname)} <span class="chip ${LV_ST[l.status][1]}">${LV_ST[l.status][0]}</span></h3><div class="small muted">${esc(l.from)}${l.to&&l.to!==l.from?" – "+esc(l.to):""} · ${esc(l.reason||"шалтгаан бичээгүй")}${l.byName?" · "+esc(l.byName):""}</div></div>
+      ${l.status==="pending"?`<button class="btn sm" data-lv="${esc(l.aid)}|${esc(l.id)}|ok">Зөвшөөрөх</button><button class="btn sm ghost" data-lv="${esc(l.aid)}|${esc(l.id)}|no">Татгалзах</button>`:`<button class="btn sm ghost" data-lv="${esc(l.aid)}|${esc(l.id)}|del">Устгах</button>`}</div>`;
+    const items=F.flatMap(f=>(f.items||[]).map(i=>({...i,uid:f.id,name:f.name,role:f.role}))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Чөлөө, санал хүсэлт</h2><p>Эцэг эх, тамирчдаас ирсэн чөлөөний хүсэлт болон санал, гомдол.</p></div></div>
+      <h3>Чөлөөний хүсэлт ${P.length?`<span class="chip warn">${P.length} шинэ</span>`:""}</h3>
+      ${P.length?`<div class="list">${P.map(row).join("")}</div>`:`<div class="empty">Шинэ хүсэлт алга.</div>`}
+      ${O.length?`<details class="add" style="margin-top:10px"><summary>Энэ сарын шийдсэн хүсэлтүүд (${O.length})</summary><div class="list">${O.map(row).join("")}</div></details>`:""}
+      <h3 style="margin-top:22px">Санал, гомдол ${items.filter(i=>!re[i.uid]?.[i.id]).length?`<span class="chip warn">${items.filter(i=>!re[i.uid]?.[i.id]).length} хариулаагүй</span>`:""}</h3>
+      ${items.length?`<div class="list">${items.map(i=>{ const r=re[i.uid]?.[i.id]; return `<div class="item" style="display:block"><div class="small muted">${esc(i.date)} · ${esc(i.name||"")} (${i.role==="parent"?"эцэг эх":"тамирчин"}) · <b>${esc(i.type)}</b></div><p style="margin:.3em 0;white-space:pre-wrap">${esc(i.text)}</p>
+        ${r?`<p class="small" style="margin:.2em 0"><b>Таны хариу:</b> ${esc(r.text)}</p>`:`<form class="cta" data-fb="${esc(i.uid)}|${esc(i.id)}" style="gap:6px"><input name="t" placeholder="Хариу бичих" required style="flex:1 1 180px"><button class="btn sm">Хариулах</button></form>`}</div>`; }).join("")}</div>`:`<div class="empty">Санал, гомдол ирээгүй байна.</div>`}
+    </section>`;
+    app.querySelectorAll("[data-lv]").forEach(b=>b.onclick=async()=>{ const [aid,id,act]=b.dataset.lv.split("|");
+      if(act==="del"){ if(!confirm("Энэ хүсэлтийг устгах уу?")) return; await store.del(`athletes/${aid}/leaves/${id}`); } else await store.set(`athletes/${aid}/leaves/${id}`,{status:act,decidedBy:S.user.email||"",decidedAt:d0});
+      toast(act==="ok"?"Зөвшөөрлөө":act==="no"?"Татгалзлаа":"Устгалаа"); viewReq(app); });
+    app.querySelectorAll("[data-fb]").forEach(f=>f.onsubmit=async e=>{ e.preventDefault(); const [u,id]=f.dataset.fb.split("|"); await store.set("feedbackRe/"+u,{re:{...(re[u]||{}),[id]:{text:f.t.value.trim(),date:d0}}}); toast("Хариу илгээлээ"); viewReq(app); });
+    return;
+  }
+  const ids=S.role==="parent"?(S.myIds||[]):[S.athleteId];
+  const kids=(await Promise.all(ids.map(i=>store.get("athletes/"+i)))).filter(Boolean);
+  const [L, fb, fr]=await Promise.all([allLeaves(kids), store.get("feedback/"+uid).catch(()=>null), store.get("feedbackRe/"+uid).catch(()=>null)]);
+  const myName=S.role==="parent"?(S.parent?.name||S.user.displayName||S.user.email||"Эцэг эх"):(S.me?.name||"");
+  const items=(fb?.items||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Чөлөө, санал хүсэлт</h2><p>Бэлтгэлд ирж чадахгүй бол чөлөө аваарай. Санал, гомдлоо багшид шууд бичиж болно.</p></div></div>
+    <div class="panel"><h3 style="margin-top:0">Чөлөө авах</h3>
+      ${kids.length?`<form id="lvf" class="form">
+        ${kids.length>1?`<label>Хүүхэд<select name="aid">${kids.map(k=>`<option value="${esc(k.id)}">${esc(k.name)}</option>`).join("")}</select></label>`:`<input type="hidden" name="aid" value="${esc(kids[0].id)}">`}
+        <div class="row2"><label>Эхлэх өдөр<input type="date" name="from" value="${d0}" min="${d0}" required></label><label>Дуусах өдөр<input type="date" name="to" value="${d0}" min="${d0}" required></label></div>
+        <label>Шалтгаан<input name="reason" placeholder="Жишээ: өвчтэй, хөдөө явна, сургуулийн шалгалт" required maxlength="200"></label>
+        <button class="btn">Хүсэлт илгээх</button></form>`:`<div class="empty">Бүртгэлтэй хүүхэд алга.</div>`}
+    </div>
+    ${L.length?`<h3 style="margin-top:16px">Миний хүсэлтүүд</h3><div class="list">${L.sort((a,b)=>b.from.localeCompare(a.from)).slice(0,15).map(l=>`<div class="item" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 180px"><h3>${kids.length>1?esc(l.aname)+" · ":""}${esc(l.from)}${l.to&&l.to!==l.from?" – "+esc(l.to):""} <span class="chip ${LV_ST[l.status][1]}">${LV_ST[l.status][0]}</span></h3><div class="small muted">${esc(l.reason||"")}</div></div>${l.status==="pending"?`<button class="btn sm ghost" data-ldel="${esc(l.aid)}|${esc(l.id)}">Цуцлах</button>`:""}</div>`).join("")}</div>`:""}
+    <div class="panel" style="margin-top:18px"><h3 style="margin-top:0">Санал, хүсэлт, гомдол</h3>
+      <form id="fbf" class="form"><label>Төрөл<select name="type">${FB_T.map(t=>`<option>${t}</option>`).join("")}</select></label>
+        <label>Бичих<textarea name="text" rows="3" required maxlength="1000" placeholder="Зөвхөн багш уншина."></textarea></label><button class="btn">Илгээх</button></form></div>
+    ${items.length?`<h3 style="margin-top:16px">Миний илгээсэн</h3><div class="list">${items.map(i=>{ const r=fr?.re?.[i.id]; return `<div class="item" style="display:block"><div class="small muted">${esc(i.date)} · <b>${esc(i.type)}</b></div><p style="margin:.3em 0;white-space:pre-wrap">${esc(i.text)}</p>${r?`<p class="small" style="margin:.2em 0"><b>Багшийн хариу (${esc(r.date)}):</b> ${esc(r.text)}</p>`:`<p class="small muted" style="margin:.2em 0">Хариу хүлээгдэж байна.</p>`}</div>`; }).join("")}</div>`:""}
+  </section>`;
+  const lf=$("#lvf"); if(lf) lf.onsubmit=async e=>{ e.preventDefault(); const f=lf; if(f.to.value<f.from.value) return toast("Дуусах өдөр эхлэх өдрөөс өмнө байж болохгүй");
+    await store.add(`athletes/${f.aid.value}/leaves`,{from:f.from.value,to:f.to.value,reason:f.reason.value.trim(),status:"pending",by:uid,byName:myName,date:d0}); toast("Чөлөөний хүсэлт илгээлээ"); viewReq(app); };
+  app.querySelectorAll("[data-ldel]").forEach(b=>b.onclick=async()=>{ const [aid,id]=b.dataset.ldel.split("|"); await store.del(`athletes/${aid}/leaves/${id}`); toast("Цуцаллаа"); viewReq(app); });
+  $("#fbf").onsubmit=async e=>{ e.preventDefault(); const f=e.target; await store.set("feedback/"+uid,{name:myName,role:S.role,items:[...(fb?.items||[]),{id:Date.now().toString(36),date:d0,type:f.type.value,text:f.text.value.trim()}]}); toast("Илгээлээ. Багш уншаад хариу бичнэ."); viewReq(app); };
 }
 
 /* ---------------- ӨНӨӨДӨР (багшийн самбар) ---------------- */
@@ -2783,6 +2842,7 @@ async function viewToday(app){
       <a class="panel stat tdt" href="#athletes"><b>${pending.length}</b><span>Шинэ бүртгэл (зөвшөөрөх)</span></a>
       ${tile("tdNote","#athletes","Тамирчдын шинэ тэмдэглэл")}
       ${tile("tdFight","#fight","Шалгаагүй тулааны шинжилгээ")}
+      ${tile("tdReq","#req","Чөлөөний хүсэлт, санал")}
     </div>
     <div id="tdUnpaid"></div><div id="tdDaily"></div>
     ${away.length?`<h3 style="margin:20px 0 6px">14 хоног ирээгүй <span class="chip warn">${away.length}</span></h3><div class="list">${away.slice(0,12).map(a=>`<a class="item" href="#athlete/${esc(a.id)}/overview" style="text-decoration:none;color:inherit"><div><h3>${esc(a.name)}</h3><div class="small muted">${last[a.id]?"Сүүлд ирсэн: "+last[a.id]:"Ирц бүртгэгдээгүй"}${a.phone?" · утас "+esc(a.phone):""}</div></div></a>`).join("")}</div>${away.length>12?`<p class="small muted">…өөр ${away.length-12}</p>`:""}`:""}
@@ -2808,6 +2868,9 @@ async function viewToday(app){
     const c=$("#tdCopy"); if(c) c.onclick=async()=>{ try{ await navigator.clipboard.writeText(`Өнөөдрийн мэдээллээ (өглөөний зүрхний цохилт, жин) бөглөөгүй байна: ${M.map(r=>r.a.name).join(", ")}. Сайтад ороод бөглөөрэй.`); toast("Хуулагдлаа"); }catch(e){ toast("Хуулж чадсангүй"); } }; }).catch(()=>{});
   Promise.all(ath.map(a=>store.list(`athletes/${a.id}/notes`).catch(()=>[]))).then(R=>put("tdNote",R.flat().filter(n=>!n.seen).length,true)).catch(()=>put("tdNote","—"));
   Promise.all(ath.map(a=>store.list(`athletes/${a.id}/matches`).catch(()=>[]))).then(R=>put("tdFight",R.flat().filter(t=>!t.checked).length,true)).catch(()=>put("tdFight","—"));
+  Promise.all([allLeaves(ath), store.list("feedback").catch(()=>[]), store.list("feedbackRe").catch(()=>[])]).then(([L,F,R])=>{ const re=Object.fromEntries(R.map(r=>[r.id,r.re||{}]));
+    put("tdReq",L.filter(l=>l.status==="pending").length+F.reduce((n,f)=>n+(f.items||[]).filter(i=>!re[f.id]?.[i.id]).length,0),true);
+    const tl=ath.filter(a=>onLeave(L,a.id,d)); if(tl.length) $("#tdUnpaid").insertAdjacentHTML("beforebegin",`<p class="small muted" style="margin:8px 0 0">Өнөөдөр чөлөөтэй: ${tl.map(a=>esc(a.name)).join(", ")}</p>`); }).catch(()=>put("tdReq","—"));
 }
 
 /* ---------------- САРЫН ТАЙЛАН (эцэг эхэд) ---------------- */

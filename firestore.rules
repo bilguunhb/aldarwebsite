@@ -90,10 +90,19 @@ service cloud.firestore {
         allow read: if isCoach() || (isSelf(aid) && isActive(aid)) || isParentOf(aid);
         allow write: if isCoach();
       }
+      // Чөлөөний хүсэлт: тамирчин, эцэг эх илгээнэ (pending), багш шийднэ
+      match /leaves/{x} {
+        allow read: if isCoach() || (isSelf(aid) && isActive(aid)) || isParentOf(aid);
+        allow update, delete: if isCoach();
+        allow create: if ((isSelf(aid) && isActive(aid)) || isParentOf(aid))
+          && request.resource.data.status == "pending" && request.resource.data.by == request.auth.uid;
+        allow delete: if ((isSelf(aid) && isActive(aid)) || isParentOf(aid))
+          && resource.data.status == "pending" && resource.data.by == request.auth.uid;
+      }
       // Жин, сэтгэлзүй, тулаан, зорилт
       match /{sub}/{x} {
         allow read, write: if isCoach() ||
-          (isSelf(aid) && sub != "exams" && sub != "results" && sub != "payments" && sub != "matches" && isActive(aid)) ||
+          (isSelf(aid) && sub != "exams" && sub != "results" && sub != "payments" && sub != "matches" && sub != "leaves" && isActive(aid)) ||
           // Эцэг эх: жин, зорилт; сэтгэлзүйн асуулгыг зөвхөн бага насны хүүхдийнх
           (isParentOf(aid) && (sub == "weights" || sub == "meta" || sub == "hr" || sub == "precomp" || (sub == "mental" && isYoung(aid))));
       }
@@ -175,6 +184,17 @@ service cloud.firestore {
       allow create: if isCoach() && request.resource.data.by == request.auth.token.email;
       allow delete: if isCoach();
       allow update: if false;
+    }
+
+    // Санал, гомдол: хэрэглэгч өөрийн баримтад бичнэ, багш уншина; хариуг багш feedbackRe-д бичнэ
+    match /feedback/{uid} {
+      allow read: if isCoach() || isSelf(uid);
+      allow create, update: if isSelf(uid) && (isActiveAthlete() || isActiveParent());
+      allow delete: if isCoach();
+    }
+    match /feedbackRe/{uid} {
+      allow read: if isCoach() || isSelf(uid);
+      allow write: if isCoach();
     }
 
     // Чансаа — багш тооцоолж хадгална, зөвшөөрөгдсөн тамирчид харна
