@@ -335,7 +335,21 @@ details.add[open]{padding-bottom:16px}
 body.app:not(.home) .apc{background:linear-gradient(160deg,hsl(var(--h) 35% 16%),#1A1D18 75%);border-color:hsl(var(--h) 30% 26%);color:var(--ink);--c:hsl(var(--h) 80% 66%)}
 body.app:not(.home) .apc.on{--c:var(--lime);border-color:var(--lime);box-shadow:0 4px 22px rgba(205,243,92,.18)}body.app:not(.home) .apc.on .apn{color:#12140F}
 body.app:not(.home) .apc .apr{background:rgba(255,255,255,.1)}body.app:not(.home) .apc.all{background:#1A1D18;--c:#9AA290}
+.schg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}@media(max-width:900px){.schg{grid-template-columns:1fr}}
+.schd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.schd.td{border-color:var(--ok)}.schd h4{margin:0 0 8px;font-size:.9rem}
+.schc{display:block;text-decoration:none;color:var(--ink);border-left:4px solid hsl(var(--h) 62% 50%);background:hsl(var(--h) 70% 96%);border-radius:8px;padding:7px 9px;margin-bottom:6px}
+.schc b{display:block;font-size:.82rem}.schc span{display:block;font-size:.82rem;line-height:1.25;overflow-wrap:anywhere}.schc small{display:block;font-size:.7rem;color:var(--muted)}
+.schc.me{outline:2px solid var(--ok)}body.app:not(.home) .schc{background:hsl(var(--h) 30% 17%)}
 .attlist{display:grid;gap:6px}
+.ast{display:flex;gap:4px;flex:none}.ast button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:6px 8px;font-size:.76rem;font-weight:600;cursor:pointer}
+.ast button.on[data-s=lv]{background:#F5A524;border-color:#F5A524;color:#231a00}.ast button.on[data-s=ab]{background:var(--red);border-color:var(--red);color:#fff}
+.attrow.lv{border-color:#F5A524;background:rgba(245,165,36,.1)}.attrow.ab{border-color:var(--red);background:rgba(200,16,46,.07)}
+.asum{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.asc{display:flex;align-items:baseline;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.78rem;color:var(--muted)}.asc b{font-size:1.05rem;color:var(--ink)}
+.asc.ok b{color:var(--ok)}.asc.warn b{color:#D98A00}.asc.bad b{color:var(--red)}
+.adates{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}.adates button{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.adates small{font-size:.66rem;color:var(--muted)}.adates b{font-size:1.05rem}.adates i{font-style:normal;font-size:.68rem;color:var(--muted)}
+.adates button.on{background:var(--navy);border-color:var(--navy);color:#fff}.adates button.on small,.adates button.on i{color:rgba(255,255,255,.75)}
+body.app:not(.home) .adates button.on{background:var(--lime);border-color:var(--lime);color:#12140F}body.app:not(.home) .adates button.on small,body.app:not(.home) .adates button.on i{color:#3a4a10}
 .attrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
 .attrow input{width:22px;height:22px;flex:none;accent-color:var(--navy2)}
 .attrow .nm{flex:1;min-width:0;font-weight:500}
@@ -839,11 +853,11 @@ function renderNav(route){
   const items=[["home","Клуб"]];
   if(S.role==="guest") items.push(["join","Элсэлт"],...(CONFIG.hidePrices?[]:[["fees","Төлбөр"]]));
   if(S.role==="athlete") items.push(["belts","Бүс ба тууз"]);
-  if(S.role==="athlete") items.push(["me","Миний самбар"],...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["req","Чөлөө, санал"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
+  if(S.role==="athlete") items.push(["me","Миний самбар"],...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["sched","Хуваарь"],["news","Мэдэгдэл"],["req","Чөлөө, санал"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
   // Багшийн цэс: 1) клубын удирдлага (бүртгэл, ирц, төлбөр) 2) тамирчны хөгжил (шалгалт, тэмцээн, шинжилгээ)
-  if(S.role==="coach") items.push(["","Клубын удирдлага"],["today","Нүүр самбар"],...(CONFIG.trackAttendance?[["att","Ирц бүртгэл"]]:[]),["classes","Анги, хуваарь"],["athletes","Гишүүд"],["news","Мэдэгдэл"],...(CONFIG.trackPayments?[["pay","Төлбөрийн мэдээлэл"]]:[]),["req","Чөлөө, санал гомдол"],["report","Тайлан"],["settings","Тохиргоо"],
+  if(S.role==="coach") items.push(["","Клубын удирдлага"],["today","Нүүр самбар"],...(CONFIG.trackAttendance?[["att","Ирц бүртгэл"]]:[]),["sched","Хуваарь"],["classes","Анги"],["athletes","Гишүүд"],["news","Мэдэгдэл"],...(CONFIG.trackPayments?[["pay","Төлбөрийн мэдээлэл"]]:[]),["req","Чөлөө, санал гомдол"],["report","Тайлан"],["settings","Тохиргоо"],
     ["","Тамирчны хөгжил"],["exams","Бүсний шалгалт"],["fight","Клубын шинжилгээ"],["comps","Тэмцээн"],["club","Клубын тэмцээн"],["rank","Чансаа"],["learn","Сургалт"]);
-  if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],...(CONFIG.hidePrices?[]:[["pfees","Үнэ, төлбөр"]]),...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["req","Чөлөө, санал"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
+  if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],...(CONFIG.hidePrices?[]:[["pfees","Үнэ, төлбөр"]]),...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["sched","Хуваарь"],["news","Мэдэгдэл"],["req","Чөлөө, санал"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
   if(S.role==="guest") items.push(["login","Нэвтрэх"]);
   $("#nav").innerHTML = items.map(([h,t])=>h?`<a href="#${h}" class="${route===h?"on":""}">${t}</a>`:`<span class="navh">${t}</span>`).join("");
   const cur=items.find(([h])=>h===route); $("#mcur").textContent=cur?cur[1]:"Цэс";
@@ -884,6 +898,7 @@ async function router(){
       if(route==="qpay") return viewQpay(app);
       if(route==="news") return viewNews(app);
       if(route==="req") return viewReq(app);
+      if(route==="sched") return viewSched(app);
       if(route==="belts") return viewBelts(app);
       if(route==="learn") return viewLearn(app);
       if(route==="comps") return viewComps(app, id);
@@ -898,6 +913,7 @@ async function router(){
       if(route==="qpay") return viewQpay(app);
       if(route==="news") return viewNews(app);
       if(route==="req") return viewReq(app);
+      if(route==="sched") return viewSched(app);
       if(route==="comps") return viewComps(app, id);
       if(route==="club") return viewChallenges(app, id);
       if(route==="rank") return viewRank(app);
@@ -918,6 +934,7 @@ async function router(){
     if(route==="today") return viewToday(app);
     if(route==="req") return viewReq(app);
     if(route==="import") return viewImport(app);
+    if(route==="sched") return viewSched(app);
     if(route==="settings") return viewSettings(app);
     if(route==="archive") return viewArchive(app);
     if(route==="att") return viewAttendance(app);
@@ -2774,8 +2791,13 @@ async function viewAttendance(app){
     <div id="alistw"><div class="cta" id="aback" style="margin:6px 0 8px;display:none"><button class="btn sm ghost" id="abk">‹ Ангиуд</button><b id="acn"></b></div>
     <nav class="tabs" id="adv">${tabsC.map(([k,l])=>`<a href="#att" data-d="${esc(k)}" class="${k===div?"on":""}">${esc(l)}</a>`).join("")}</nav>
     <div class="cta" style="margin-bottom:10px"><button class="btn sm ghost" id="allOn">Бүгдийг чагтлах</button><button class="btn sm ghost" id="allOff">Цэвэрлэх</button></div>
-    ${ath.length?`<div class="attlist" id="al">${ath.map(a=>`<label class="attrow" data-id="${esc(a.id)}"><input type="checkbox" value="${esc(a.id)}" ${present.has(a.id)?"checked":""}>
-      <span class="nm">${esc(a.name)}</span>${beltChip(a.belt)}<span class="small muted">${cnt[a.id]||0} удаа</span></label>`).join("")}</div>`
+    <div id="adates" class="adates"></div>
+    <div id="asum" class="asum"></div>
+    <div class="cta" style="margin:0 0 10px;gap:6px"><input id="aq" placeholder="Нэрээр хайх" style="flex:1 1 140px"><button class="btn sm ghost" id="aextra" type="button">+ Нэмж ирц бүртгэх</button></div>
+    <div id="aexbox" style="display:none;margin-bottom:10px"><select id="aexsel"><option value="">— Энэ ангид бүртгэлгүй хүүхэд сонгох —</option>${ath.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}${a.phone?" · "+esc(a.phone):""}</option>`).join("")}</select></div>
+    ${ath.length?`<div class="attlist" id="al">${ath.map(a=>`<div class="attrow" data-id="${esc(a.id)}"><label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer"><input type="checkbox" value="${esc(a.id)}" ${present.has(a.id)?"checked":""}>
+      <span class="nm">${esc(a.name)}${a.phone?`<small class="muted" style="display:block;font-weight:400">${esc(a.phone)}${+a.debt>0?` · <b style="color:var(--red)">өр ${fmt(+a.debt)}₮</b>`:""}</small>`:""}</span></label><span class="small muted">${cnt[a.id]||0} удаа</span>
+      <span class="ast"><button type="button" data-s="lv" title="Чөлөөтэй">Чөлөө</button><button type="button" data-s="ab" title="Тасалсан">Тас</button></span></div>`).join("")}</div>`
       :`<div class="empty">Тамирчин алга.</div>`}
     <div class="savebar"><span id="acnt"></span><button class="btn" id="asave">Ирц хадгалах</button></div></div>
   </section>
@@ -2784,25 +2806,41 @@ async function viewAttendance(app){
     ${ath.map(a=>{ const n=cnt[a.id]||0, my=liveC.filter(c=>(c.members||[]).includes(a.id)), pct=Math.round(n/(my.length?Math.max(1,mAtt.filter(x=>my.some(c=>c.days?.[["sun","mon","tue","wed","thu","fri","sat"][new Date(x.id+"T12:00").getDay()]])).length):mAtt.length)*100); return `<tr><td>${esc(a.name)}</td><td>${my.length?my.map(c=>esc(c.name)).join(", "):esc(ageDiv(a.birthYear))}</td><td class="num">${n}</td><td class="num"><span class="chip ${pct>=80?"ok":pct>=50?"warn":"bad"}">${pct}%</span></td></tr>`; }).join("")}
     </tbody></table></div><p class="small muted">Хувийг тухайн сард ангийнх нь хичээлтэй өдрүүдэд ирц бүртгэгдсэн тоонд харьцуулсан. Ангигүй хүүхдийнхийг бүх бүртгэлтэй өдөрт харьцуулна.</p>`:`<div class="empty">Энэ сард ирц бүртгэгдээгүй байна.</div>`}
   </section>`;
+  const LV=new Set(doc?.leave||[]), AB=new Set(doc?.absent||[]), EX=new Set(doc?.extra||[]);
+  allLeaves(ath).then(L=>{ app.querySelectorAll(".attrow").forEach(r=>{ const l=onLeave(L,r.dataset.id,date); if(l&&l.status==="ok"&&!present.has(r.dataset.id)&&!AB.has(r.dataset.id)) LV.add(r.dataset.id); }); paint(); upd(); }).catch(()=>{});
   allLeaves(ath).then(L=>app.querySelectorAll(".attrow").forEach(r=>{ const l=onLeave(L,r.dataset.id,date); if(l) r.querySelector(".nm").insertAdjacentHTML("afterend",`<span class="chip ${l.status==="ok"?"ok":"warn"}" title="${esc(l.reason||"")}">Чөлөөтэй${l.status==="pending"?" (хүсэлт)":""}</span>`); })).catch(()=>{});
   const boxes=()=>[...app.querySelectorAll("#al input")];
   const vis=()=>boxes().filter(b=>b.closest(".attrow").style.display!=="none");
-  const upd=()=>{ const v=vis(); $("#acnt").textContent=`Ирсэн: ${v.filter(b=>b.checked).length} / ${v.length}`; };
   const byId=Object.fromEntries(ath.map(a=>[a.id,a]));
-  const applyDiv=()=>app.querySelectorAll(".attrow").forEach(r=>r.style.display=inTab(byId[r.dataset.id],div)?"":"none");
-  applyDiv(); upd();
+  const paint=()=>app.querySelectorAll(".attrow").forEach(r=>{ const id=r.dataset.id; r.classList.toggle("lv",LV.has(id)); r.classList.toggle("ab",AB.has(id)); r.querySelectorAll(".ast button").forEach(b=>b.classList.toggle("on",(b.dataset.s==="lv"?LV:AB).has(id)));
+    if(EX.has(id)&&!r.querySelector(".exc")) r.querySelector(".nm").insertAdjacentHTML("beforeend",` <span class="chip warn exc">Бүртгэлгүй</span>`); });
+  const upd=()=>{ const v=vis(), ids=v.map(b=>b.value), n=v.filter(b=>b.checked).length, lv=ids.filter(i=>LV.has(i)).length, ab=ids.filter(i=>AB.has(i)).length, ex=ids.filter(i=>EX.has(i)).length;
+    $("#acnt").textContent=`Ирсэн: ${n} / ${v.length}`;
+    $("#asum").innerHTML=[["Гишүүд",v.length-ex,""],["Ирсэн",n,"ok"],["Чөлөөтэй",lv,"warn"],["Тасалсан",ab,"bad"],["Бүртгээгүй",v.length-n-lv-ab,""],["Бүртгэлгүй суусан",ex,"warn"]].map(([t,c,k])=>`<span class="asc ${k}"><b>${c}</b>${t}</span>`).join(""); };
+  const q=()=>($("#aq")?.value||"").trim().toLowerCase();
+  const applyDiv=()=>app.querySelectorAll(".attrow").forEach(r=>{ const a=byId[r.dataset.id]; r.style.display=(inTab(a,div)||(EX.has(a.id)&&div!=="Бүгд"))&&(!q()||a.name.toLowerCase().includes(q()))?"":"none"; });
+  applyDiv(); paint(); upd();
+  $("#aq").oninput=()=>{ applyDiv(); upd(); };
+  $("#aextra").onclick=()=>{ const b=$("#aexbox"); b.style.display=b.style.display==="none"?"":"none"; };
+  $("#aexsel").onchange=e=>{ const id=e.target.value; if(!id) return; if(!inTab(byId[id],div)) EX.add(id); const r=app.querySelector(`.attrow[data-id="${id}"]`); r.querySelector("input").checked=true; LV.delete(id); AB.delete(id); e.target.value=""; applyDiv(); paint(); upd(); r.scrollIntoView({block:"center"}); };
+  app.querySelectorAll(".ast button").forEach(b=>b.onclick=()=>{ const id=b.closest(".attrow").dataset.id, S1=b.dataset.s==="lv"?LV:AB, S2=b.dataset.s==="lv"?AB:LV; if(S1.has(id)) S1.delete(id); else { S1.add(id); S2.delete(id); b.closest(".attrow").querySelector("input").checked=false; } paint(); upd(); });
+  // Ангийн хичээлтэй сүүлийн өдрүүд (огноо солих зурвас)
+  const drawDates=()=>{ const c=liveC.find(x=>x.id===div), WKk=["sun","mon","tue","wed","thu","fri","sat"], D=[]; for(let i=-18;i<=0;i++){ const x=new Date(Date.now()+i*864e5).toISOString().slice(0,10); if(!c||c.days?.[WKk[new Date(x+"T12:00").getDay()]]) D.push(x); }
+    if(!D.includes(date)) D.push(date); D.sort(); $("#adates").innerHTML=D.slice(-9).map(x=>{ const dc=allAtt.find(z=>z.id===x), mem=c?(c.members||[]):ath.map(a=>a.id), n=dc?mem.filter(i=>(dc.present||[]).includes(i)).length:null; return `<button type="button" class="${x===date?"on":""}" data-dt="${x}"><small>${["Ня","Да","Мя","Лх","Пү","Ба","Бя"][new Date(x+"T12:00").getDay()]}</small><b>${Number(x.slice(8))}</b><i>${n==null?"–":n}</i></button>`; }).join("");
+    $("#adates").querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{ sessionStorage.setItem("attDate",b.dataset.dt); viewAttendance(app); }); };
+  drawDates();
   // Анги сонгох горим: эхлээд ангиудын жагсаалт, ангиа дарж ороод зөвхөн тэр ангийн хүүхдүүдийг бүртгэнэ
   const pk=$("#apick"), showPick=v=>{ if(!pk) return; pk.style.display=v?"":"none"; $("#alistw").style.display=v?"none":""; $("#adv").style.display="none"; $("#aback").style.display=v?"none":"flex";
     $("#acn").textContent=(tabsC.find(t=>t[0]===div)||["","Бүх гишүүд"])[1]; };
   if(pk){ showPick(!sessionStorage.getItem("attOpen")); $("#abk").onclick=()=>{ sessionStorage.removeItem("attOpen"); viewAttendance(app); };
-    pk.querySelectorAll("[data-pick]").forEach(a=>a.onclick=e=>{ e.preventDefault(); div=a.dataset.pick; sessionStorage.setItem("attDiv",div); sessionStorage.setItem("attOpen","1"); applyDiv(); upd(); showPick(false); scrollTo(0,0); }); }
-  app.querySelectorAll("#al input").forEach(b=>b.onchange=upd);
+    pk.querySelectorAll("[data-pick]").forEach(a=>a.onclick=e=>{ e.preventDefault(); div=a.dataset.pick; sessionStorage.setItem("attDiv",div); sessionStorage.setItem("attOpen","1"); applyDiv(); upd(); drawDates(); showPick(false); scrollTo(0,0); }); }
+  app.querySelectorAll("#al input").forEach(b=>b.onchange=()=>{ if(b.checked){ LV.delete(b.value); AB.delete(b.value); paint(); } upd(); });
   app.querySelectorAll("#adv a").forEach(a=>a.onclick=e=>{ e.preventDefault(); div=a.dataset.d; sessionStorage.setItem("attDiv",div); app.querySelectorAll("#adv a").forEach(x=>x.classList.toggle("on",x===a)); applyDiv(); });
   $("#allOn").onclick=()=>{ vis().forEach(b=>b.checked=true); upd(); };
   $("#allOff").onclick=()=>{ vis().forEach(b=>b.checked=false); upd(); };
   $("#ad").onchange=e=>{ sessionStorage.setItem("attDate",e.target.value||today()); viewAttendance(app); };
   $("#asave").onclick=async()=>{ const ids=boxes().filter(b=>b.checked).map(b=>b.value);
-    await store.set("attendance/"+date,{date,present:ids,count:ids.length,updatedAt:new Date().toISOString().slice(0,16)});
+    await store.set("attendance/"+date,{date,present:ids,count:ids.length,leave:[...LV].filter(i=>!ids.includes(i)),absent:[...AB].filter(i=>!ids.includes(i)),extra:[...EX].filter(i=>ids.includes(i)),by:S.user.email||"",updatedAt:new Date().toISOString().slice(0,16)});
     toast(`${date}: ${ids.length} хүүхэд ирсэн гэж хадгаллаа`); sessionStorage.removeItem("attOpen"); viewAttendance(app); };
 }
 
@@ -2818,6 +2856,32 @@ async function mergeAthlete(fromId, toId){
   for(const a of await store.list("attendance").catch(()=>[])) if((a.present||[]).includes(fromId)) await store.set("attendance/"+a.id,{present:[...new Set(a.present.map(m=>m===fromId?toId:m))]});
   for(const pr of await store.list("parents").catch(()=>[])) if((pr.children||[]).includes(fromId)) await store.set("parents/"+pr.id,{children:[...new Set(pr.children.map(m=>m===fromId?toId:m))]});
   await store.del("athletes/"+fromId);
+}
+
+/* ---------------- ХУВААРЬ (7 хоногийн) ---------------- */
+// Шүүлт: ангиар, багшаар, заал/салбараар, тамирчнаар (багш); эцэг эх, тамирчинд өөрийн ангиуд тодорно
+async function viewSched(app){
+  app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
+  const coach=S.role==="coach", cls=(await store.list("classes").catch(()=>[])).filter(c=>classStatus(c)[0]!=="done");
+  const ath=coach?(await store.list("athletes")).filter(a=>a.status!=="pending").sort((a,b)=>(a.name||"").localeCompare(b.name||"","mn")):[];
+  const myIds=S.role==="parent"?(S.myIds||[]):S.role==="athlete"?[S.athleteId]:[], mine=c=>(c.members||[]).some(m=>myIds.includes(m));
+  const teachers=[...new Set(cls.flatMap(c=>String(c.coaches||"").split(/[,;]/).map(x=>x.trim()).filter(Boolean)))], halls=[...new Set(cls.map(c=>(c.hall||"").trim()).filter(Boolean))];
+  const end=(t,m)=>{ const [h,mi]=t.split(":").map(Number), x=h*60+mi+(+m||90); return String(Math.floor(x/60)%24).padStart(2,"0")+":"+String(x%60).padStart(2,"0"); };
+  let mode=sessionStorage.getItem("schM")||"all", val=sessionStorage.getItem("schV")||"";
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Хуваарь</h2><p>7 хоногийн хичээлийн хуваарь.</p></div><button type="button" class="btn sm ghost noprint" data-print="1">🖨 Хэвлэх</button></div>
+    ${coach?`<nav class="tabs noprint" id="schT">${[["all","Бүх анги"],["class","Ангиар"],["teacher","Багшаар"],["hall","Заал, салбараар"],["ath","Тамирчнаар"]].map(([k,t])=>`<a href="#sched" data-m="${k}">${t}</a>`).join("")}</nav><div id="schF" class="noprint" style="margin-bottom:10px"></div>`:""}
+    <div id="schB"></div></section>`;
+  const draw=()=>{ const L=cls.filter(c=>!coach?true:mode==="all"||!val?true:mode==="class"?c.id===val:mode==="teacher"?String(c.coaches||"").includes(val):mode==="hall"?(c.hall||"").trim()===val:(c.members||[]).includes(val));
+    const today1=WD[(new Date().getDay()+6)%7][0];
+    $("#schB").innerHTML=L.some(c=>WD.some(([d])=>c.days?.[d]))?`<div class="schg">${WD.map(([d,l])=>{ const R=L.filter(c=>c.days?.[d]).sort((a,b)=>a.days[d].localeCompare(b.days[d]));
+      return `<div class="schd ${d===today1?"td":""}"><h4>${l}${d===today1?` <span class="chip ok">Өнөөдөр</span>`:""}</h4>${R.map(c=>`<${coach?`a href="#classes"`:"div"} class="schc ${!coach&&mine(c)?"me":""}" style="--h:${[222,265,152,24,340,190,48][cls.indexOf(c)%7]}"><b>${esc(c.days[d])}–${end(c.days[d],c.durationMin)}</b><span>${esc(c.name)}</span>${c.coaches||c.hall?`<small>${esc([c.coaches,c.hall].filter(Boolean).join(" · "))}</small>`:""}${coach?`<small>${(c.members||[]).length} хүүхэд</small>`:mine(c)?`<small>Миний анги</small>`:""}</${coach?"a":"div"}>`).join("")||`<p class="small muted" style="margin:4px 0">Хичээлгүй</p>`}</div>`; }).join("")}</div>
+      ${L.filter(c=>c.desc&&/Нэмэлт цаг/.test(c.desc)).map(c=>`<p class="small muted">${esc(c.name)}: ${esc(c.desc)}</p>`).join("")}`:`<div class="empty">Хуваарь алга.</div>`; };
+  if(coach){ const setM=()=>{ app.querySelectorAll("#schT a").forEach(a=>a.classList.toggle("on",a.dataset.m===mode));
+      const O=mode==="class"?cls.map(c=>[c.id,c.name]):mode==="teacher"?teachers.map(t=>[t,t]):mode==="hall"?halls.map(t=>[t,t]):mode==="ath"?ath.map(a=>[a.id,a.name]):[];
+      if(mode!=="all"&&!O.some(o=>o[0]===val)) val=O[0]?.[0]||"";
+      $("#schF").innerHTML=mode==="all"?"":O.length?`<select id="schS">${O.map(([k,t])=>`<option value="${esc(k)}" ${k===val?"selected":""}>${esc(t)}</option>`).join("")}</select>`:`<p class="small muted">${mode==="teacher"?"Ангиудад багшийн нэр оруулаагүй байна (Анги → засах).":mode==="hall"?"Ангиудад заал, салбар оруулаагүй байна (Анги → засах).":"Алга."}</p>`;
+      const sl=$("#schS"); if(sl) sl.onchange=()=>{ val=sl.value; sessionStorage.setItem("schV",val); draw(); }; draw(); };
+    app.querySelectorAll("#schT a").forEach(a=>a.onclick=e=>{ e.preventDefault(); mode=a.dataset.m; sessionStorage.setItem("schM",mode); setM(); }); setM(); } else draw();
 }
 
 /* ---------------- ТОХИРГОО (багш нар, холбоосууд) ---------------- */
