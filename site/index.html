@@ -248,7 +248,9 @@ main,#app{min-width:0}#app{overflow-wrap:break-word;--pw:1080px;max-width:var(--
 body[data-r=help] #app,body[data-r=news] #app,body[data-r=req] #app,body[data-r=settings] #app,body[data-r=import] #app,body[data-r=family] #app{--pw:820px}
 body[data-r=today] #app,body[data-r=att] #app,body[data-r=stripes] #app,body[data-r=exams] #app,body[data-r=rank] #app,body[data-r=classes] #app,body[data-r=archive] #app,body[data-r=learn] #app,body[data-r=comps] #app,body[data-r=report] #app,body[data-r=me] #app,body[data-r=kid] #app{--pw:1000px}
 body[data-r=athletes] #app,body[data-r=pay] #app,body[data-r=sched] #app,body[data-r=fight] #app,body[data-r=club] #app,body[data-r=athlete] #app{--pw:1240px}
-@media(min-width:1000px){body.coachside:not(.app) #app{margin-left:max(232px,calc((100vw + 232px - var(--pw))/2));margin-right:auto}}
+/* Багшийн өргөн дэлгэц: Clubi шиг хуудас бүр цэсний баруун талын зайг бүтэн дүүргэнэ (бүх хуудас ижил хэмжээтэй) */
+@media(min-width:1000px){body.coachside:not(.app) #app{max-width:none;margin-left:232px;margin-right:0;padding-left:28px;padding-right:28px}
+body.coachside:not(.app) .top-in{max-width:none;padding-left:28px;padding-right:28px}}
 /* Багшийн нүүр хуудас: зүүн цэстэй үед hero хэсэг цэсний баруун талын зайг бүтэн эзэлнэ */
 @media(min-width:1000px){body.coachside:not(.app)[data-r=home] #app{max-width:none;margin-left:232px;margin-right:0;padding-left:0;padding-right:0;overflow-x:hidden}
 body.coachside:not(.app)[data-r=home] #app>.hero{margin:-24px 0 32px}
