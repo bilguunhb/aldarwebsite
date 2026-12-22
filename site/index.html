@@ -2751,12 +2751,14 @@ async function viewAttendance(app){
     <input type="date" id="ad" value="${date}" style="width:auto"></div>
     ${liveC.length?`<p class="small muted">Энэ өдөр хичээлтэй анги эхэндээ, цагтайгаа харагдана.</p>`:""}
     ${offs.map(([c,o])=>`<div class="alert" style="background:#FFF4E5">${esc(c.name)}: энэ өдөр хичээл орохгүй${o.note?" ("+esc(o.note)+")":""}</div>`).join("")}
+    ${liveC.length?`<div id="apick"><p class="small muted" style="margin:6px 0 10px">Ирц бүртгэх ангиа сонгоно уу.</p><div class="list">${[...liveC.map(c=>[c.id,c.name,c.days?.[wk]?"Өнөөдөр "+c.days[wk]:"Энэ өдөр хичээлгүй",(c.members||[]),!!c.days?.[wk]]),["Бүгд","Бүх гишүүд","Ангид ороогүй хүүхдүүд ч багтана",ath.map(a=>a.id),false]].map(([k,n,sub,mem,on])=>`<a class="item apc" href="#att" data-pick="${esc(k)}" style="text-decoration:none;color:inherit;${on?"border-color:var(--ok)":""}"><div style="flex:1"><h3>${esc(n)} ${on?`<span class="chip ok">Өнөөдөр</span>`:""}</h3><div class="small muted">${esc(sub)} · ${mem.length} хүүхэд</div></div><b style="font-size:1.05rem">${mem.filter(i=>present.has(i)).length}<span class="muted small"> / ${mem.length}</span></b><span class="muted">›</span></a>`).join("")}</div></div>`:""}
+    <div id="alistw"><div class="cta" id="aback" style="margin:6px 0 8px;display:none"><button class="btn sm ghost" id="abk">‹ Ангиуд</button><b id="acn"></b></div>
     <nav class="tabs" id="adv">${tabsC.map(([k,l])=>`<a href="#att" data-d="${esc(k)}" class="${k===div?"on":""}">${esc(l)}</a>`).join("")}</nav>
     <div class="cta" style="margin-bottom:10px"><button class="btn sm ghost" id="allOn">Бүгдийг чагтлах</button><button class="btn sm ghost" id="allOff">Цэвэрлэх</button></div>
     ${ath.length?`<div class="attlist" id="al">${ath.map(a=>`<label class="attrow" data-id="${esc(a.id)}"><input type="checkbox" value="${esc(a.id)}" ${present.has(a.id)?"checked":""}>
       <span class="nm">${esc(a.name)}</span>${beltChip(a.belt)}<span class="small muted">${cnt[a.id]||0} удаа</span></label>`).join("")}</div>`
       :`<div class="empty">Тамирчин алга.</div>`}
-    <div class="savebar"><span id="acnt"></span><button class="btn" id="asave">Ирц хадгалах</button></div>
+    <div class="savebar"><span id="acnt"></span><button class="btn" id="asave">Ирц хадгалах</button></div></div>
   </section>
   <section class="sec"><h3>${Number(month.slice(5))}-р сарын ирц (${mAtt.length} бэлтгэл бүртгэгдсэн)</h3>
     ${mAtt.length?`<div class="tbl-wrap"><table><thead><tr><th>Нэр</th><th>${liveC.length?"Анги":"Ангилал"}</th><th class="num">Ирсэн</th><th class="num">Хувь</th></tr></thead><tbody>
@@ -2766,10 +2768,15 @@ async function viewAttendance(app){
   allLeaves(ath).then(L=>app.querySelectorAll(".attrow").forEach(r=>{ const l=onLeave(L,r.dataset.id,date); if(l) r.querySelector(".nm").insertAdjacentHTML("afterend",`<span class="chip ${l.status==="ok"?"ok":"warn"}" title="${esc(l.reason||"")}">Чөлөөтэй${l.status==="pending"?" (хүсэлт)":""}</span>`); })).catch(()=>{});
   const boxes=()=>[...app.querySelectorAll("#al input")];
   const vis=()=>boxes().filter(b=>b.closest(".attrow").style.display!=="none");
-  const upd=()=>{ const n=boxes().filter(b=>b.checked).length; $("#acnt").textContent=`Ирсэн: ${n} / ${ath.length}`; };
+  const upd=()=>{ const v=vis(); $("#acnt").textContent=`Ирсэн: ${v.filter(b=>b.checked).length} / ${v.length}`; };
   const byId=Object.fromEntries(ath.map(a=>[a.id,a]));
   const applyDiv=()=>app.querySelectorAll(".attrow").forEach(r=>r.style.display=inTab(byId[r.dataset.id],div)?"":"none");
   applyDiv(); upd();
+  // Анги сонгох горим: эхлээд ангиудын жагсаалт, ангиа дарж ороод зөвхөн тэр ангийн хүүхдүүдийг бүртгэнэ
+  const pk=$("#apick"), showPick=v=>{ if(!pk) return; pk.style.display=v?"":"none"; $("#alistw").style.display=v?"none":""; $("#adv").style.display="none"; $("#aback").style.display=v?"none":"flex";
+    $("#acn").textContent=(tabsC.find(t=>t[0]===div)||["","Бүх гишүүд"])[1]; };
+  if(pk){ showPick(!sessionStorage.getItem("attOpen")); $("#abk").onclick=()=>{ sessionStorage.removeItem("attOpen"); viewAttendance(app); };
+    pk.querySelectorAll("[data-pick]").forEach(a=>a.onclick=e=>{ e.preventDefault(); div=a.dataset.pick; sessionStorage.setItem("attDiv",div); sessionStorage.setItem("attOpen","1"); applyDiv(); upd(); showPick(false); scrollTo(0,0); }); }
   app.querySelectorAll("#al input").forEach(b=>b.onchange=upd);
   app.querySelectorAll("#adv a").forEach(a=>a.onclick=e=>{ e.preventDefault(); div=a.dataset.d; sessionStorage.setItem("attDiv",div); app.querySelectorAll("#adv a").forEach(x=>x.classList.toggle("on",x===a)); applyDiv(); });
   $("#allOn").onclick=()=>{ vis().forEach(b=>b.checked=true); upd(); };
@@ -2777,7 +2784,7 @@ async function viewAttendance(app){
   $("#ad").onchange=e=>{ sessionStorage.setItem("attDate",e.target.value||today()); viewAttendance(app); };
   $("#asave").onclick=async()=>{ const ids=boxes().filter(b=>b.checked).map(b=>b.value);
     await store.set("attendance/"+date,{date,present:ids,count:ids.length,updatedAt:new Date().toISOString().slice(0,16)});
-    toast(`${date}: ${ids.length} хүүхэд ирсэн гэж хадгаллаа`); viewAttendance(app); };
+    toast(`${date}: ${ids.length} хүүхэд ирсэн гэж хадгаллаа`); sessionStorage.removeItem("attOpen"); viewAttendance(app); };
 }
 
 // Багшийн нэмсэн (нэвтрэлтгүй) бүртгэлийг өөрөө бүртгүүлсэн тамирчны бүртгэлтэй нэгтгэнэ: мэдээлэл, төлбөр, ирц, анги шилжинэ, хуучин бүртгэл устна
@@ -2959,7 +2966,7 @@ async function viewToday(app){
     <h3 style="margin:20px 0 8px">Түргэн үйлдэл</h3>
     <div class="cta"><a class="btn sm" href="#news">Мэдэгдэл илгээх</a><a class="btn sm ghost" href="#athletes">Гишүүд</a><a class="btn sm ghost" href="#classes">Анги</a><a class="btn sm ghost" href="#report">Тайлан</a><a class="btn sm ghost" href="#exams">Бүсний шалгалт</a></div>
   </section>`;
-  app.querySelectorAll("[data-att]").forEach(b=>b.onclick=()=>{ sessionStorage.setItem("attDate",d); sessionStorage.setItem("attDiv",b.dataset.att); location.hash="#att"; });
+  app.querySelectorAll("[data-att]").forEach(b=>b.onclick=()=>{ sessionStorage.setItem("attDate",d); sessionStorage.setItem("attDiv",b.dataset.att); sessionStorage.setItem("attOpen","1"); location.hash="#att"; });
   const put=(id,v,warn)=>{ const e=$("#"+id); if(e){ e.querySelector("b").textContent=v; if(warn&&v) e.classList.add("hot"); } };
   if(CONFIG.trackPayments) Promise.all(ath.map(async a=>[a, await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null)])).then(R=>{
     const un=R.filter(([a,p])=>{ const exp=p?.expected??monthFee(a,cls); return exp>0&&payStatus(p?{...p,expected:exp}:null)[0]!=="Төлсөн"; });
