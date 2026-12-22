@@ -248,7 +248,7 @@ main,#app{min-width:0}#app{overflow-wrap:break-word;--pw:1080px;max-width:var(--
 body[data-r=help] #app,body[data-r=news] #app,body[data-r=req] #app,body[data-r=settings] #app,body[data-r=import] #app,body[data-r=family] #app{--pw:820px}
 body[data-r=today] #app,body[data-r=att] #app,body[data-r=stripes] #app,body[data-r=exams] #app,body[data-r=rank] #app,body[data-r=classes] #app,body[data-r=archive] #app,body[data-r=learn] #app,body[data-r=comps] #app,body[data-r=report] #app,body[data-r=me] #app,body[data-r=kid] #app{--pw:1000px}
 body[data-r=athletes] #app,body[data-r=pay] #app,body[data-r=sched] #app,body[data-r=fight] #app,body[data-r=club] #app,body[data-r=athlete] #app{--pw:1240px}
-/* Багшийн өргөн дэлгэц: Clubi шиг хуудас бүр цэсний баруун талын зайг бүтэн дүүргэнэ (бүх хуудас ижил хэмжээтэй) */
+/* Багшийн өргөн дэлгэц: хуудас бүр цэсний баруун талын зайг бүтэн дүүргэнэ (бүх хуудас ижил хэмжээтэй) */
 @media(min-width:1000px){body.coachside:not(.app) #app{max-width:none;margin-left:232px;margin-right:0;padding-left:28px;padding-right:28px}
 body.coachside:not(.app) .top-in{max-width:none;padding-left:28px;padding-right:28px}}
 /* Багшийн нүүр хуудас: зүүн цэстэй үед hero хэсэг цэсний баруун талын зайг бүтэн эзэлнэ */
@@ -268,6 +268,16 @@ body.coachside:not(.app)[data-r=home] #app>*:not(.hero){max-width:1080px;margin-
 body.assist #tdPay,body.assist #tdUnpaid,body.assist #app a[href="#pay"],body.assist #app a[href="#news"],body.assist #app a[href="#athletes"],body.assist #app a[href="#classes"],body.assist #app a[href="#report"],body.assist #app a[href="#exams"],body.assist #app a[href="#req"],body.assist #app a.tdt:not([href="#att"]):not([href="#stripes"]){display:none}
 body.assist #app a[href^="#athlete/"]{pointer-events:none;text-decoration:none;color:inherit}
 .adebt{display:inline-flex;align-items:center;gap:6px;flex:none}.adebt b{color:var(--red);font-size:.82rem;white-space:nowrap}.adebt .btn{padding:4px 9px;font-size:.78rem}
+.pfilt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.pfilt select{width:auto;min-width:190px;font-weight:600}.pfilt input{flex:1 1 180px;max-width:300px}
+.pseg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}.pseg button{border:0;background:none;padding:8px 12px;font:inherit;font-size:.86rem;cursor:pointer;color:var(--ink)}.pseg button.on{background:var(--navy);color:#fff}
+.psum{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:.9rem;color:var(--muted);margin:0 0 12px}.psum b{color:var(--ink);font-size:1rem}.psum .btn{margin-left:auto}
+.pgrp{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}.pgh{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 14px;background:rgba(16,30,72,.05);font-size:.9rem}.pgh span{color:var(--muted);font-size:.8rem}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 108px 108px 118px auto;gap:8px;align-items:center;padding:6px 14px;border-top:1px solid var(--line)}.prow input,.prow select{padding:6px 8px;font-size:.88rem;height:34px}.prow .btn{padding:6px 12px}
+.pn{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.pn b{font-size:.93rem;overflow-wrap:anywhere}.pn small{color:var(--muted);font-size:.74rem}
+@media(max-width:640px){.prow{grid-template-columns:1fr 1fr 1fr;padding:8px 10px}.prow .pn{grid-column:1/-1}.prow .btn{grid-column:1/-1}}
+body.app:not(.home) .pgh{background:rgba(255,255,255,.05)}
+.cimg{height:120px;border-radius:10px;background:linear-gradient(135deg,hsl(var(--h,222) 60% 42%),hsl(var(--h,222) 70% 24%));display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.2rem;font-weight:800;overflow:hidden;margin:-4px -4px 4px}.cimg img{width:100%;height:100%;object-fit:cover;max-width:none}
+.cgrid.aslist .cimg{width:92px;height:64px;font-size:1.4rem;margin:0;flex:none}
 .vmt{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card);flex:none}.vmt button{border:0;background:none;padding:7px 11px;font-size:1.05rem;line-height:1;cursor:pointer;color:var(--muted)}.vmt button.on{background:var(--navy);color:#fff}
 #mview.vm-list .mgrid{display:none}#mview.vm-grid .tbl-wrap{display:none}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
@@ -1448,7 +1458,7 @@ async function viewAthletes(app){
   const SRC={self:["Тамирчин өөрөө","ok"],parent:["Эцэг эхээр","warn"],coach:["Багш нэмсэн",""]};
   const srcChip=a=>{const s=SRC[src(a)]||SRC.coach; return `<span class="chip ${s[1]}">${s[0]}</span>`;};
   const cnt=k=>list.filter(a=>src(a)===k).length;
-  app.innerHTML=`<div class="cta noprint" style="justify-content:flex-end;margin-bottom:6px"><a class="btn sm ghost" href="#archive">Архив (хуучин гишүүд)</a>${(()=>{ try{ return localStorage.getItem("clubi-import")?`<a class="btn sm" href="#import">Clubi-гаас оруулах</a>`:""; }catch(e){ return ""; } })()}</div><div id="dreq"></div><div id="preq"></div>${unread.length?`<section class="sec"><h2>Тамирчдын багшид бичсэн шинэ зүйл <span class="chip warn">${unread.length}</span></h2>
+  app.innerHTML=`<div class="cta noprint" style="justify-content:flex-end;margin-bottom:6px"><a class="btn sm ghost" href="#archive">Архив (хуучин гишүүд)</a>${(()=>{ try{ return localStorage.getItem("clubi-import")?`<a class="btn sm" href="#import">Хуучин системээс оруулах</a>`:""; }catch(e){ return ""; } })()}</div><div id="dreq"></div><div id="preq"></div>${unread.length?`<section class="sec"><h2>Тамирчдын багшид бичсэн шинэ зүйл <span class="chip warn">${unread.length}</span></h2>
     <div class="list">${unread.map(n=>`<a class="item" href="#athlete/${esc(n.a.id)}/notes" style="text-decoration:none;color:inherit;display:block"><h3>${esc(n.a.name)} ${n.mood?NOTE_MOOD[n.mood-1]:""}</h3>
       <div class="small muted">${esc(n.date||"")}, ${esc(noteCat(n.cat))}</div><p class="small" style="margin:.3em 0 0">${esc((n.text||"").slice(0,140))}${(n.text||"").length>140?"…":""}</p></a>`).join("")}</div></section>`:""}${pending.length?`<section class="sec"><h2>Шинэ бүртгэл <span class="chip warn">${pending.length}</span></h2>
     <p class="muted small">Танай клубын тамирчин мөн бол зөвшөөрнө. Танихгүй хүн бол татгалзахад бүртгэл устна.</p>
@@ -2784,6 +2794,7 @@ async function viewClasses(app, id){
       .sort((a,b)=>(a.order??99)-(b.order??99)||(a.name||"").localeCompare(b.name||""));
     $("#clist").innerHTML=rows.length?rows.map(c=>{ const [sk,sl]=classStatus(c), n=(c.members||[]).filter(m=>ath.some(a=>a.id===m)).length;
       return `<article class="panel ccard">
+        <a class="cimg" href="#classes/${esc(c.id)}" style="--h:${[222,265,152,24,340,190,48][list.indexOf(c)%7]};text-decoration:none">${c.img?`<img src="${c.img}" alt="">`:esc((c.name||"?").trim()[0].toUpperCase())}</a>
         <div class="ctop"><h3><a href="#classes/${esc(c.id)}">${esc(c.name)}</a></h3><span class="chip ${sk==="on"?"ok":sk==="soon"?"warn":""}">${sl}</span></div>
         ${c.desc?`<p class="small">${esc(c.desc)}</p>`:""}
         ${c.coaches?`<p><b>${esc(c.coaches)}</b></p>`:""}
@@ -2835,6 +2846,7 @@ function classForm(app, c){
       <label class="l">QPay данс<select name="qpay"><option value="">Сонгох</option>${(CONFIG.qpayAccounts||[]).map(q=>`<option ${v.qpay===q?"selected":""}>${esc(q)}</option>`).join("")}</select></label>
       <label><input type="checkbox" name="showPrice" ${v.showPrice!==false?"checked":""}> Үнийг эцэг эх, тамирчдад харуулах</label></fieldset>
     <label><input type="checkbox" name="open" ${v.open!==false?"checked":""}> Элсэлт нээлттэй</label>
+    <label class="l">Ангийн зураг${v.img?` <span class="small muted">(одоо зурагтай)</span>`:""}<input type="file" id="cimgf" accept="image/*"></label>${v.img?`<img src="${v.img}" alt="" style="max-height:110px;border-radius:8px">`:""}
     <div class="cta"><button class="btn" type="submit">Хадгалах</button><a class="btn ghost" href="#classes${c?"/"+esc(c.id):""}">Болих</a></div>
     <p class="small" id="cerr" role="alert"></p>
   </form></section>`;
@@ -2848,6 +2860,7 @@ function classForm(app, c){
     const prices=pr.map((_,i)=>({unit:f["pu_"+i]||"month",n:+f["pn_"+i]||0,price:+f["pp_"+i]||0})).filter(p=>p.n>0);
     const d={name:f.name.trim(),coaches:f.coaches.trim(),hall:f.hall.trim(),type:f.type,desc:f.desc.trim(),durationMin:+f.durationMin||0,
       capacity:+f.capacity||null,sessions:+f.sessions||null,startDate:f.startDate,endDate:f.endDate||"",days,prices,free:!!f.free,qpay:f.qpay||"",showPrice:!!f.showPrice,open:!!f.open,updatedAt:today()};
+    const imf=$("#cimgf")?.files?.[0]; if(imf){ try{ d.img=await pickImg(imf,640,.7); }catch(er){ $("#cerr").textContent=er.message; return; } }
     if(c){ await store.set("classes/"+c.id,d); toast("Хадгаллаа"); location.hash="#classes/"+c.id; }
     else { const nid=await store.add("classes",{...d,members:[],past:[],offDays:[],createdAt:today()}); toast("Анги нэмэгдлээ"); location.hash="#classes/"+nid; }
   };
@@ -2861,7 +2874,7 @@ async function classDetail(app, id){
   const off=(c.offDays||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
   const [sk,sl]=classStatus(c);
   const save=async patch=>{ await store.set("classes/"+id,patch); classDetail(app,id); };
-  app.innerHTML=`<section class="sec"><div class="sec-head"><div><p class="small"><a href="#classes">← Анги</a></p><h2>${esc(c.name)}</h2>
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><p class="small"><a href="#classes">← Анги</a></p>${c.img?`<img src="${c.img}" alt="" style="height:120px;border-radius:12px;margin-bottom:8px">`:""}<h2>${esc(c.name)}</h2>
       <p><span class="chip ${sk==="on"?"ok":sk==="soon"?"warn":""}">${sl}</span> ${c.open===false?'<span class="chip bad">Элсэлт хаалттай</span>':'<span class="chip ok">Элсэлт нээлттэй</span>'}</p></div>
     <div class="cta"><button class="btn sm ghost" id="copen">${c.open===false?"Элсэлт нээх":"Элсэлт хаах"}</button><a class="btn sm" href="#classes/${esc(id)}/edit">Засах</a></div></div>
     <div class="grid">
@@ -2875,8 +2888,8 @@ async function classDetail(app, id){
     <div class="cta"><select id="cadd" aria-label="Ангид тамирчин нэмэх" style="width:auto"><option value="">Тамирчин сонгох…</option>${free.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} · ${esc(a.belt||"")} · ${esc(ageDiv(a.birthYear))}</option>`).join("")}</select>
     <button class="btn sm" id="caddb">Ангид нэмэх</button></div></div>
     ${c.capacity&&mem.length>=c.capacity?'<div class="alert">Анги дүүрсэн байна.</div>':""}
-    ${mem.length?`<div class="tbl-wrap"><table><thead><tr><th>Нэр</th><th>Бүс</th><th>Ангилал</th><th></th></tr></thead><tbody>
-      ${mem.map(m=>{const a=by[m]; return `<tr><td><a href="#athlete/${esc(a.id)}">${esc(a.name)}</a></td><td>${beltChip(a.belt)}</td><td>${esc(ageDiv(a.birthYear))}</td><td class="num"><button class="btn sm ghost" data-out="${esc(a.id)}">Ангиас гаргах</button></td></tr>`;}).join("")}
+    ${mem.length?`<div class="tbl-wrap"><table><thead><tr><th>Нэр</th><th>Бүс</th><th>Ангилал</th><th>${Number(today().slice(5,7))}-р сарын төлбөр</th><th></th></tr></thead><tbody>
+      ${mem.map(m=>{const a=by[m]; return `<tr><td><div class="avn">${avatar(a)}<div><a href="#athlete/${esc(a.id)}"><b>${esc(a.name)}</b></a>${a.phone?`<small>${esc(a.phone)}</small>`:""}</div></div></td><td>${beltChip(a.belt)}</td><td>${esc(ageDiv(a.birthYear))}</td><td data-cpay="${esc(a.id)}"><span class="small muted">…</span></td><td class="num"><button class="btn sm ghost" data-out="${esc(a.id)}">Ангиас гаргах</button></td></tr>`;}).join("")}
     </tbody></table></div>`:`<div class="empty">Ангид тамирчин нэмээгүй байна.</div>`}
     ${past.length?`<details class="add"><summary>Өмнө суралцаж байсан (${past.length})</summary><ul>${past.map(m=>`<li>${esc(by[m].name)} <button class="btn sm ghost" data-back="${esc(m)}">Буцааж нэмэх</button></li>`).join("")}</ul></details>`:""}
   </section>
@@ -2886,6 +2899,15 @@ async function classDetail(app, id){
       <div style="align-self:end"><button class="btn sm" type="submit">Нэмэх</button></div></form>
     ${off.length?`<ul class="coff">${off.map(o=>`<li><b>${esc(o.date)}</b> ${esc(o.note||"")} <button class="btn sm ghost" data-offdel="${esc(o.date)}">Хасах</button></li>`).join("")}</ul>`:""}
   </section>`;
+  // Ангийн гишүүдийн энэ сарын төлбөр: төлөв харах, эндээс шууд "Төлсөн" гэж бүртгэх
+  if(CONFIG.trackPayments&&!S.assist){ const mo=today().slice(0,7), cls1=[c];
+    const cell=(a,p)=>{ const exp=+(p?.expected??monthFee(a,cls1)), amt=+(p?.amount||0), st=payStatus(p?{...p,expected:exp}:null), el=app.querySelector(`[data-cpay="${a.id}"]`); if(!el) return;
+      el.innerHTML=exp<=0?`<span class="small muted">Үнэгүй</span>`:st[0]==="Төлсөн"?`<span class="chip ok">Төлсөн</span> <span class="small muted">${fmt(amt)}₮${p?.method&&!/clubi/i.test(p.method)?" · "+esc(p.method):""}</span> <button class="btn link sm" data-cundo>Буцаах</button>`
+        :`<span class="chip ${st[1]}">${st[0]}</span> <b class="small" style="color:var(--red)">${fmt(exp-amt)}₮</b> <select data-cpm style="width:auto;padding:4px 6px;font-size:.82rem"><option>Бэлнээр</option><option>Дансаар</option><option>QPay</option><option>ПОС-оор</option></select> <button class="btn sm navy" data-cfull>Төлсөн</button>`;
+      const fb=el.querySelector("[data-cfull]"); if(fb) fb.onclick=async()=>{ fb.disabled=true; const doc={month:mo,expected:exp,amount:exp,paidAt:today(),updatedAt:today(),method:el.querySelector("[data-cpm]").value}; await store.set(`athletes/${a.id}/payments/${mo}`,doc); toast(`${a.name}: төлбөр бүртгэлээ`); cell(a,{...(p||{}),...doc}); };
+      const ub=el.querySelector("[data-cundo]"); if(ub) ub.onclick=async()=>{ if(!confirm(`${a.name}-ийн төлбөрийн бүртгэлийг буцаах уу?`)) return; const doc={amount:0,paidAt:"",updatedAt:today()}; await store.set(`athletes/${a.id}/payments/${mo}`,doc); cell(a,{...(p||{}),...doc}); }; };
+    mem.forEach(async m=>{ const a=by[m]; cell(a, await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null)); }); }
+  else app.querySelectorAll("[data-cpay]").forEach(e=>e.innerHTML="");
   $("#copen").onclick=()=>save({open:c.open===false});
   $("#caddb").onclick=()=>{ const v=$("#cadd").value; if(!v) return toast("Тамирчин сонгоно уу"); save({members:[...mem,v],past:(c.past||[]).filter(x=>x!==v)}); };
   app.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>save({members:mem.filter(x=>x!==b.dataset.out),past:[...new Set([...(c.past||[]),b.dataset.out])]}));
@@ -2942,7 +2964,7 @@ async function viewAttendance(app){
   const LV=new Set(doc?.leave||[]), AB=new Set(doc?.absent||[]), EX=new Set(doc?.extra||[]);
   allLeaves(ath).then(L=>{ app.querySelectorAll(".attrow").forEach(r=>{ const l=onLeave(L,r.dataset.id,date); if(l&&l.status==="ok"&&!present.has(r.dataset.id)&&!AB.has(r.dataset.id)) LV.add(r.dataset.id); }); paint(); upd(); }).catch(()=>{});
   allLeaves(ath).then(L=>app.querySelectorAll(".attrow").forEach(r=>{ const l=onLeave(L,r.dataset.id,date); if(l) r.querySelector(".nm").insertAdjacentHTML("afterend",`<span class="chip ${l.status==="ok"?"ok":"warn"}" title="${esc(l.reason||"")}">Чөлөөтэй${l.status==="pending"?" (хүсэлт)":""}</span>`); })).catch(()=>{});
-  // Ирц бүртгэх зуураа төлбөр нэхэх (Clubi шиг): энэ сарын төлбөрөө төлөөгүй хүүхдийн мөрөнд үлдэгдэл + "Нэхэх" товч
+  // Ирц бүртгэх зуураа төлбөр нэхэх : энэ сарын төлбөрөө төлөөгүй хүүхдийн мөрөнд үлдэгдэл + "Нэхэх" товч
   if(CONFIG.trackPayments&&!S.assist&&div&&div!=="Бүгд"){ const kc=liveC.find(x=>x.id===div), mo=today().slice(0,7), mN=Number(mo.slice(5)), M=kc?ath.filter(a=>(kc.members||[]).includes(a.id)):[];
     const sentK="payAsk-"+mo, sent=()=>{ try{ return JSON.parse(localStorage.getItem(sentK)||"{}"); }catch(e){ return {}; } };
     const ask=async(a,left)=>{ await notifyOne(a.id,`${mN}-р сарын төлбөрийн сануулга`,`${a.name}-ийн ${mN}-р сарын сургалтын төлбөр ${fmt(left)}₮ төлөгдөөгүй байна. Төлбөрөө төлнө үү. Асуух зүйл байвал багштай холбогдоорой.`); const o=sent(); o[a.id]=today(); try{ localStorage.setItem(sentK,JSON.stringify(o)); }catch(e){} };
@@ -3076,7 +3098,7 @@ const HELP={
   ["Сургалт, мэдэгдэл",["\"Сургалт\" хэсгийн хичээлийг үзээд \"Үзсэн\" гэж тэмдэглэнэ.","Клубын зар \"Мэдэгдэл\" хэсэгт ирнэ."]]],
  coach:[
   ["Өдөр бүр хийх зүйл",["\"Нүүр самбар\": өнөөдрийн ангиуд, төлбөр төлөөгүй, шинэ бүртгэл, чөлөөний хүсэлт, удаан ирээгүй хүүхдүүд нэг дор.","\"Ирц бүртгэл\": ангиа сонгоод ирсэн хүүхдүүдийг чагтална. Чөлөөтэй, тасалсан гэж тэмдэглэж, ангиас гадуур ирсэн хүүхдийг нэмж болно."]],
-  ["Гишүүд",["Шинэ бүртгэл, эцэг эхийн хүсэлтийг \"Гишүүд\" хуудасны дээд хэсгээс зөвшөөрнө. Clubi-гаас орсон бүртгэлтэй нь холбож болно.","Мөр бүрт утас, үлдэгдэл харагдана. \"Архивлах\" дарвал хүүхэд ангиас хасагдаж Архив руу орно, тэндээс сэргээнэ."]],
+  ["Гишүүд",["Шинэ бүртгэл, эцэг эхийн хүсэлтийг \"Гишүүд\" хуудасны дээд хэсгээс зөвшөөрнө. Хуучин системээс орсон бүртгэлтэй нь холбож болно.","Мөр бүрт утас, үлдэгдэл харагдана. \"Архивлах\" дарвал хүүхэд ангиас хасагдаж Архив руу орно, тэндээс сэргээнэ."]],
   ["Анги, хуваарь",["\"Анги\" хэсэгт анги нэмж өдөр, цаг, үргэлжлэх хугацаа, үнэ, багш, гишүүдийг тохируулна.","\"Хуваарь\" нь долоо хоногийн цагийг анги, багш, тамирчнаар шүүж харуулна."]],
   ["Төлбөрийн мэдээлэл",["\"Сарын төлбөр\": хүүхэд бүрийн төлөх, төлсөн дүн, төлсөн хэлбэрийг оруулна. \"Бүтэн\" товч бүрэн төлсөн гэж тэмдэглэнэ.","\"Төлөөгүй ... хүнд сануулга илгээх\" товч бүх төлөөгүй хүнд нэг дор мэдэгдэл явуулна.","Бусад таб: Төлбөр төлөлт (хэлбэрээр), Авлага, QPay хүсэлтүүд, Буцаан олголт, Ангигүй хүүхдүүд."]],
   ["Мэдэгдэл",["Бүх гишүүд эсвэл нэг ангид гарчиг, текст, зурагтай мэдэгдэл илгээнэ. Текст доторх холбоос дарагддаг."]],
@@ -3150,41 +3172,41 @@ async function viewSettings(app){
 }
 
 /* ---------------- CLUBI-ГААС МЭДЭЭЛЭЛ ОРУУЛАХ, АРХИВ ---------------- */
-// localStorage "clubi-import": [{i,k,l,f,m,b,g,r,a,n,d}] (Clubi-ийн жагсаалтаас хуулсан). Идэвхтэй (a=1) нь athletes, бусад нь archive/clubi-N {items[]} руу орно.
+// localStorage "clubi-import": [{i,k,l,f,m,b,g,r,a,n,d}] (Хуучин системийн жагсаалтаас хуулсан). Идэвхтэй (a=1) нь athletes, бусад нь archive/clubi-N {items[]} руу орно.
 const impName=c=>{ if(!String(c.l||"").trim()&&/\./.test(String(c.f||""))) return String(c.f).trim(); const cap=x=>String(x||"").trim().replace(/\s+/g," ").split(" ").map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():"").join(" "), f=cap(c.f), l=String(c.l||"").trim(); return (l&&l.toLowerCase()!==f.toLowerCase()?l[0].toUpperCase()+".":"")+f; };
 const impAth=c=>({name:impName(c)||"Нэргүй",lastName:c.l||"",phone:c.m||"",birthDate:c.b||"",birthYear:c.b?Number(c.b.slice(0,4)):null,gender:c.g==="Эрэгтэй"?"Эр":c.g==="Эмэгтэй"?"Эм":"",belt:"Цагаан",weightCat:"",status:"active",regBy:"coach",src:"clubi",clubiId:c.i,clubiCode:c.k||"",debt:+c.r||0,note:c.n||"",createdAt:c.d||today()});
-// localStorage "clubi-classes": [{cid,name,days,extra[],dur,prices[],members[clubiId],paid[clubiId]}] → classes (+ энэ сарын төлбөр: Clubi-д үлдэгдэлгүй бол "Төлсөн")
+// localStorage "clubi-classes": [{cid,name,days,extra[],dur,prices[],members[clubiId],paid[clubiId]}] → classes (+ энэ сарын төлбөр: Хуучин системд үлдэгдэлгүй бол "Төлсөн")
 async function viewImportClasses(app, K){
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
   const [ath, cls]=await Promise.all([store.list("athletes"), store.list("classes").catch(()=>[])]), byC=Object.fromEntries(ath.filter(a=>a.clubiId).map(a=>[a.clubiId,a])), mo=today().slice(0,7);
   const rows=K.map(k=>({k, ex:cls.find(c=>c.clubiId===k.cid), mem:k.members.map(i=>byC[i]).filter(Boolean), paid:k.paid.map(i=>byC[i]).filter(Boolean)}));
-  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Clubi-гаас анги, төлбөр оруулах</h2><p>${K.length} анги, гишүүдийн хуваарилалт, ${Number(mo.slice(5))}-р сарын төлбөрийн төлөв.</p></div></div>
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Хуучин системээс анги, төлбөр оруулах</h2><p>${K.length} анги, гишүүдийн хуваарилалт, ${Number(mo.slice(5))}-р сарын төлбөрийн төлөв.</p></div></div>
     <div class="list">${rows.map(r=>`<div class="item" style="display:block"><h3>${esc(r.k.name)} ${r.ex?`<span class="chip ok">байгаа — шинэчилнэ</span>`:""}</h3><div class="small muted">${WD.filter(([d])=>r.k.days[d]).map(([d,l])=>l+" "+r.k.days[d]).join(" · ")}${r.k.extra.length?" · мөн "+r.k.extra.join(", "):""}<br>${r.mem.length} / ${r.k.members.length} гишүүн олдсон · төлсөн ${r.paid.length} · ${r.k.prices.map(p=>p.n+" сар "+fmt(p.price)+"₮").join(", ")}</div></div>`).join("")}</div>
-    <p class="small muted">Clubi-д төлбөрийн үлдэгдэлгүй хүүхдийг энэ сард "Төлсөн" гэж тэмдэглэнэ (арга: Clubi). Үлдэгдэлтэй нь "Төлөөгүй" хэвээр үлдэнэ.</p>
+    <p class="small muted">Хуучин системд төлбөрийн үлдэгдэлгүй хүүхдийг энэ сард "Төлсөн" гэж тэмдэглэнэ (арга: Бусад). Үлдэгдэлтэй нь "Төлөөгүй" хэвээр үлдэнэ.</p>
     <div class="cta"><button class="btn" id="icGo">Оруулж эхлэх</button></div><p id="impSt" class="small"></p></section>`;
   $("#icGo").onclick=async()=>{ if(!confirm(`${K.length} анги болон төлбөрийн төлөвийг оруулах уу?`)) return; $("#icGo").disabled=true; const st=m=>$("#impSt").textContent=m;
     try{ let i=0; for(const r of rows){ const k=r.k, d={name:k.name,desc:k.extra.length?"Нэмэлт цаг: "+k.extra.join(", "):"",days:k.days,durationMin:k.dur,prices:k.prices,members:r.mem.map(a=>a.id),clubiId:k.cid,order:i++};
         if(r.ex) await store.set("classes/"+r.ex.id,d); else await store.add("classes",{...d,coaches:"",hall:"",type:"",capacity:null,sessions:null,startDate:mo+"-01",endDate:"",free:false,qpay:"",showPrice:true,open:true,past:[],offDays:[]});
         const fee=+((k.prices.find(p=>p.n===1)||{}).price)||0; let n=0;
-        for(const a of r.paid){ const cur=await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null); if(!cur||!(+cur.amount)) await store.set(`athletes/${a.id}/payments/${mo}`,{amount:fee,expected:fee,method:"Clubi",paidAt:today(),note:"Clubi-гаас шилжүүлсэн"}); if(++n%10===0) st(`${k.name}: төлбөр ${n} / ${r.paid.length}`); } }
+        for(const a of r.paid){ const cur=await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null); if(!cur||!(+cur.amount)) await store.set(`athletes/${a.id}/payments/${mo}`,{amount:fee,expected:fee,method:"Бусад",paidAt:today(),note:"Хуучин системээс шилжүүлсэн"}); if(++n%10===0) st(`${k.name}: төлбөр ${n} / ${r.paid.length}`); } }
       try{ localStorage.removeItem("clubi-classes"); }catch(e){} st("Дууслаа."); toast("Анги, төлбөр орлоо"); }catch(e){ st("Алдаа: "+(e.message||e)+". Дахин дарж үргэлжлүүлнэ үү."); $("#icGo").disabled=false; } };
 }
 async function viewImport(app){
   let C=[]; try{ C=JSON.parse(localStorage.getItem("clubi-import")||"[]"); }catch(e){}
   if(!C.length){ let K=[]; try{ K=JSON.parse(localStorage.getItem("clubi-classes")||"[]"); }catch(e){} if(K.length) return viewImportClasses(app,K); }
-  if(!C.length){ app.innerHTML=`<section class="sec"><h2>Clubi-гаас оруулах</h2><div class="empty">Оруулах мэдээлэл алга. <a href="#athletes">Гишүүд рүү буцах</a></div></section>`; return; }
+  if(!C.length){ app.innerHTML=`<section class="sec"><h2>Хуучин системээс оруулах</h2><div class="empty">Оруулах мэдээлэл алга. <a href="#athletes">Гишүүд рүү буцах</a></div></section>`; return; }
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
   const ex=await store.list("athletes"), nrm=x=>String(x||"").toLowerCase().replace(/[^a-zа-яөүё0-9]/gi,""), have=new Set(ex.map(a=>a.clubiId).filter(Boolean));
   const act=C.filter(c=>c.a), old=C.filter(c=>!c.a);
   const match=c=>ex.find(a=>!a.clubiId&&(nrm(a.name)===nrm(impName(c))||(c.m&&a.phone===c.m&&nrm(a.name).includes(nrm(c.f)))));
   const done=act.filter(c=>have.has(c.i)), todo=act.filter(c=>!have.has(c.i)), mt=todo.filter(match), nw=todo.filter(c=>!match(c));
-  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Clubi-гаас мэдээлэл оруулах</h2><p>Clubi-д бүртгэлтэй ${C.length} хүнийг энэ сайт руу зөөнө.</p></div></div>
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Хуучин системээс мэдээлэл оруулах</h2><p>Хуучин системд бүртгэлтэй ${C.length} хүнийг энэ сайт руу зөөнө.</p></div></div>
     <div class="grid stats"><div class="panel stat"><b>${nw.length}</b><span>Шинээр "Гишүүд"-д нэмэгдэнэ (одоо суралцаж буй)</span></div>
       <div class="panel stat"><b>${mt.length}</b><span>Сайтад аль хэдийн байгаа — мэдээллийг нь нөхнө</span></div>
       <div class="panel stat"><b>${old.length}</b><span>Архивт орно (одоо суралцаагүй)</span></div>${done.length?`<div class="panel stat"><b>${done.length}</b><span>Өмнө нь оруулсан</span></div>`:""}</div>
-    <p class="small muted">Нэмэгдэх хүүхдүүд "Цагаан" бүстэй орно — бүсийг нь дараа нь гишүүний хуудаснаас засна. Clubi дахь төлбөрийн үлдэгдэл "өр" болж хадгалагдана. Буруу болбол "Clubi-гаас орсныг буцаах" товчоор бүгдийг арилгаж болно.</p>
+    <p class="small muted">Нэмэгдэх хүүхдүүд "Цагаан" бүстэй орно — бүсийг нь дараа нь гишүүний хуудаснаас засна. хуучин систем дахь төлбөрийн үлдэгдэл "өр" болж хадгалагдана. Буруу болбол "Хуучин системээс орсныг буцаах" товчоор бүгдийг арилгаж болно.</p>
     ${mt.length?`<details class="add"><summary>Таарсан ${mt.length} хүүхэд</summary><p class="small">${mt.map(c=>esc(impName(c))+" → "+esc(match(c).name)).join(" · ")}</p></details>`:""}
-    <div class="cta" style="margin-top:12px"><button class="btn" id="impGo" ${nw.length+mt.length+old.length?"":"disabled"}>Оруулж эхлэх</button><button class="btn ghost" id="impUndo">Clubi-гаас орсныг буцаах</button></div><p id="impSt" class="small"></p></section>`;
+    <div class="cta" style="margin-top:12px"><button class="btn" id="impGo" ${nw.length+mt.length+old.length?"":"disabled"}>Оруулж эхлэх</button><button class="btn ghost" id="impUndo">Хуучин системээс орсныг буцаах</button></div><p id="impSt" class="small"></p></section>`;
   const st=m=>$("#impSt").textContent=m;
   $("#impGo").onclick=async()=>{ if(!confirm(`${nw.length} гишүүн нэмж, ${mt.length}-г шинэчилж, ${old.length}-г архивт оруулах уу?`)) return; $("#impGo").disabled=true;
     try{ let n=0; for(const c of nw){ await store.add("athletes",impAth(c)); if(++n%10===0) st(`Гишүүд: ${n} / ${nw.length}`); }
@@ -3192,7 +3214,7 @@ async function viewImport(app){
       for(let i=0;i<old.length;i+=250){ await store.set("archive/clubi-"+(i/250),{src:"clubi",items:old.slice(i,i+250)}); st(`Архив: ${Math.min(i+250,old.length)} / ${old.length}`); }
       try{ localStorage.removeItem("clubi-import"); }catch(e){}
       st(`Дууслаа: ${nw.length} гишүүн нэмэгдэж, ${mt.length} шинэчлэгдэж, ${old.length} архивт орлоо.`); toast("Мэдээлэл орлоо"); }catch(e){ st("Алдаа гарлаа: "+(e.message||e)+". Дахин дарвал үлдсэнийг нь үргэлжлүүлнэ."); $("#impGo").disabled=false; } };
-  $("#impUndo").onclick=async()=>{ const X=ex.filter(a=>a.src==="clubi"); if(!X.length) return toast("Clubi-гаас орсон гишүүн алга"); if(!confirm(`Clubi-гаас орсон ${X.length} гишүүнийг болон архивыг устгах уу? Тэдний ирц, төлбөрийн бүртгэл үлдэнэ.`)) return;
+  $("#impUndo").onclick=async()=>{ const X=ex.filter(a=>a.src==="clubi"); if(!X.length) return toast("Хуучин системээс орсон гишүүн алга"); if(!confirm(`Хуучин системээс орсон ${X.length} гишүүнийг болон архивыг устгах уу? Тэдний ирц, төлбөрийн бүртгэл үлдэнэ.`)) return;
     let n=0; for(const a of X){ await store.del("athletes/"+a.id); if(++n%10===0) st(`Устгаж байна: ${n} / ${X.length}`); } for(const d of await store.list("archive").catch(()=>[])) await store.del("archive/"+d.id); st("Буцаалаа."); };
 }
 async function viewArchive(app){
@@ -3388,13 +3410,14 @@ async function viewPayments(app){
   const pays=Object.fromEntries(await Promise.all(ath.map(async a=>[a.id, await store.get(`athletes/${a.id}/payments/${month}`)])));
   let filt=sessionStorage.getItem("payFilt")||"Бүгд", tab=sessionStorage.getItem("payTab")||"month", inv=null;
   const PT=[["month","Сарын төлбөр"],["paid","Төлбөр төлөлт"],["debt","Авлага"],["qpay","QPay хүсэлтүүд"],["refund","Буцаан олголт"],["nocls","Ангигүй"]];
-  const PM=["Бэлнээр","Дансаар","QPay","ПОС-оор"];
+  const PM=["Бэлнээр","Дансаар","QPay","ПОС-оор"], pmN=m=>!m?"":/clubi/i.test(m)?"Бусад":m;
+  let pcls=sessionStorage.getItem("payCls")||"", pq="";
   const table=(H,R)=>`<div class="tbl-wrap"><table><thead><tr>${H.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const drawTab=rows=>{ const mN=Number(month.slice(5)), B=$("#pbody");
-    if(tab==="paid"){ const P=rows.filter(r=>r.amt>0), by={}; P.forEach(r=>{ const m=r.p.method||"Тодорхойгүй"; by[m]=(by[m]||0)+r.amt; });
+    if(tab==="paid"){ const P=rows.filter(r=>r.amt>0), by={}; P.forEach(r=>{ const m=pmN(r.p.method)||"Бусад"; by[m]=(by[m]||0)+r.amt; });
       const ref=rows.reduce((s,r)=>s+(+r.p?.refund||0),0), tot=P.reduce((s,r)=>s+r.amt,0);
       B.innerHTML=`<h3>${mN}-р сард төлөгдсөн</h3>${table(["Төлбөр төлсөн хэлбэр","Төлбөр"],[[`<b>Нийт</b>`,`<b>${fmt(tot)}₮</b>`],...[...new Set([...PM,...Object.keys(by)])].map(m=>[esc(m),fmt(by[m]||0)+"₮"]),...(ref?[["Буцаан олгосон","−"+fmt(ref)+"₮"],["<b>Цэвэр орлого</b>",`<b>${fmt(tot-ref)}₮</b>`]]:[])])}
-        <h3 style="margin-top:18px">Төлбөрийн дэлгэрэнгүй <span class="muted small">${P.length}</span></h3>${P.length?table(["Огноо","Нэр","Анги","Дүн","Хэлбэр"],P.sort((a,b)=>String(b.p.paidAt||"").localeCompare(String(a.p.paidAt||""))).map(r=>[esc(r.p.paidAt||""),esc(r.a.name),esc(r.c?.name||"—"),fmt(r.amt)+"₮",esc(r.p.method||"—")])):`<div class="empty">Энэ сард төлөлт бүртгэгдээгүй.</div>`}`; }
+        <h3 style="margin-top:18px">Төлбөрийн дэлгэрэнгүй <span class="muted small">${P.length}</span></h3>${P.length?table(["Огноо","Нэр","Анги","Дүн","Хэлбэр"],P.sort((a,b)=>String(b.p.paidAt||"").localeCompare(String(a.p.paidAt||""))).map(r=>[esc(r.p.paidAt||""),esc(r.a.name),esc(r.c?.name||"—"),fmt(r.amt)+"₮",esc(pmN(r.p.method)||"—")])):`<div class="empty">Энэ сард төлөлт бүртгэгдээгүй.</div>`}`; }
     else if(tab==="debt"){ const D=rows.filter(r=>r.exp>r.amt).sort((a,b)=>(b.exp-b.amt)-(a.exp-a.amt));
       B.innerHTML=`<div class="grid stats"><div class="panel stat"><b>${fmt(D.reduce((s,r)=>s+r.exp-r.amt,0))}₮</b><span>${mN}-р сарын нийт авлага</span></div><div class="panel stat"><b>${D.length}</b><span>Хүүхэд</span></div></div>
         ${D.length?table(["Нэр","Анги","Утас","Төлөх","Төлсөн","Авлага"],D.map(r=>[`<a href="#athlete/${esc(r.a.id)}/payments">${esc(r.a.name)}</a>`,esc(r.c?.name||"—"),esc(r.a.phone||r.a.parentPhone||""),fmt(r.exp)+"₮",fmt(r.amt)+"₮",`<b>${fmt(r.exp-r.amt)}₮</b>`])):`<div class="empty">Авлага алга.</div>`}
@@ -3416,29 +3439,31 @@ async function viewPayments(app){
     $("#ptab").querySelectorAll("a").forEach(x=>x.onclick=e=>{ e.preventDefault(); tab=x.dataset.pt; sessionStorage.setItem("payTab",tab); draw(); });
     if(tab!=="month") return drawTab(rows);
     const tot=rows.reduce((s,r)=>s+r.exp,0), got=rows.reduce((s,r)=>s+r.amt,0), unpaid=rows.filter(r=>r.st[0]!=="Төлсөн");
-    const shown=rows.filter(r=>filt==="Бүгд"||r.st[0]===filt);
-    const byBelt={}, useC=cls.length>0, gkeys=useC?[...cls.slice().sort((a,b)=>(a.order??99)-(b.order??99)).map(c=>c.id),"_none"]:CONFIG.belts;
-    shown.forEach(r=>{ const b=useC?(r.c?.id||"_none"):(r.a.belt||"Цагаан"); (byBelt[b]=byBelt[b]||[]).push(r); });
-    const gHead=b=>{ if(!useC) return beltChip(b); const c=cls.find(x=>x.id===b); return c?`${esc(c.name)}${c.qpay?` <span class="small muted">· QPay: ${esc(c.qpay)}</span>`:""}`:"Ангид ороогүй"; };
-    $("#pbody").innerHTML=`<div class="grid stats">
-      <div class="panel stat"><b>${fmt(got)}₮</b><span>Орсон</span></div>
-      <div class="panel stat"><b>${fmt(Math.max(0,tot-got))}₮</b><span>Үлдэгдэл</span></div>
-      <div class="panel stat"><b>${rows.length-unpaid.length} / ${rows.length}</b><span>Бүрэн төлсөн</span></div>
-    </div>
-    ${unpaid.filter(r=>r.exp>0).length?`<div class="cta" style="margin:10px 0"><button class="btn sm" id="payRem">🔔 Төлөөгүй ${unpaid.filter(r=>r.exp>0).length} хүнд сануулга илгээх</button></div>`:""}
-    <nav class="tabs" id="pf">${["Бүгд","Төлсөн","Дутуу","Төлөөгүй"].map(x=>`<a href="#pay" data-f="${x}" class="${x===filt?"on":""}">${x}</a>`).join("")}</nav>
-    ${gkeys.filter(b=>byBelt[b]).map(b=>`<h3 style="margin-top:14px">${gHead(b)} <span class="muted small">${byBelt[b].length} хүүхэд</span></h3>
-      <div class="list">${byBelt[b].map(r=>`<div class="item payrow"><div style="flex:1 1 150px;min-width:0"><h3>${esc(r.a.name)}</h3>
-        <span class="chip ${r.st[1]}">${r.st[0]}</span>${useC?" "+beltChip(r.a.belt):""}${r.p?.paidAt?` <span class="small muted">${esc(r.p.paidAt)}${r.p.method?" · "+esc(r.p.method):""}</span>`:""}</div>
-        <div class="payin"><label class="l">Төлөх<input type="number" min="0" step="1000" data-exp="${esc(r.a.id)}" value="${r.exp}"></label>
-        <label class="l">Төлсөн<input type="number" min="0" step="1000" data-amt="${esc(r.a.id)}" value="${r.amt||""}" placeholder="0"></label>
-        <label class="l">Хэлбэр<select data-pm="${esc(r.a.id)}"><option value="">—</option>${[...new Set([...PM,...(r.p?.method?[r.p.method]:[])])].map(m=>`<option ${r.p?.method===m?"selected":""}>${esc(m)}</option>`).join("")}</select></label>
-        <button class="btn sm navy" data-full="${esc(r.a.id)}">Бүтэн</button></div></div>`).join("")}</div>`).join("") || `<div class="empty">Энэ шүүлтүүрт тохирох хүүхэд алга.</div>`}`;
+    const cOrd=cls.slice().sort((a,b)=>(a.order??99)-(b.order??99)), useC=cls.length>0;
+    const inC=r=>!pcls||(pcls==="_none"?!r.c:(cOrd.find(c=>c.id===pcls)?.members||[]).includes(r.a.id));
+    const base=rows.filter(inC), shown=base.filter(r=>(filt==="Бүгд"||r.st[0]===filt)&&(!pq||(r.a.name||"").toLowerCase().includes(pq)||String(r.a.phone||"").includes(pq)));
+    const byBelt={}, gkeys=useC?(pcls?[pcls]:[...cOrd.map(c=>c.id),"_none"]):CONFIG.belts;
+    shown.forEach(r=>{ const b=useC?(pcls||r.c?.id||"_none"):(r.a.belt||"Цагаан"); (byBelt[b]=byBelt[b]||[]).push(r); });
+    const gHead=b=>{ if(!useC) return beltChip(b); const c=cls.find(x=>x.id===b); return c?esc(c.name):"Ангид ороогүй"; };
+    const bt=base.reduce((s,r)=>s+r.exp,0), bg=base.reduce((s,r)=>s+r.amt,0), bun=base.filter(r=>r.st[0]!=="Төлсөн");
+    $("#pbody").innerHTML=`<div class="pfilt noprint">${useC?`<select id="pcls" aria-label="Анги"><option value="">Бүх анги</option>${cOrd.map(c=>`<option value="${esc(c.id)}" ${pcls===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}<option value="_none" ${pcls==="_none"?"selected":""}>Ангид ороогүй</option></select>`:""}
+      <input id="pq" type="search" placeholder="Нэр, утсаар хайх" value="${esc(pq)}">
+      <span class="pseg" id="pf">${["Бүгд","Төлсөн","Дутуу","Төлөөгүй"].map(x=>`<button type="button" data-f="${x}" class="${x===filt?"on":""}">${x}${x==="Бүгд"?"":" "+base.filter(r=>r.st[0]===x).length}</button>`).join("")}</span></div>
+    <div class="psum"><span><b>${fmt(bg)}₮</b> орсон</span><span><b>${fmt(Math.max(0,bt-bg))}₮</b> үлдэгдэл</span><span><b>${base.length-bun.length} / ${base.length}</b> бүрэн төлсөн</span>
+      ${unpaid.filter(r=>r.exp>0).length?`<button class="btn sm ghost" id="payRem">🔔 Төлөөгүй ${unpaid.filter(r=>r.exp>0).length} хүнд сануулга</button>`:""}</div>
+    ${gkeys.filter(b=>byBelt[b]).map(b=>`<div class="pgrp"><div class="pgh"><b>${gHead(b)}</b><span>${byBelt[b].length} хүүхэд · ${byBelt[b].filter(r=>r.st[0]==="Төлсөн").length} төлсөн</span></div>
+      ${byBelt[b].map(r=>`<div class="prow"><div class="pn"><b>${esc(r.a.name)}</b><span class="chip ${r.st[1]}">${r.st[0]}</span>${r.p?.paidAt?`<small>${esc(r.p.paidAt.slice(5))}</small>`:""}</div>
+        <input type="number" min="0" step="1000" data-exp="${esc(r.a.id)}" value="${r.exp}" aria-label="Төлөх" title="Төлөх">
+        <input type="number" min="0" step="1000" data-amt="${esc(r.a.id)}" value="${r.amt||""}" placeholder="Төлсөн" aria-label="Төлсөн" title="Төлсөн">
+        <select data-pm="${esc(r.a.id)}" aria-label="Хэлбэр"><option value="">Хэлбэр</option>${[...new Set([...PM,...(pmN(r.p?.method)?[pmN(r.p.method)]:[])])].map(m=>`<option ${pmN(r.p?.method)===m?"selected":""}>${esc(m)}</option>`).join("")}</select>
+        <button class="btn sm navy" data-full="${esc(r.a.id)}" ${r.st[0]==="Төлсөн"?"disabled":""}>Бүтэн</button></div>`).join("")}</div>`).join("") || `<div class="empty">Энэ шүүлтүүрт тохирох хүүхэд алга.</div>`}`;
+    const pc=$("#pcls"); if(pc) pc.onchange=()=>{ pcls=pc.value; sessionStorage.setItem("payCls",pcls); draw(); };
+    const pqi=$("#pq"); if(pqi) pqi.oninput=()=>{ pq=pqi.value.trim().toLowerCase(); app.querySelectorAll(".prow").forEach(r=>{ const t=r.querySelector(".pn b").textContent.toLowerCase(); r.style.display=!pq||t.includes(pq)?"":"none"; }); app.querySelectorAll(".pgrp").forEach(g=>g.style.display=[...g.querySelectorAll(".prow")].some(r=>r.style.display!=="none")?"":"none"); };
     const pr=$("#payRem"); if(pr) pr.onclick=async()=>{ const U=unpaid.filter(r=>r.exp>0), mN=Number(month.slice(5));
       if(!confirm(`${mN}-р сарын төлбөрөө төлөөгүй ${U.length} хүүхдийн эцэг эх, тамирчинд сануулга илгээх үү?`)) return;
       pr.disabled=true; await store.add("announcements",{title:`${mN}-р сарын төлбөрийн сануулга`,body:`${mN}-р сарын сургалтын төлбөр төлөгдөөгүй байна. Төлбөрөө төлнө үү. Асуух зүйл байвал багштай холбогдоорой.`,to:U.map(r=>r.a.id),toLabel:`Төлбөр төлөөгүй ${U.length} хүн`,classId:null,className:null,by:S.user.email,at:new Date().toISOString(),sent:0});
       toast(`${U.length} хүнд сануулга илгээлээ`); pr.textContent="✓ Сануулга илгээсэн"; };
-    app.querySelectorAll("#pf a").forEach(x=>x.onclick=e=>{ e.preventDefault(); filt=x.dataset.f; sessionStorage.setItem("payFilt",filt); draw(); });
+    app.querySelectorAll("#pf button").forEach(x=>x.onclick=()=>{ filt=x.dataset.f; sessionStorage.setItem("payFilt",filt); draw(); });
     const save=async(id)=>{ const exp=Number(app.querySelector(`[data-exp="${id}"]`).value||0), amt=Number(app.querySelector(`[data-amt="${id}"]`).value||0);
       const pm=app.querySelector(`[data-pm="${id}"]`)?.value||"";
       const doc={month,expected:exp,amount:amt,paidAt:amt?(pays[id]?.paidAt||today()):"",updatedAt:today(),...(pm?{method:pm}:{})};
@@ -3451,7 +3476,7 @@ async function viewPayments(app){
       const csv="\ufeff"+rs.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\n");
       const u=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); const l=document.createElement("a"); l.href=u; l.download=`tulbur-${month}.csv`; l.click(); setTimeout(()=>URL.revokeObjectURL(u),1000); };
   };
-  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Төлбөрийн мэдээлэл</h2><p>Дүнг оруулмагц хадгалагдана. Төлөх дүн хүүхдийн ангийн сарын үнээр (анги байхгүй бол бүсээр) бөглөгдөнө, хөнгөлөлттэй бол засна.</p></div>
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Төлбөрийн мэдээлэл</h2><p>Ангиа сонгоод төлсөн дүн, хэлбэрийг оруулмагц хадгалагдана. "Бүтэн" дарвал бүрэн төлсөн болно.</p></div>
     <input type="month" id="pm" value="${month}" style="width:auto"></div>
     <div class="cta" style="margin-bottom:12px"><button class="btn sm ghost" id="ulist">Төлөөгүй жагсаалт хуулах</button><button class="btn sm navy" id="pcsv">CSV татах</button></div>
     <div id="pnot"></div><nav class="tabs ptabs" id="ptab"></nav><div id="pbody"></div></section>`;
@@ -3938,7 +3963,7 @@ function crossTable(title, rowsK, colsK, rowOf, colOf, items, cell){
     ${rowsK.map(r=>{ const its=items.filter(x=>rowOf(x)===r); if(!its.length) return ""; return `<tr><td><b>${esc(r)}</b></td>${colsK.map(c=>`<td class="num">${cell(its.filter(x=>colOf(x)===c))||"·"}</td>`).join("")}<td class="num"><b>${cell(its)}</b></td></tr>`; }).join("")}
   </tbody></table></div></div>`;
 }
-// Харагдац солих (Clubi шиг): картаар ▦ эсвэл жагсаалтаар ☰. Сонголт төхөөрөмж дээр хадгалагдана.
+// Харагдац солих : картаар ▦ эсвэл жагсаалтаар ☰. Сонголт төхөөрөмж дээр хадгалагдана.
 const vmGet=(k,d)=>{ try{ return localStorage.getItem("vm-"+k)||d; }catch(e){ return d; } };
 const vmTog=(k,d)=>`<span class="vmt noprint" data-vm="${k}" title="Харагдац солих">${[["grid","▦","Картаар"],["list","☰","Жагсаалтаар"]].map(([m,i,t])=>`<button type="button" data-m="${m}" class="${vmGet(k,d)===m?"on":""}" aria-label="${t}" title="${t}">${i}</button>`).join("")}</span>`;
 const vmBind=(app,k,fn)=>app.querySelectorAll(`[data-vm="${k}"] button`).forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("vm-"+k,b.dataset.m); }catch(e){} app.querySelectorAll(`[data-vm="${k}"] button`).forEach(x=>x.classList.toggle("on",x===b)); fn(b.dataset.m); });
@@ -3959,7 +3984,7 @@ async function viewReport2(app,T){
     const pays=Object.fromEntries(await Promise.all(ath.map(async a=>[a.id, await store.get(`athletes/${a.id}/payments/${month}`)])));
     const rows=ath.map(a=>{ const p=pays[a.id]; return {a,c:classOf(a,cls),p,exp:+(p?.expected??monthFee(a,cls)),amt:+(p?.amount||0),ref:+(p?.refund||0)}; });
     const G=[...cls.map(c=>[c.id,c.name]),["_","Ангигүй"]].map(([id,n])=>{ const R=rows.filter(r=>(r.c?.id||"_")===id); return {n,R,exp:R.reduce((s,r)=>s+r.exp,0),amt:R.reduce((s,r)=>s+r.amt,0),paid:R.filter(r=>r.exp>0&&r.amt>=r.exp).length}; }).filter(g=>g.R.length);
-    const tot=rows.reduce((s,r)=>s+r.amt,0), exp=rows.reduce((s,r)=>s+r.exp,0), ref=rows.reduce((s,r)=>s+r.ref,0), by={}; rows.filter(r=>r.amt).forEach(r=>{ const m=r.p.method||"Тодорхойгүй"; by[m]=(by[m]||0)+r.amt; });
+    const tot=rows.reduce((s,r)=>s+r.amt,0), exp=rows.reduce((s,r)=>s+r.exp,0), ref=rows.reduce((s,r)=>s+r.ref,0), by={}; rows.filter(r=>r.amt).forEach(r=>{ const m=!r.p.method||/clubi/i.test(r.p.method)?"Бусад":r.p.method; by[m]=(by[m]||0)+r.amt; });
     html=head(T,`${mN}-р сарын орлого, авлага, ангиар.`,mCtl)+`<div class="grid stats"><div class="panel stat"><b>${fmt(tot)}₮</b><span>Орсон</span></div><div class="panel stat"><b>${fmt(Math.max(0,exp-tot))}₮</b><span>Авлага</span></div><div class="panel stat"><b>${exp?Math.round(tot/exp*100):0}%</b><span>Цуглуулалт</span></div><div class="panel stat"><b>${fmt(tot-ref)}₮</b><span>Цэвэр орлого${ref?` (буцаалт ${fmt(ref)}₮)`:""}</span></div></div>
       <h3 style="margin-top:16px">Ангиар</h3>${rTable(["Анги","Хүүхэд","Бүрэн төлсөн","Төлөх","Орсон","Авлага","%"],G.map(g=>[esc(g.n),g.R.length,g.paid,fmt(g.exp)+"₮",fmt(g.amt)+"₮",fmt(Math.max(0,g.exp-g.amt))+"₮",(g.exp?Math.round(g.amt/g.exp*100):0)+"%"]),["Нийт",rows.length,G.reduce((s,g)=>s+g.paid,0),fmt(exp)+"₮",fmt(tot)+"₮",fmt(Math.max(0,exp-tot))+"₮",(exp?Math.round(tot/exp*100):0)+"%"])}
       <h3 style="margin-top:16px">Төлбөрийн хэлбэрээр</h3>${Object.keys(by).length?rTable(["Хэлбэр","Дүн","Хувь"],Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([m,v])=>[esc(m),fmt(v)+"₮",Math.round(v/tot*100)+"%"])):`<div class="empty">Энэ сард төлөлт алга.</div>`}
