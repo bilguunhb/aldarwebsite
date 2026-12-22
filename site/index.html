@@ -1339,6 +1339,8 @@ async function viewAthletes(app){
     <p class="muted small">Танай клубын тамирчин мөн бол зөвшөөрнө. Танихгүй хүн бол татгалзахад бүртгэл устна.</p>
     <div class="list">${pending.map(a=>`<div class="item" style="flex-wrap:wrap"><div style="flex:1 1 200px"><h3>${esc(a.name)} ${srcChip(a)}</h3>
       <div class="small muted">${ageDiv(a.birthYear)}, ${esc(a.gender||"")}${a.birthYear?", "+esc(a.birthYear)+" онд төрсөн":""}${a.weightCat?", "+esc(a.weightCat):""}<br>${esc(a.email||"")}${a.phone?", утас "+esc(a.phone):""}, ${esc(a.createdAt||"")}</div></div>
+      ${(()=>{ const nr=x=>String(x||"").toLowerCase().replace(/[^a-zа-яөүё0-9]/gi,""), fn=x=>nr(String(x||"").split(".").pop()), C=list.filter(x=>!x.email&&x.regBy!=="self"), best=C.find(x=>nr(x.name)===nr(a.name))||C.find(x=>a.phone&&x.phone===a.phone&&fn(x.name)===fn(a.name))||C.find(x=>fn(x.name)===fn(a.name)&&x.birthYear&&x.birthYear==a.birthYear);
+        return C.length?`<label class="l small" style="flex:1 1 100%">Бүртгэлд байгаа хүүхэдтэй холбох (давхардуулахгүй)<select data-link="${esc(a.id)}"><option value="">— Шинэ тамирчин —</option>${C.map(x=>`<option value="${esc(x.id)}" ${best&&best.id===x.id?"selected":""}>${esc(x.name)}${x.birthYear?" ("+x.birthYear+")":""}${x.phone?" · "+esc(x.phone):""}</option>`).join("")}</select></label>`:""; })()}
       <div class="cta" style="flex-wrap:nowrap"><button class="btn sm" data-ok="${esc(a.id)}">Зөвшөөрөх</button><button class="btn sm ghost" data-no="${esc(a.id)}">Татгалзах</button></div></div>`).join("")}</div></section>`:""}
   <section class="sec">
     <div class="sec-head"><h2>Тамирчид <span class="muted" style="font-size:1rem">(${list.length})</span></h2>
@@ -1376,7 +1378,9 @@ async function viewAthletes(app){
     await store.del("parents/"+p.id); toast("Хаслаа"); viewAthletes(app); });
   coachParentRequests($("#preq"), list, ()=>viewAthletes(app));
   coachDeleteRequests($("#dreq"));
-  app.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{ b.disabled=true; await store.set("athletes/"+b.dataset.ok,{status:"active",approvedAt:today()}); toast("Зөвшөөрлөө"); viewAthletes(app); });
+  app.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{ b.disabled=true; const sel=app.querySelector(`[data-link="${b.dataset.ok}"]`), from=sel&&sel.value;
+    if(from){ toast("Холбож байна…"); await mergeAthlete(from,b.dataset.ok); }
+    await store.set("athletes/"+b.dataset.ok,{status:"active",approvedAt:today()}); toast(from?"Зөвшөөрч, бүртгэлтэй нь холболоо":"Зөвшөөрлөө"); viewAthletes(app); });
   app.querySelectorAll("[data-no]").forEach(b=>b.onclick=async()=>{ if(confirm("Энэ бүртгэлийг татгалзаж устгах уу?")){ await store.del("athletes/"+b.dataset.no); toast("Устгалаа"); viewAthletes(app); }});
   $("#af").onsubmit=async e=>{ e.preventDefault(); const d=formData(e.target);
     const id=await store.add("athletes",{...d,birthYear:Number(d.birthYear),status:"active",regBy:"coach",createdAt:today()}); toast("Нэмэгдлээ"); location.hash="#athlete/"+id; };
@@ -2760,6 +2764,20 @@ async function viewAttendance(app){
   $("#asave").onclick=async()=>{ const ids=boxes().filter(b=>b.checked).map(b=>b.value);
     await store.set("attendance/"+date,{date,present:ids,count:ids.length,updatedAt:new Date().toISOString().slice(0,16)});
     toast(`${date}: ${ids.length} хүүхэд ирсэн гэж хадгаллаа`); viewAttendance(app); };
+}
+
+// Багшийн нэмсэн (нэвтрэлтгүй) бүртгэлийг өөрөө бүртгүүлсэн тамирчны бүртгэлтэй нэгтгэнэ: мэдээлэл, төлбөр, ирц, анги шилжинэ, хуучин бүртгэл устна
+async function mergeAthlete(fromId, toId){
+  const [X, P]=await Promise.all([store.get("athletes/"+fromId), store.get("athletes/"+toId)]); if(!X||!P) return;
+  const d={}; ["belt","birthDate","lastName","debt","clubiId","clubiCode","note","stripes","weightCat","src"].forEach(k=>{ if(X[k]!=null&&X[k]!==""&&(k==="belt"||P[k]==null||P[k]==="")) d[k]=X[k]; });
+  if(!P.phone&&X.phone) d.phone=X.phone; if(!P.birthYear&&X.birthYear) d.birthYear=X.birthYear; if(!P.gender&&X.gender) d.gender=X.gender;
+  if((X.parents||[]).length) d.parents=[...new Set([...(P.parents||[]),...X.parents])];
+  await store.set("athletes/"+toId,d);
+  for(const sub of ["payments","exams","results","weights","matches","leaves"]) for(const r of await store.list(`athletes/${fromId}/${sub}`).catch(()=>[])){ const {id,...rest}=r; await store.set(`athletes/${toId}/${sub}/${id}`,rest); await store.del(`athletes/${fromId}/${sub}/${id}`); }
+  for(const c of await store.list("classes").catch(()=>[])) if((c.members||[]).includes(fromId)) await store.set("classes/"+c.id,{members:[...new Set(c.members.map(m=>m===fromId?toId:m))]});
+  for(const a of await store.list("attendance").catch(()=>[])) if((a.present||[]).includes(fromId)) await store.set("attendance/"+a.id,{present:[...new Set(a.present.map(m=>m===fromId?toId:m))]});
+  for(const pr of await store.list("parents").catch(()=>[])) if((pr.children||[]).includes(fromId)) await store.set("parents/"+pr.id,{children:[...new Set(pr.children.map(m=>m===fromId?toId:m))]});
+  await store.del("athletes/"+fromId);
 }
 
 /* ---------------- ТОХИРГОО (багш нар, холбоосууд) ---------------- */
