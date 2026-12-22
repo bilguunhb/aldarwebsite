@@ -599,6 +599,8 @@ const CONFIG = {
   rank: {
     place: {"Оролцсон":10, "Хүрэл":25, "Мөнгө":35, "Алт":50},
     beltUp: 20,
+    stripe: 10,               // туузны шалгалтад тэнцэж тууз авахад
+    pay: {pts:5},             // тухайн сарын төлбөрөө бүрэн төлсөн бол сар бүр
     weight: {pts:1, cap:8},   // сард 8 хүртэл удаа
     mental: {pts:3, cap:2},   // сард 2 хүртэл удаа
     match:  {pts:3, cap:6},   // сард 6 хүртэл тулаан
@@ -3743,7 +3745,7 @@ async function viewReport(app){
 
 /* ---------------- RANKING ---------------- */
 const RP = CONFIG.rank;
-const RCAT=[["comp","Тэмцээн","var(--red)"],["club","Клубын тэмцээн","var(--b-blue)"],...(CONFIG.trackAttendance?[["att","Ирц","#7A4FB5"]]:[]),["coach","Багшийн оноо","var(--navy2)"],["self","Өөрийн хяналт","var(--b-green)"],["beltPts","Бүс ахисан","var(--b-yellow)"]];
+const RCAT=[["comp","Тэмцээн","var(--red)"],["club","Клубын тэмцээн","var(--b-blue)"],...(CONFIG.trackAttendance?[["att","Ирц","#7A4FB5"]]:[]),["coach","Багшийн оноо","var(--navy2)"],["self","Өөрийн хяналт","var(--b-green)"],["beltPts","Бүс ахисан","var(--b-yellow)"],["stripePts","Тууз авсан","#E9A23B"],...(CONFIG.trackPayments?[["pay","Төлбөр","#1F9D55"]]:[])];
 async function computeLeaderboard(year){
   year=String(year); const P=year==="all"?"":year;
   const all=await loadAll(), awards=(await store.list("awards")).filter(x=>(x.date||String(x.year||"")).startsWith(P));
@@ -3753,6 +3755,7 @@ async function computeLeaderboard(year){
   (await Promise.all(chs.map(c=>store.list(`challenges/${c.id}/entries`)))).flat().forEach(e=>{ chPts[e.id]=(chPts[e.id]||0)+(Number(e.pts)||0); if(e.place===1) chWins[e.id]=(chWins[e.id]||0)+1; });
   const attM={}; (CONFIG.trackAttendance?await store.list("attendance"):[]).filter(x=>x.id.startsWith(P)).forEach(x=>(x.present||[]).forEach(id=>{ const k=id+"|"+x.id.slice(0,7); attM[k]=(attM[k]||0)+1; }));
   const attPts={}; Object.entries(attM).forEach(([k,n])=>{ const id=k.split("|")[0]; attPts[id]=(attPts[id]||0)+n*RP.attend.pts+(n>=RP.attend.bonusAt?RP.attend.bonus:0); });
+  const payPts={}; if(CONFIG.trackPayments) (await Promise.all(all.map(async a=>[a.id, await store.list(`athletes/${a.id}/payments`).catch(()=>[])]))).forEach(([id,L])=>{ payPts[id]=L.filter(x=>x.id.startsWith(P)&&+x.amount>0&&+x.amount>=+x.expected).length*RP.pay.pts; });
   const capped=(arr,pts,cap)=>{ const m={}; arr.filter(inY).forEach(x=>{ const k=x.date.slice(0,7); m[k]=(m[k]||0)+1; }); return Object.values(m).reduce((s,c)=>s+Math.min(c,cap)*pts,0); };
   const rows=all.map(a=>{
     const res=a.res.filter(inY);
@@ -3760,8 +3763,8 @@ async function computeLeaderboard(year){
     const beltPts=a.ex.filter(x=>inY(x)&&x.pass).length*RP.beltUp;
     const self=capped(a.w,RP.weight.pts,RP.weight.cap)+capped(a.m,RP.mental.pts,RP.mental.cap)+capped(a.t,RP.match.pts,RP.match.cap);
     const coach=awards.filter(x=>x.athleteId===a.id).reduce((s,x)=>s+Number(x.pts||0),0);
-    const club=chPts[a.id]||0, att=attPts[a.id]||0;
-    return {id:a.id,name:a.name,belt:a.belt||"Цагаан",ageDiv:ageDiv(a.birthYear),comp,club,att,coach,self,beltPts,total:comp+club+att+coach+self+beltPts,chWins:chWins[a.id]||0,
+    const club=chPts[a.id]||0, att=attPts[a.id]||0, stripePts=(a.stripes||[]).filter(inY).length*RP.stripe, pay=payPts[a.id]||0;
+    return {id:a.id,name:a.name,belt:a.belt||"Цагаан",ageDiv:ageDiv(a.birthYear),comp,club,att,coach,self,beltPts,stripePts,pay,total:comp+club+att+coach+self+beltPts+stripePts+pay,chWins:chWins[a.id]||0,
       g:res.filter(r=>r.place==="Алт").length,s:res.filter(r=>r.place==="Мөнгө").length,b:res.filter(r=>r.place==="Хүрэл").length};
   }).sort((x,y)=>y.total-x.total||x.name.localeCompare(y.name,"mn"));
   const doc={period:year,year:Number(year.slice(0,4))||null,updatedAt:new Date().toISOString().slice(0,16).replace("T"," "),rows};
@@ -3776,7 +3779,9 @@ function rankHow(){
       ${CONFIG.trackAttendance?"":`<tr><th>Ирц</th><td>Сар бүр Алдарын апп дээрх ирцээр багш оноо олгоно</td></tr>`}<tr style="${CONFIG.trackAttendance?"":"display:none"}"><th>Ирц</th><td>Бэлтгэлд ирэх бүрд ${RP.attend.pts}, сард ${RP.attend.bonusAt}-аас дээш ирвэл нэмэлт +${RP.attend.bonus}</td></tr>
       <tr><th>Багшийн оноо</th><td>${CONFIG.awardCats.join(", ")} — багш тухай бүр олгоно</td></tr>
       <tr><th>Өөрийн хяналт</th><td>Жин бүртгэх ${RP.weight.pts} (сард ${RP.weight.cap} хүртэл удаа), сэтгэлзүйн асуулга ${RP.mental.pts} (сард ${RP.mental.cap} удаа), тулааны шинжилгээ ${RP.match.pts} (сард ${RP.match.cap} хүртэл)</td></tr>
-      <tr><th>Бүс ахисан</th><td>${RP.beltUp}</td></tr>
+      <tr><th>Бүс ахисан</th><td>Бүсний шалгалтад тэнцэхэд ${RP.beltUp}</td></tr>
+      <tr><th>Тууз авсан</th><td>Туузны шалгалтад тэнцэж тууз авахад ${RP.stripe}</td></tr>
+      ${CONFIG.trackPayments?`<tr><th>Төлбөр</th><td>Сарын төлбөрөө бүрэн төлсөн сар бүрд ${RP.pay.pts}</td></tr>`:""}
     </tbody></table></div>
     <h3 style="margin-top:14px">Алдар түвшин</h3>
     <p class="small">Оноо <b>1 жилийн турш</b> цуглуулна. Жил бүрийн 1-р сарын 1-нд бүгдийн оноо 0 болж, <b>Цагаан түвшнээс</b> дахин эхэлнэ. Ингэснээр он бүрийн төгсгөлд тэр жил хэн хамгийн идэвхтэй байсныг шударгаар харна. Энэ нь бүсний шалгалтаар авдаг жинхэнэ бүсээс тусдаа.</p>
@@ -3798,6 +3803,7 @@ async function viewRank(app){
     <select id="yr" style="width:auto">${pers.map(y=>`<option value="${y}" ${y===sel?"selected":""}>${esc(perLabel(y))}${y===m0?" (энэ сар)":""}</option>`).join("")}</select></div>
     <nav class="tabs" id="dv">${divs.map(d=>`<a href="#rank" data-d="${d}" class="${d===div?"on":""}">${d}</a>`).join("")}</nav>
     <div id="board"></div>
+    ${!isMonth?`<div id="yend"></div>`:""}
     ${S.role==="coach"?`<div id="aw"></div>`:""}
     ${rankHow()}</section>`;
   const draw=()=>{
@@ -3814,6 +3820,14 @@ async function viewRank(app){
       : `<div class="empty">Энэ ангилалд одоогоор оноо алга.</div>`;
   };
   draw();
+  // Оны шилдгүүд: Хар түвшинд хүрсэн, нийт эхний 3, насны ангилал бүрийн тэргүүн
+  if(!isMonth&&$("#yend")){ const R=(lb?.rows||[]).filter(r=>r.total>0), top=CONFIG.levels[CONFIG.levels.length-1][1], H=[];
+    R.slice(0,3).forEach((r,i)=>H.push([r,`Оны ${i+1}-р байр`])); divs.slice(1).forEach(d=>{ const r=R.find(x=>x.ageDiv===d); if(r) H.push([r,`${d}: оны шилдэг тамирчин`]); }); R.filter(r=>r.total>=top).forEach(r=>H.push([r,"Хар түвшинд хүрсэн"]));
+    const by={}; H.forEach(([r,t])=>{ (by[r.id]=by[r.id]||{r,t:[]}).t.push(t); }); const L=Object.values(by);
+    $("#yend").innerHTML=L.length?`<div class="panel" style="margin-top:18px"><h3 style="margin-top:0">🏆 ${esc(sel)} оны шагналтнууд</h3><p class="small muted" style="margin:0 0 8px">Жилийн эцэст эдгээр тамирчид шагнал авна. ${sel===String(y0)?"Он дуусаагүй тул одоогийн байдлаар.":""}</p>
+      <div class="list">${L.map(x=>`<div class="item" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 180px"><h3>${esc(x.r.name)} ${levelChip(x.r.total)}</h3><div class="small muted">${x.t.map(esc).join(" · ")} · ${x.r.total} оноо</div></div>${S.role==="coach"?`<button class="btn sm ghost noprint" data-cert="${esc(x.r.id)}">Өргөмжлөл хэвлэх</button>`:""}</div>`).join("")}</div></div>`:"";
+    $("#yend").querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>{ const x=by[b.dataset.cert], w=window.open("","_blank"); if(!w) return toast("Хэвлэх цонх нээгдсэнгүй");
+      w.document.write(`<meta charset="utf-8"><title>Өргөмжлөл</title><div style="font-family:Georgia,serif;text-align:center;border:10px double #0E1B45;margin:24px;padding:60px 40px;min-height:80vh"><img src="${location.origin}/img/logo.webp" style="height:110px"><h1 style="font-size:44px;letter-spacing:6px;margin:24px 0 6px;color:#0E1B45">ӨРГӨМЖЛӨЛ</h1><p style="font-size:18px">Алдар Таеквондо Клуб</p><p style="font-size:20px;margin-top:40px">${esc(sel)} онд идэвх зүтгэл, амжилтаараа тэргүүлсэн</p><h2 style="font-size:40px;margin:14px 0;color:#C8102E">${esc(x.r.name)}</h2><p style="font-size:22px"><b>${x.t.map(esc).join("<br>")}</b></p><p style="font-size:18px">Жилийн нийт оноо: ${x.r.total}</p><div style="margin-top:70px;display:flex;justify-content:space-around;font-size:16px"><span>Ахлах багш: ${esc(CONFIG.coachName||"Х.Билгүүн")} ____________</span><span>${today()}</span></div></div>`); w.document.close(); setTimeout(()=>w.print(),600); }); }
   $("#yr").onchange=e=>{ sessionStorage.setItem("rankPer",e.target.value); viewRank(app); };
   app.querySelectorAll("#dv a").forEach(a=>a.onclick=e=>{ e.preventDefault(); div=a.dataset.d; sessionStorage.setItem("rankDiv",div); app.querySelectorAll("#dv a").forEach(x=>x.classList.toggle("on",x===a)); draw(); });
   if(S.role==="coach") drawAwards($("#aw"), sel.slice(0,4), ()=>{ Object.keys(LBC).forEach(k=>delete LBC[k]); viewRank(app); });
