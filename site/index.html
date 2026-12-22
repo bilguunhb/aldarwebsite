@@ -2951,6 +2951,7 @@ async function viewPayments(app){
       <div class="panel stat"><b>${fmt(Math.max(0,tot-got))}₮</b><span>Үлдэгдэл</span></div>
       <div class="panel stat"><b>${rows.length-unpaid.length} / ${rows.length}</b><span>Бүрэн төлсөн</span></div>
     </div>
+    ${unpaid.filter(r=>r.exp>0).length?`<div class="cta" style="margin:10px 0"><button class="btn sm" id="payRem">🔔 Төлөөгүй ${unpaid.filter(r=>r.exp>0).length} хүнд сануулга илгээх</button></div>`:""}
     <nav class="tabs" id="pf">${["Бүгд","Төлсөн","Дутуу","Төлөөгүй"].map(x=>`<a href="#pay" data-f="${x}" class="${x===filt?"on":""}">${x}</a>`).join("")}</nav>
     ${gkeys.filter(b=>byBelt[b]).map(b=>`<h3 style="margin-top:14px">${gHead(b)} <span class="muted small">${byBelt[b].length} хүүхэд</span></h3>
       <div class="list">${byBelt[b].map(r=>`<div class="item payrow"><div style="flex:1 1 150px;min-width:0"><h3>${esc(r.a.name)}</h3>
@@ -2958,6 +2959,10 @@ async function viewPayments(app){
         <div class="payin"><label class="l">Төлөх<input type="number" min="0" step="1000" data-exp="${esc(r.a.id)}" value="${r.exp}"></label>
         <label class="l">Төлсөн<input type="number" min="0" step="1000" data-amt="${esc(r.a.id)}" value="${r.amt||""}" placeholder="0"></label>
         <button class="btn sm navy" data-full="${esc(r.a.id)}">Бүтэн</button></div></div>`).join("")}</div>`).join("") || `<div class="empty">Энэ шүүлтүүрт тохирох хүүхэд алга.</div>`}`;
+    const pr=$("#payRem"); if(pr) pr.onclick=async()=>{ const U=unpaid.filter(r=>r.exp>0), mN=Number(month.slice(5));
+      if(!confirm(`${mN}-р сарын төлбөрөө төлөөгүй ${U.length} хүүхдийн эцэг эх, тамирчинд сануулга илгээх үү?`)) return;
+      pr.disabled=true; await store.add("announcements",{title:`${mN}-р сарын төлбөрийн сануулга`,body:`${mN}-р сарын сургалтын төлбөр төлөгдөөгүй байна. Төлбөрөө төлнө үү. Асуух зүйл байвал багштай холбогдоорой.`,to:U.map(r=>r.a.id),toLabel:`Төлбөр төлөөгүй ${U.length} хүн`,classId:null,className:null,by:S.user.email,at:new Date().toISOString(),sent:0});
+      toast(`${U.length} хүнд сануулга илгээлээ`); pr.textContent="✓ Сануулга илгээсэн"; };
     app.querySelectorAll("#pf a").forEach(x=>x.onclick=e=>{ e.preventDefault(); filt=x.dataset.f; sessionStorage.setItem("payFilt",filt); draw(); });
     const save=async(id)=>{ const exp=Number(app.querySelector(`[data-exp="${id}"]`).value||0), amt=Number(app.querySelector(`[data-amt="${id}"]`).value||0);
       const doc={month,expected:exp,amount:amt,paidAt:amt?(pays[id]?.paidAt||today()):"",updatedAt:today()};
@@ -3091,7 +3096,7 @@ async function viewNews(app){
   const myIds=S.role==="parent"?(S.myIds||[]):S.role==="athlete"?[S.athleteId]:null;
   const myCls=new Set(cls.filter(c=>myIds&&(c.members||[]).some(m=>myIds.includes(m))).map(c=>c.id));
   const at=n=>n.at?.seconds?new Date(n.at.seconds*1000).toISOString():String(n.at||"");
-  const list=all.filter(n=>!myIds||!n.classId||myCls.has(n.classId)).sort((a,b)=>at(b).localeCompare(at(a))).slice(0,50);
+  const list=all.filter(n=>!myIds||(n.to?n.to.some(x=>myIds.includes(x)):(!n.classId||myCls.has(n.classId)))).sort((a,b)=>at(b).localeCompare(at(a))).slice(0,50);
   const coach=S.role==="coach";
   app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Мэдэгдэл</h2><p>${coach?"Эцэг эх, тамирчдын утсанд мэдэгдэл илгээнэ. Мөн энд хадгалагдана.":"Клубын мэдэгдэл энд хадгалагдана."}</p></div></div>
     ${pushBox()}
@@ -3103,7 +3108,7 @@ async function viewNews(app){
   </section>
   <section class="sec"><h3>Ирсэн мэдэгдлүүд</h3>
     ${list.length?`<div class="list">${list.map(n=>`<div class="item" style="display:block"><h3>${esc(n.title)}</h3>${n.body?`<p style="white-space:pre-line;margin:.3em 0">${esc(n.body)}</p>`:""}
-      <p class="small muted">${esc(at(n).slice(0,16).replace("T"," "))}${n.className?" · "+esc(n.className):" · Бүх гишүүд"}${coach&&n.sent!=null?` · ${n.sent} утсанд хүрсэн`:""}</p></div>`).join("")}</div>`:`<div class="empty">Мэдэгдэл алга.</div>`}
+      <p class="small muted">${esc(at(n).slice(0,16).replace("T"," "))}${n.toLabel?" · "+esc(n.toLabel):n.className?" · "+esc(n.className):" · Бүх гишүүд"}${coach&&n.sent!=null?` · ${n.sent} утсанд хүрсэн`:""}</p></div>`).join("")}</div>`:`<div class="empty">Мэдэгдэл алга.</div>`}
   </section>`;
   const on=$("#pushon"); if(on) on.onclick=async()=>{ on.disabled=true; try{ await notifyApi.enable(); toast("Мэдэгдэл асаалаа"); }catch(e){ toast(e.message||String(e)); } viewNews(app); };
   const f=$("#nf"); if(f) f.onsubmit=async e=>{ e.preventDefault(); const d=formData(f); const b=f.querySelector("button"); b.disabled=true;
