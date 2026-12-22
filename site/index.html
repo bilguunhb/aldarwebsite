@@ -243,7 +243,12 @@ body.app:not(.home) .reptxt{background:#12140F;color:var(--ink);border:1px solid
 /* ===== Нийтлэг цэгцлэлт: дэлгэцийн хүрээнээс гарахгүй, жигд үсэг ===== */
 body.onhome h1,body.onhome h2,.brand{font-family:var(--hero)}
 h1,h2,h3{letter-spacing:-.015em;font-weight:700}h2{font-size:clamp(1.25rem,1.05rem + .9vw,1.6rem)}h3{font-size:1.02rem}
-main,#app{max-width:100%;min-width:0}#app{overflow-wrap:break-word}
+main,#app{min-width:0}#app{overflow-wrap:break-word;--pw:1080px;max-width:var(--pw)}
+/* Хуудас бүрийн өргөн: уншдаг хуудас нарийн, жагсаалт дунд, хүснэгт өргөн */
+body[data-r=news] #app,body[data-r=req] #app,body[data-r=settings] #app,body[data-r=import] #app,body[data-r=family] #app{--pw:820px}
+body[data-r=today] #app,body[data-r=att] #app,body[data-r=stripes] #app,body[data-r=exams] #app,body[data-r=rank] #app,body[data-r=classes] #app,body[data-r=archive] #app,body[data-r=learn] #app,body[data-r=comps] #app,body[data-r=report] #app,body[data-r=me] #app,body[data-r=kid] #app{--pw:1000px}
+body[data-r=athletes] #app,body[data-r=pay] #app,body[data-r=sched] #app,body[data-r=fight] #app,body[data-r=club] #app,body[data-r=athlete] #app{--pw:1240px}
+@media(min-width:1000px){body.coachside:not(.app) #app{margin-left:max(232px,calc((100vw + 232px - var(--pw))/2));margin-right:auto}}
 #app input,#app select,#app textarea{max-width:100%;box-sizing:border-box;font-family:inherit}
 #app img,#app video,#app iframe{max-width:100%}
 #app .item>div,#app .sec-head>div,#app .panel,#app .row>*{min-width:0}
@@ -870,6 +875,7 @@ const APP_TABS={coach:[["today","Өнөөдөр"],["athletes","Гишүүд"],["
   guest:[["home","Клуб"],["join","Элсэлт"],["login","Нэвтрэх"]]};
 function renderAppBar(route){
   document.body.classList.toggle("onhome",["home",""].includes(String(route||"").split("/")[0]));
+  document.body.dataset.r=String(route||"home").split("/")[0]||"home";
   if(!IS_APP) return;
   const role=S.role||"guest", tabs=(APP_TABS[role]||APP_TABS.guest).filter(([h])=>h!=="att"||CONFIG.trackAttendance);
   const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${APP_TI[k]||APP_TI.home}</svg>`;
