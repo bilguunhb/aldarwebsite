@@ -265,6 +265,8 @@ body.coachside:not(.app)[data-r=home] #app>*:not(.hero){max-width:1080px;margin-
 #app .tbl-wrap{max-width:100%;overflow-x:auto}
 .btn{font-family:inherit;font-weight:600}
 .helpd{margin:8px 0}.helpd ul{margin:8px 0 4px;padding-left:20px}.helpd li{margin:6px 0;line-height:1.55}@media print{.helpd:not([open])>*:not(summary){display:block}}
+body.assist #tdPay,body.assist #tdUnpaid,body.assist #app a[href="#pay"],body.assist #app a[href="#news"],body.assist #app a[href="#athletes"],body.assist #app a[href="#classes"],body.assist #app a[href="#report"],body.assist #app a[href="#exams"],body.assist #app a[href="#req"],body.assist #app a.tdt:not([href="#att"]):not([href="#stripes"]){display:none}
+body.assist #app a[href^="#athlete/"]{pointer-events:none;text-decoration:none;color:inherit}
 .vmt{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card);flex:none}.vmt button{border:0;background:none;padding:7px 11px;font-size:1.05rem;line-height:1;cursor:pointer;color:var(--muted)}.vmt button.on{background:var(--navy);color:#fff}
 #mview.vm-list .mgrid{display:none}#mview.vm-grid .tbl-wrap{display:none}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
@@ -372,6 +374,7 @@ body.app:not(.home) .apc .apr{background:rgba(255,255,255,.1)}body.app:not(.home
 .schh{padding:10px 8px;font-weight:700;font-size:.88rem;text-align:center;background:var(--navy);color:#fff}.schh.td{background:var(--navy2)}
 .schp{padding:14px 8px;border-top:1px solid var(--line);background:rgba(16,30,72,.04);text-align:center}.schp i{font-style:normal;font-size:1.2rem;display:block}.schp b{display:block;font-size:.86rem}.schp small{color:var(--muted);font-size:.68rem}
 .schcell{padding:10px 8px;border-top:1px solid var(--line);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px;min-width:0;min-height:74px}.schcell.td{background:rgba(31,138,76,.06)}
+.schc em{display:block;font-style:normal;font-size:.76rem;font-weight:600;margin:2px 0}.schc em.no{color:var(--red);font-weight:500}
 .schm{display:none}.schpl{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px}.schpl:first-of-type{margin-top:2px}
 @media(max-width:900px){.scht{display:none}.schm{display:grid;gap:10px}}
 @media print{.schm{display:none!important}.scht{display:grid!important}}
@@ -845,10 +848,10 @@ function seedDemo(){
 
 /* ---------------- auth / roles ---------------- */
 async function resolveRole(u){
-  S.user=u; S.role="guest"; S.athleteId=null; S.parent=null; S.myIds=[];
+  S.user=u; S.role="guest"; S.athleteId=null; S.parent=null; S.myIds=[]; S.assist=false;
   if(!u) return;
   const coach = u.email ? await store.get("coaches/"+u.email).catch(()=>null) : null;
-  if(coach){ S.role="coach"; return; }
+  if(coach){ S.role="coach"; S.assist=coach.role==="assistant"&&(u.email||"").toLowerCase()!==OWNER_EMAIL; return; }
   const par = await store.get("parents/"+u.uid).catch(()=>null);
   if(par){ S.role="parent"; S.parent=par; S.myIds=par.children||[]; return; }
   S.role="athlete"; S.athleteId=u.uid;
@@ -914,7 +917,8 @@ function renderNav(route){
   if(S.role==="athlete") items.push(["belts","Бүс ба тууз"]);
   if(S.role==="athlete") items.push(["me","Миний самбар"],...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["sched","Хуваарь"],["news","Мэдэгдэл"],["req","Чөлөө, санал"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
   // Багшийн цэс: 1) клубын удирдлага (бүртгэл, ирц, төлбөр) 2) тамирчны хөгжил (шалгалт, тэмцээн, шинжилгээ)
-  if(S.role==="coach") items.push(["","Клубын удирдлага"],["today","Нүүр самбар"],...(CONFIG.trackAttendance?[["att","Ирц бүртгэл"]]:[]),["sched","Хуваарь"],["classes","Анги"],["athletes","Гишүүд"],["news","Мэдэгдэл"],...(CONFIG.trackPayments?[["pay","Төлбөрийн мэдээлэл"]]:[]),["req","Чөлөө, санал гомдол"],["report","Тайлан"],["settings","Тохиргоо"],
+  if(S.role==="coach"&&S.assist) items.push(["","Туслах багш"],["today","Нүүр самбар"],["att","Ирц бүртгэл"],["sched","Хуваарь"],["stripes","Туузны шалгалт"]);
+  if(S.role==="coach"&&!S.assist) items.push(["","Клубын удирдлага"],["today","Нүүр самбар"],...(CONFIG.trackAttendance?[["att","Ирц бүртгэл"]]:[]),["sched","Хуваарь"],["classes","Анги"],["athletes","Гишүүд"],["news","Мэдэгдэл"],...(CONFIG.trackPayments?[["pay","Төлбөрийн мэдээлэл"]]:[]),["req","Чөлөө, санал гомдол"],["report","Тайлан"],["settings","Тохиргоо"],
     ["","Тамирчны хөгжил"],["stripes","Туузны шалгалт"],["exams","Бүсний шалгалт"],["fight","Клубын шинжилгээ"],["comps","Тэмцээн"],["club","Клубын тэмцээн"],["rank","Чансаа"],["learn","Сургалт"]);
   if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],...(CONFIG.hidePrices?[]:[["pfees","Үнэ, төлбөр"]]),...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["sched","Хуваарь"],["news","Мэдэгдэл"],["req","Чөлөө, санал"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
   if(S.role==="guest") items.push(["login","Нэвтрэх"]);
@@ -922,7 +926,7 @@ function renderNav(route){
   $("#nav").innerHTML = items.map(([h,t])=>h?`<a href="#${h}" class="${route===h?"on":""}">${t}${h==="stripes"?" "+stripeBar():""}</a>`:`<span class="navh">${t}</span>`).join("");
   const cur=items.find(([h])=>h===route); $("#mcur").textContent=cur?cur[1]:"Цэс";
   menuOpen(false);
-  document.body.classList.toggle("coachside",S.role==="coach");
+  document.body.classList.toggle("coachside",S.role==="coach"); document.body.classList.toggle("assist",!!S.assist);
   if(S.role==="coach") pendingBadge();
   $("#who").innerHTML = S.user ? `${esc(S.role==="coach"?"Багш":S.role==="parent"?"Эцэг эх":"Тамирчин")}<button id="out">Гарах</button>` : "";
   const o=$("#out"); if(o) o.onclick=async()=>{ await auth.signOut(); location.hash="#home"; };
@@ -983,6 +987,7 @@ async function router(){
       if(route==="learn") return viewLearn(app);
       location.hash="#me"; return;
     }
+    if(S.assist&&!["today","att","sched","stripes","help"].includes(route)){ location.hash="#today"; return; }
     if(route==="me"){ location.hash="#athletes"; return; }
     if(route==="comps") return viewComps(app, id);
     if(route==="club") return viewChallenges(app, id);
@@ -2812,7 +2817,7 @@ function classForm(app, c){
   app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>${c?"Анги засах":"Анги нэмэх"}</h2><p>Од (*) тэмдэгтэй талбарыг заавал бөглөнө.</p></div><a class="btn sm ghost" href="#classes${c?"/"+esc(c.id):""}">Буцах</a></div>
   <form class="f panel" id="cfm">
     <div class="row"><label class="l">Ангийн нэр *<input name="name" required value="${esc(v.name)}" placeholder="Жишээ: Бага нас, анхан шат"></label>
-      <label class="l">Багш нар<input name="coaches" value="${esc(v.coaches)}" placeholder="Х.Билгүүн, ..."></label></div>
+      <label class="l">Багш нар<input name="coaches" id="ccoach" value="${esc(v.coaches)}" placeholder="Х.Билгүүн, ..."><span class="cta" id="cpick" style="gap:6px;margin-top:6px"></span></label></div>
     <div class="row"><label class="l">Заал, байршил<input name="hall" value="${esc(v.hall)}" placeholder="Алдар спорт хороо, 4-р давхар"></label>
       <label class="l">Төрөл<select name="type">${CTYPES.map(([k,l])=>`<option value="${k}" ${v.type===k?"selected":""}>${l}</option>`).join("")}</select></label></div>
     <label class="l">Тайлбар<textarea name="desc" placeholder="Насны ангилал, түвшин, анхаарах зүйл">${esc(v.desc)}</textarea></label>
@@ -2832,6 +2837,10 @@ function classForm(app, c){
     <div class="cta"><button class="btn" type="submit">Хадгалах</button><a class="btn ghost" href="#classes${c?"/"+esc(c.id):""}">Болих</a></div>
     <p class="small" id="cerr" role="alert"></p>
   </form></section>`;
+  store.list("coaches").then(co=>{ const inp=$("#ccoach"), box=$("#cpick"); if(!inp||!box) return; const N=co.map(x=>x.name||x.id).filter(Boolean);
+    const draw=()=>{ const cur=coachNames({coaches:inp.value}); box.innerHTML=N.map(n=>`<button type="button" class="btn sm ${cur.includes(n)?"navy":"ghost"}" data-cn="${esc(n)}">${cur.includes(n)?"✓ ":"+ "}${esc(n)}</button>`).join("");
+      box.querySelectorAll("[data-cn]").forEach(b=>b.onclick=()=>{ const c2=coachNames({coaches:inp.value}), n=b.dataset.cn; inp.value=(c2.includes(n)?c2.filter(x=>x!==n):[...c2,n]).join(", "); draw(); }); };
+    inp.oninput=draw; draw(); }).catch(()=>{});
   $("#cfm").onsubmit=async e=>{ e.preventDefault(); const f=formData(e.target);
     const days={}; WD.forEach(([k])=>{ if(f["d_"+k]) days[k]=f["d_"+k]; });
     if(!Object.keys(days).length){ $("#cerr").textContent="Дор хаяж нэг гарагт эхлэх цаг оруулна уу."; return; }
@@ -2997,7 +3006,7 @@ async function viewSched(app){
   const draw=()=>{ const L=cls.filter(c=>!coach?true:mode==="all"||!val?true:mode==="class"?c.id===val:mode==="teacher"?String(c.coaches||"").includes(val):mode==="hall"?(c.hall||"").trim()===val:(c.members||[]).includes(val));
     const today1=WD[(new Date().getDay()+6)%7][0];
     const PARTS=[["Өглөө","☀️",0,12],["Өдөр","🌤",12,17],["Орой","🌙",17,24]], hr=t=>Number(String(t).split(":")[0])||0;
-    const card=(c,d)=>`<${coach?`a href="#classes"`:"div"} class="schc ${!coach&&mine(c)?"me":""}" style="--h:${[222,265,152,24,340,190,48][cls.indexOf(c)%7]}"><b>${esc(c.days[d])}–${end(c.days[d],c.durationMin)}</b><span>${esc(c.name)}</span>${c.coaches||c.hall?`<small>${esc([c.coaches,c.hall].filter(Boolean).join(" · "))}</small>`:""}${coach?`<small>${(c.members||[]).length} хүүхэд</small>`:mine(c)?`<small>Миний анги</small>`:""}</${coach?"a":"div"}>`;
+    const card=(c,d)=>`<${coach?`a href="#classes"`:"div"} class="schc ${!coach&&mine(c)?"me":""}" style="--h:${[222,265,152,24,340,190,48][cls.indexOf(c)%7]}"><b>${esc(c.days[d])}–${end(c.days[d],c.durationMin)}</b><span>${esc(c.name)}</span>${c.coaches?`<em>👤 ${esc(c.coaches)}</em>`:coach?`<em class="no">Багш оноогоогүй</em>`:""}${c.hall?`<small>${esc(c.hall)}</small>`:""}${coach?`<small>${(c.members||[]).length} хүүхэд</small>`:mine(c)?`<small>Миний анги</small>`:""}</${coach?"a":"div"}>`;
     const at=(d,p)=>L.filter(c=>c.days?.[d]&&hr(c.days[d])>=p[2]&&hr(c.days[d])<p[3]).sort((a,b)=>a.days[d].localeCompare(b.days[d]));
     const P=PARTS.filter(p=>WD.some(([d])=>at(d,p).length));
     $("#schB").innerHTML=L.some(c=>WD.some(([d])=>c.days?.[d]))?`<div class="scht"><div class="schh"></div>${WD.map(([d,l])=>`<div class="schh ${d===today1?"td":""}">${l}${d===today1?` <span class="chip ok">Өнөөдөр</span>`:""}</div>`).join("")}
@@ -3014,6 +3023,8 @@ async function viewSched(app){
 
 /* ---------------- ТОХИРГОО (багш нар, холбоосууд) ---------------- */
 const OWNER_EMAIL="bilguunhb777@gmail.com";
+const coachNames=c=>String(c.coaches||"").split(/[,;]/).map(x=>x.trim()).filter(Boolean);
+
 // Зураг: утас/компьютероос сонгосон зургийг жижигрүүлж (JPEG) текст болгон хадгална. Тусдаа файлын сан шаардахгүй.
 async function pickImg(file,max=1100,q=.72){
   if(!file) return "";
@@ -3060,7 +3071,7 @@ const HELP={
   ["Чөлөө, санал гомдол",["Эцэг эхийн чөлөөний хүсэлтийг зөвшөөрөх, татгалзах; санал гомдолд хариу бичих."]],
   ["Туузны болон бүсний шалгалт",["\"Туузны шалгалт\": дээрээс туузаа сонгоод (Шар … Хар), ангиар шүүж, шалгуурыг чагтлан \"Тууз өгөх\" эсвэл \"Дахин өгнө\" дарна. Эцэг эхэд мэдэгдэл очно.","\"Бүсний шалгалт\": дөрвөн туузаа авсан, шалгалтад орох эрхтэй хүүхдүүдийн жагсаалт, шүүгчдийн апп, шалгалтын дүн."]],
   ["Тайлан",["Тэмцээний амжилт, Санхүү (сарын орлого, авлага), Бэлтгэлийн цаг (багш, анги, тамирчнаар), Бүс тууз (ангиар) гэсэн дөрвөн тайлан. Хэвлэх, CSV татах боломжтой."]],
-  ["Тохиргоо",["Багш нэмэх, хасах (ахлах багш). Ажиллахгүй өдөр, байгууллагын танилцуулга, баннер зураг оруулах."]],
+  ["Тохиргоо",["Багш урих, хасах, туслах багш болгох, аль ангид орохыг сонгох (ахлах багш). Туслах багш зөвхөн ирц бүртгэж, туузны шалгалт авна."," Ажиллахгүй өдөр, байгууллагын танилцуулга, баннер зураг оруулах."]],
   ["Тамирчны хөгжил",["\"Клубын шинжилгээ\", \"Тэмцээн\", \"Чансаа\", \"Сургалт\" хэсгүүдээр тулааны шинжилгээ, тэмцээний бүртгэл, оноо, видео хичээлийг удирдана."]]]
 };
 async function viewHelp(app){
@@ -3080,12 +3091,16 @@ async function viewHelp(app){
 async function viewSettings(app){
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
   const co=(await store.list("coaches").catch(()=>[])).sort((a,b)=>a.id.localeCompare(b.id)), own=(S.user.email||"").toLowerCase()===OWNER_EMAIL;
+  const scls=(await store.list("classes").catch(()=>[])).filter(c=>classStatus(c)[0]!=="done").sort((a,b)=>(a.order??99)-(b.order??99));
   const ci=await clubInfo(true), bn=(await store.list("banners").catch(()=>[])).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
   const link=(h,t,d)=>`<a class="item" href="${h}" style="text-decoration:none;color:inherit"><div><h3>${t}</h3><div class="small muted">${d}</div></div><span class="muted">›</span></a>`;
   app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Тохиргоо</h2><p>Клубын үндсэн тохиргоо.</p></div></div>
     <h3>Багш нар</h3><p class="small muted" style="margin:0 0 8px">Энд нэмсэн Gmail хаягтай хүн сайтад багшийн эрхтэй нэвтэрч ирц, төлбөр, шалгалт бүртгэнэ.${own?"":" Багш нэмэх, хасахыг зөвхөн ахлах багш хийнэ."}</p>
-    <div class="list">${co.map(c=>`<div class="item" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 170px"><h3>${esc(c.name||c.id)} ${c.id===OWNER_EMAIL?`<span class="chip ok">Ахлах багш</span>`:""}</h3><div class="small muted">${esc(c.id)}</div></div>${own&&c.id!==OWNER_EMAIL?`<button class="btn sm ghost" data-cdel="${esc(c.id)}">Хасах</button>`:""}</div>`).join("")||`<div class="empty">Багш бүртгэгдээгүй.</div>`}</div>
-    ${own?`<form id="cof" class="cta" style="margin-top:10px;gap:8px"><input name="name" placeholder="Нэр" required style="flex:1 1 120px"><input name="email" type="email" placeholder="Gmail хаяг" required style="flex:2 1 180px"><button class="btn sm">Багш нэмэх</button></form>`:""}
+    <div class="list">${co.map(c=>{ const nm=c.name||c.id, as=c.role==="assistant"&&c.id!==OWNER_EMAIL; return `<div class="item" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 170px"><h3>${esc(nm)} ${c.id===OWNER_EMAIL?`<span class="chip ok">Ахлах багш</span>`:as?`<span class="chip warn">Туслах багш</span>`:`<span class="chip">Багш</span>`}</h3><div class="small muted">${esc(c.id)}${as?" · зөвхөн ирц, туузны шалгалт":""}</div></div>
+      ${own&&c.id!==OWNER_EMAIL?`<button class="btn sm ghost" data-crole="${esc(c.id)}">${as?"Бүрэн эрхтэй багш болгох":"Туслах багш болгох"}</button><button class="btn sm ghost" data-cdel="${esc(c.id)}">Хасах</button>`:""}
+      <div class="cta" style="flex:1 1 100%;gap:6px"><span class="small muted">Ордог анги:</span>${scls.map(k=>{ const on=coachNames(k).includes(nm); return `<button type="button" class="btn sm ${on?"navy":"ghost"}" data-ccls="${esc(k.id)}" data-cn="${esc(nm)}" ${own?"":"disabled"}>${on?"✓ ":"+ "}${esc(k.name)}</button>`; }).join("")||`<span class="small muted">анги алга</span>`}</div></div>`; }).join("")||`<div class="empty">Багш бүртгэгдээгүй.</div>`}</div>
+    ${own?`<form id="cof" class="cta" style="margin-top:10px;gap:8px"><input name="name" placeholder="Нэр (жишээ: Б.Бат)" required style="flex:1 1 120px"><input name="email" type="email" placeholder="Gmail хаяг" required style="flex:2 1 180px"><select name="role" style="flex:1 1 150px;width:auto"><option value="assistant">Туслах багш (ирц, тууз)</option><option value="coach">Бүрэн эрхтэй багш</option></select><button class="btn sm">Багш урих</button></form>
+    <p class="small muted">Урьсан багш сайт руу орж тэр Gmail хаягаараа нэвтрэхэд шууд эрхтэй болно. Туслах багш төлбөр, гишүүдийн мэдээлэл, тохиргоог харахгүй, өөрчлөхгүй: зөвхөн ирц бүртгэж, туузны шалгалт авна.</p>`:""}
     <h3 style="margin-top:22px">Ажиллахгүй өдөр</h3><p class="small muted" style="margin:0 0 8px">Клуб бүхэлдээ амрах өдөр (баяр, тэмцээн). Нүүр самбар, хуваарь дээр харагдана, бэлтгэлийн цагийн тайланд тооцохгүй.</p>
     <div class="list">${(ci.offDays||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).filter(o=>o.date>=today().slice(0,4)).map(o=>`<div class="item" style="gap:8px"><div style="flex:1"><h3>${esc(o.date)}</h3><div class="small muted">${esc(o.note||"")}</div></div><button class="btn sm ghost" data-odel="${esc(o.date)}">Устгах</button></div>`).join("")||`<div class="empty">Ажиллахгүй өдөр бүртгээгүй.</div>`}</div>
     <form id="off" class="cta" style="margin-top:10px;gap:8px"><input type="date" name="date" required style="flex:1 1 140px"><input name="note" placeholder="Шалтгаан (жишээ: Цагаан сар)" style="flex:2 1 180px"><label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="ntf" style="width:auto"> Мэдэгдэл илгээх</label><button class="btn sm">Өдөр нэмэх</button></form>
@@ -3106,8 +3121,10 @@ async function viewSettings(app){
     <h3 style="margin-top:22px">Үйлчилгээ ба бусад</h3>
     <div class="list">${link("#classes","Анги, үйлчилгээ","Анги, хуваарь, үнэ, багц, ажиллахгүй өдөр")}${link("#archive","Архив","Өмнө суралцаж байсан гишүүд")}${link("#req","Чөлөө, санал гомдол","Ирсэн хүсэлтүүд")}${link("#news","Мэдэгдэл","Гишүүд, эцэг эхэд мэдэгдэл илгээх")}${link("#exams","Бүсний шалгалт","Туузны шалгалт, шалгалтын апп")}</div>
   </section>`;
-  const f=$("#cof"); if(f) f.onsubmit=async e=>{ e.preventDefault(); const em=f.email.value.trim().toLowerCase(); await store.set("coaches/"+em,{name:f.name.value.trim(),addedAt:today(),addedBy:S.user.email}); toast("Багш нэмэгдлээ"); viewSettings(app); };
+  const f=$("#cof"); if(f) f.onsubmit=async e=>{ e.preventDefault(); const em=f.email.value.trim().toLowerCase(); await store.set("coaches/"+em,{name:f.name.value.trim(),role:f.role.value==="assistant"?"assistant":"coach",addedAt:today(),addedBy:S.user.email}); toast("Багш нэмэгдлээ"); viewSettings(app); };
   app.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=async()=>{ if(!confirm(`${b.dataset.cdel} хаягийн багшийн эрхийг хасах уу?`)) return; await store.del("coaches/"+b.dataset.cdel); toast("Хаслаа"); viewSettings(app); });
+  app.querySelectorAll("[data-crole]").forEach(b=>b.onclick=async()=>{ const c=co.find(x=>x.id===b.dataset.crole); await store.set("coaches/"+c.id,{role:c.role==="assistant"?"coach":"assistant"}); toast("Солигдлоо"); viewSettings(app); });
+  app.querySelectorAll("[data-ccls]").forEach(b=>b.onclick=async()=>{ const k=scls.find(x=>x.id===b.dataset.ccls), n=b.dataset.cn, cur=coachNames(k); await store.set("classes/"+k.id,{coaches:(cur.includes(n)?cur.filter(x=>x!==n):[...cur,n]).join(", ")}); toast(cur.includes(n)?"Ангиас хаслаа":"Ангид нэмлээ"); viewSettings(app); });
   const busy=async(f,fn)=>{ const b=f.querySelector("button"); b.disabled=true; try{ await fn(); }catch(e){ toast(e.message||String(e)); b.disabled=false; } };
   $("#off").onsubmit=e=>{ e.preventDefault(); const f=e.target, d=formData(f); busy(f,async()=>{ await store.set("club/info",{offDays:[...(ci.offDays||[]).filter(o=>o.date!==d.date),{date:d.date,note:d.note||""}]});
     if(d.ntf) await store.add("announcements",{title:`${d.date} өдөр хичээл орохгүй`,body:d.note||"Клуб амарна.",classId:null,className:null,by:S.user.email,at:new Date().toISOString(),sent:0}); toast("Нэмлээ"); viewSettings(app); }); };
@@ -3270,7 +3287,7 @@ async function viewToday(app){
   </section>`;
   app.querySelectorAll("[data-att]").forEach(b=>b.onclick=()=>{ sessionStorage.setItem("attDate",d); sessionStorage.setItem("attDiv",b.dataset.att); sessionStorage.setItem("attOpen","1"); location.hash="#att"; });
   const put=(id,v,warn)=>{ const e=$("#"+id); if(e){ e.querySelector("b").textContent=v; if(warn&&v) e.classList.add("hot"); } };
-  if(CONFIG.trackPayments) Promise.all(ath.map(async a=>[a, await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null)])).then(R=>{
+  if(CONFIG.trackPayments&&!S.assist) Promise.all(ath.map(async a=>[a, await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null)])).then(R=>{
     const un=R.filter(([a,p])=>{ const exp=p?.expected??monthFee(a,cls); return exp>0&&payStatus(p?{...p,expected:exp}:null)[0]!=="Төлсөн"; });
     put("tdPay",un.length,true); const box=$("#tdUnpaid");
     if(box&&un.length) box.innerHTML=`<p class="small muted" style="margin:8px 0 0">Төлөөгүй: ${un.slice(0,10).map(([a])=>esc(a.name)).join(", ")}${un.length>10?` …өөр ${un.length-10}`:""}. <a href="#pay" id="tdPayGo">Төлбөр рүү</a></p>`;

@@ -7,6 +7,11 @@ service cloud.firestore {
       return signedIn() && request.auth.token.email != null &&
         exists(/databases/$(database)/documents/coaches/$(request.auth.token.email));
     }
+    // Бүрэн эрхтэй багш (туслах багш биш). Туслах багш: зөвхөн ирц, туузны шалгалт.
+    function isFullCoach() {
+      return isCoach() &&
+        get(/databases/$(database)/documents/coaches/$(request.auth.token.email)).data.get('role', 'coach') != 'assistant';
+    }
     function isSelf(aid) { return signedIn() && request.auth.uid == aid; }
     // Багш зөвшөөрсөн тамирчин эсэх
     function isActive(aid) {
@@ -47,7 +52,7 @@ service cloud.firestore {
 
     // Эцэг эхийн бүртгэл: өөрөө үүсгэнэ, хүүхэдтэй холбох, зөвшөөрөхийг зөвхөн багш
     match /parents/{uid} {
-      allow read, write: if isCoach();
+      allow read, write: if isFullCoach();
       allow read: if isSelf(uid);
       allow create: if isSelf(uid)
         && request.resource.data.status == "pending"
@@ -77,8 +82,8 @@ service cloud.firestore {
       }
       // Сарын төлбөр — багш оруулна, тамирчин өөрийнхөө төлбөрийг харна
       match /payments/{x} {
-        allow read: if isCoach() || (isSelf(aid) && isActive(aid)) || isParentOf(aid);
-        allow write: if isCoach();
+        allow read: if isFullCoach() || (isSelf(aid) && isActive(aid)) || isParentOf(aid);
+        allow write: if isFullCoach();
       }
       // Тулааны шинжилгээ: тамирчин өөрөө оруулна; "шалгасан", багшийн саналыг зөвхөн багш тавина
       match /matches/{x} {
@@ -103,7 +108,7 @@ service cloud.firestore {
       }
       // Жин, сэтгэлзүй, тулаан, зорилт
       match /{sub}/{x} {
-        allow read, write: if isCoach() ||
+        allow read, write: if isFullCoach() || (isCoach() && sub != "payments") ||
           (isSelf(aid) && sub != "exams" && sub != "results" && sub != "payments" && sub != "matches" && sub != "leaves" && isActive(aid)) ||
           // Эцэг эх: жин, зорилт; сэтгэлзүйн асуулгыг зөвхөн бага насны хүүхдийнх
           (isParentOf(aid) && (sub == "weights" || sub == "meta" || sub == "hr" || sub == "precomp" || (sub == "mental" && isYoung(aid))));
@@ -139,7 +144,7 @@ service cloud.firestore {
     // Анги — багш үүсгэж засна, тамирчин, эцэг эх хуваарийг харна
     match /classes/{c} {
       allow read: if isCoach() || isActiveAthlete() || isActiveParent();
-      allow write: if isCoach();
+      allow write: if isFullCoach();
     }
 
     // Ирц — багш бүртгэнэ, тамирчид өөрсдийн ирцээ харахад уншина
@@ -196,16 +201,16 @@ service cloud.firestore {
     // Клубын танилцуулга, ажиллахгүй өдөр (club/info) ба баннер
     match /club/{d} {
       allow read: if signedIn();
-      allow write: if isCoach();
+      allow write: if isFullCoach();
     }
     match /banners/{b} {
       allow read: if signedIn();
-      allow write: if isCoach();
+      allow write: if isFullCoach();
     }
 
     // Архив (хуучин гишүүд) — зөвхөн багш
     match /archive/{x} {
-      allow read, write: if isCoach();
+      allow read, write: if isFullCoach();
     }
 
     // Санал, гомдол: хэрэглэгч өөрийн баримтад бичнэ, багш уншина; хариуг багш feedbackRe-д бичнэ
