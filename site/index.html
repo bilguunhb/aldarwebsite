@@ -2834,6 +2834,7 @@ async function viewClasses(app, id){
     box.querySelectorAll("[data-odel]").forEach(x=>x.onclick=async e=>{ e.preventDefault(); await store.set("club/info",{offDays:(ci.offDays||[]).filter(o=>o.date!==x.dataset.odel)}); CLUB=null; toast("Устгалаа"); drawOff(); });
     box.querySelectorAll("[data-hol]").forEach(b=>b.onclick=async()=>{ b.disabled=true; await addOff(ci,[{date:b.dataset.hol,name:b.dataset.hn}],false); toast("Нэмлээ"); drawOff(); }); };
   drawOff();
+  { const D=dupMembers(list,ath), h=app.querySelector(".sec-head"); if(h&&D.length) h.insertAdjacentHTML("afterend",dupAlert(D)); }
   { const h=app.querySelector(".sec-head"); if(h){ h.insertAdjacentHTML("beforeend",vmTog("cls","grid")); vmBind(app,"cls",m=>$("#clist").classList.toggle("aslist",m==="list")); } }
   app.querySelectorAll("#cf a").forEach(a=>a.onclick=e=>{ e.preventDefault(); flt=a.dataset.f; sessionStorage.setItem("clsF",flt); app.querySelectorAll("#cf a").forEach(x=>x.classList.toggle("on",x===a)); draw(); });
   $("#cq").oninput=e=>{ q=e.target.value.trim().toLowerCase(); draw(); };
@@ -2884,7 +2885,8 @@ function classForm(app, c){
   };
 }
 async function classDetail(app, id){
-  const [c, ath]=await Promise.all([store.get("classes/"+id), activeAthletes()]);
+  const [c, ath, allC]=await Promise.all([store.get("classes/"+id), activeAthletes(), store.list("classes").catch(()=>[])]);
+  const others=allC.filter(x=>x.id!==id&&!x.archived&&classStatus(x)[0]!=="done").sort((a,b)=>(a.order??99)-(b.order??99));
   if(!c){ app.innerHTML=`<div class="empty">Анги олдсонгүй. <a href="#classes">Буцах</a></div>`; return; }
   const by=Object.fromEntries(ath.map(a=>[a.id,a]));
   const mem=(c.members||[]).filter(m=>by[m]), past=(c.past||[]).filter(m=>by[m]&&!mem.includes(m));
@@ -2907,7 +2909,7 @@ async function classDetail(app, id){
     <button class="btn sm" id="caddb">Ангид нэмэх</button></div></div>
     ${c.capacity&&mem.length>=c.capacity?'<div class="alert">Анги дүүрсэн байна.</div>':""}
     ${mem.length?`<div class="pseg noprint" id="cseg" style="margin-bottom:10px"></div><div class="tbl-wrap"><table><thead><tr><th>Нэр</th><th>Бүс</th><th>Ангилал</th><th>${Number(today().slice(5,7))}-р сарын төлбөр</th><th></th></tr></thead><tbody>
-      ${mem.map(m=>{const a=by[m]; return `<tr><td><div class="avn">${avatar(a)}<div><a href="#athlete/${esc(a.id)}"><b>${esc(a.name)}</b></a>${a.phone?`<small>${esc(a.phone)}</small>`:""}</div></div></td><td>${beltChip(a.belt)}</td><td>${esc(ageDiv(a.birthYear))}</td><td data-cpay="${esc(a.id)}"><span class="small muted">…</span></td><td class="num"><button class="btn sm ghost" data-out="${esc(a.id)}">Ангиас гаргах</button></td></tr>`;}).join("")}
+      ${mem.map(m=>{const a=by[m]; return `<tr><td><div class="avn">${avatar(a)}<div><a href="#athlete/${esc(a.id)}"><b>${esc(a.name)}</b></a>${a.phone?`<small>${esc(a.phone)}</small>`:""}</div></div></td><td>${beltChip(a.belt)}</td><td>${esc(ageDiv(a.birthYear))}</td><td data-cpay="${esc(a.id)}"><span class="small muted">…</span></td><td class="num" style="white-space:nowrap">${others.length?`<select data-mv="${esc(a.id)}" aria-label="Өөр ангид шилжүүлэх" style="width:auto;padding:5px 6px;font-size:.82rem;max-width:170px"><option value="">Шилжүүлэх…</option>${others.map(o=>`<option value="${esc(o.id)}">→ ${esc(o.name)}</option>`).join("")}</select> `:""}<button class="btn sm ghost" data-out="${esc(a.id)}">Ангиас гаргах</button></td></tr>`;}).join("")}
     </tbody></table></div>`:`<div class="empty">Ангид тамирчин нэмээгүй байна.</div>`}
     ${past.length?`<details class="add"><summary>Өмнө суралцаж байсан (${past.length})</summary><ul>${past.map(m=>`<li>${esc(by[m].name)} <button class="btn sm ghost" data-back="${esc(m)}">Буцааж нэмэх</button></li>`).join("")}</ul></details>`:""}
   </section>
@@ -2932,7 +2934,16 @@ async function classDetail(app, id){
     Promise.all(mem.map(async m=>{ const a=by[m]; cell(a, await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null)); })).then(arrange); }
   else app.querySelectorAll("[data-cpay]").forEach(e=>e.innerHTML="");
   $("#copen").onclick=()=>save({open:c.open===false});
-  $("#caddb").onclick=()=>{ const v=$("#cadd").value; if(!v) return toast("Тамирчин сонгоно уу"); save({members:[...mem,v],past:(c.past||[]).filter(x=>x!==v)}); };
+  $("#caddb").onclick=()=>{ const v=$("#cadd").value; if(!v) return toast("Тамирчин сонгоно уу"); const inO=others.filter(o=>(o.members||[]).includes(v));
+    if(inO.length&&!confirm(`${by[v].name} аль хэдийн "${inO.map(o=>o.name).join(", ")}" ангид бүртгэлтэй байна. Энэ ангид давхар нэмэх үү?\n(Шилжүүлэх бол тэр ангиас нь "Шилжүүлэх…" сонголтыг ашиглана.)`)) return; save({members:[...mem,v],past:(c.past||[]).filter(x=>x!==v)}); };
+  // Өөр ангид шилжүүлэх: энэ ангиас хасаж, сонгосон ангид нэмнэ. Төлбөр хүүхэд дээр хадгалагддаг тул хамт явна.
+  app.querySelectorAll("[data-mv]").forEach(sl=>sl.onchange=async()=>{ const to=others.find(o=>o.id===sl.value), a=by[sl.dataset.mv]; if(!to) return; const mo=today().slice(0,7), mN=Number(mo.slice(5));
+    const p=await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null), full=p&&+p.amount>0&&+p.amount>=+(p.expected??0), newFee=monthFee(a,[to]);
+    if(!confirm(`${a.name}-г "${c.name}" ангиас "${to.name}" анги руу шилжүүлэх үү?\n\n${full?`${mN}-р сарын төлбөр төлсөн хэвээр шилжинэ.`:`${mN}-р сарын төлбөр шинэ ангийн үнээр (${fmt(newFee)}₮) тооцогдоно${p&&+p.amount>0?`, өмнө төлсөн ${fmt(+p.amount)}₮ хасагдаж тооцогдоно`:""}.`}\nӨмнөх саруудын төлбөрийн түүх хэвээр хадгалагдана.`)){ sl.value=""; return; }
+    sl.disabled=true; const cur=await store.get("classes/"+to.id);
+    await store.set("classes/"+to.id,{members:[...new Set([...(cur.members||[]),a.id])],past:(cur.past||[]).filter(x=>x!==a.id)});
+    if(p&&!full) await store.set(`athletes/${a.id}/payments/${mo}`,{expected:newFee,updatedAt:today()});
+    await store.set("classes/"+id,{members:mem.filter(x=>x!==a.id)}); toast(`${a.name}: "${to.name}" анги руу шилжлээ`); classDetail(app,id); });
   app.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>confirm(`${by[b.dataset.out].name}-г "${c.name}" ангиас гаргах уу?`)&&save({members:mem.filter(x=>x!==b.dataset.out),past:[...new Set([...(c.past||[]),b.dataset.out])]}));
   app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>save({members:[...mem,b.dataset.back],past:(c.past||[]).filter(x=>x!==b.dataset.back)}));
   if($("#coff")) $("#coff").onsubmit=e=>{ e.preventDefault(); const f=formData(e.target);
@@ -3123,7 +3134,7 @@ const HELP={
   ["Өдөр бүр хийх зүйл",["\"Нүүр самбар\": өнөөдрийн ангиуд, төлбөр төлөөгүй, шинэ бүртгэл, чөлөөний хүсэлт, удаан ирээгүй хүүхдүүд нэг дор.","\"Ирц бүртгэл\": ангиа сонгоод ирсэн хүүхдүүдийг чагтална. Чөлөөтэй, тасалсан гэж тэмдэглэж, ангиас гадуур ирсэн хүүхдийг нэмж болно."]],
   ["Гишүүд",["Шинэ бүртгэл, эцэг эхийн хүсэлтийг \"Гишүүд\" хуудасны дээд хэсгээс зөвшөөрнө. Хуучин системээс орсон бүртгэлтэй нь холбож болно.","Мөр бүрт утас, үлдэгдэл харагдана. \"Архивлах\" дарвал хүүхэд ангиас хасагдаж Архив руу орно, тэндээс сэргээнэ."]],
   ["Баяр, амралтын өдөр",["Бүх нийтийн амралтын өдөр (Шинэ жил, Цагаан сар, Эмэгтэйчүүдийн өдөр, Их дүйчин өдөр, Эх үрсийн баяр, Наадам, Улс тунхагласны өдөр, Чингис хааны өдөр, Тусгаар тогтнолын өдөр) ойртоход 14 хоногийн өмнөөс \"Нүүр самбар\" дээр сануулга гарна.","Сануулга дээрх товчоор тэр өдрийг ажиллахгүй өдөр болгож, гишүүдэд мэдэгдэл илгээнэ. Тохиргоо → Ажиллахгүй өдөр хэсэгт ойрын баярууд бас жагсаалтаар гарна."]],
-  ["Анги, хуваарь",["Ангиа нээхэд гишүүд энэ сарын төлбөрийн төлөвтэйгөө гарна. Төлөөгүй хүүхдийн мөрөнд \"Сунгах\" (төлбөр авснаа баталгаажуулж бүртгэнэ) ба \"Архивлах\" товч байна. \"Ангиас гаргах\" дарахад баталгаажуулж асууна.","Анги бүрт зураг оруулж болно. Баруун дээд буланд картаар эсвэл жагсаалтаар харах товч бий.","\"Анги\" хэсэгт анги нэмж өдөр, цаг, үргэлжлэх хугацаа, үнэ, багш, гишүүдийг тохируулна.","\"Хуваарь\" нь долоо хоногийн цагийг анги, багш, тамирчнаар шүүж харуулна."]],
+  ["Анги, хуваарь",["Хүүхдийг өөр ангид шилжүүлэх: ангиа нээгээд хүүхдийн мөрөн дэх \"Шилжүүлэх…\" сонголтоос шинэ ангийг сонгоно. Төлбөрийн бүртгэл хамт шилжинэ.","Ангиа нээхэд гишүүд энэ сарын төлбөрийн төлөвтэйгөө гарна. Төлөөгүй хүүхдийн мөрөнд \"Сунгах\" (төлбөр авснаа баталгаажуулж бүртгэнэ) ба \"Архивлах\" товч байна. \"Ангиас гаргах\" дарахад баталгаажуулж асууна.","Анги бүрт зураг оруулж болно. Баруун дээд буланд картаар эсвэл жагсаалтаар харах товч бий.","\"Анги\" хэсэгт анги нэмж өдөр, цаг, үргэлжлэх хугацаа, үнэ, багш, гишүүдийг тохируулна.","\"Хуваарь\" нь долоо хоногийн цагийг анги, багш, тамирчнаар шүүж харуулна."]],
   ["Төлбөрийн мэдээлэл",["\"Сарын төлбөр\": хүүхэд бүрийн төлөх, төлсөн дүн, төлсөн хэлбэрийг оруулна. \"Бүтэн\" товч бүрэн төлсөн гэж тэмдэглэнэ.","\"Төлөөгүй ... хүнд сануулга илгээх\" товч бүх төлөөгүй хүнд нэг дор мэдэгдэл явуулна.","Бусад таб: Төлбөр төлөлт (хэлбэрээр), Авлага, QPay хүсэлтүүд, Буцаан олголт, Ангигүй хүүхдүүд.","Ангиар шүүх, нэр утсаар хайх боломжтой. Ирц бүртгэх үед төлөөгүй хүүхдийн мөрөнд \"Нэхэх\" товч гарна.","Автомат сануулга: Тохиргоо → Төлбөрийн автомат сануулга хэсэгт асааж, сарын хэдний өдрүүдэд явуулахаа заана."]],
   ["Мэдэгдэл",["Бүх гишүүд эсвэл нэг ангид гарчиг, текст, зурагтай мэдэгдэл илгээнэ. Текст доторх холбоос дарагддаг."]],
   ["Чөлөө, санал гомдол",["Эцэг эхийн чөлөөний хүсэлтийг зөвшөөрөх, татгалзах; санал гомдолд хариу бичих."]],
@@ -3144,6 +3155,7 @@ async function viewHelp(app){
 { const after=(fn,h)=>async function(app,...r){ const x=await fn(app,...r); try{ await h(app); }catch(e){} return x; };
   const put=(app,html)=>{ const h=app.querySelector(".sec-head"); if(h&&html) h.insertAdjacentHTML("afterend",html); };
   viewToday=after(viewToday,async app=>{ const ci=await clubInfo(), o=clubOff(ci,today()); put(app,o?`<div class="alert warn"><b>Өнөөдөр клуб ажиллахгүй өдөр.</b> ${esc(o.note||"")}</div>`:"");
+    if(!S.assist){ const [A1,C1]=await Promise.all([activeAthletes(),store.list("classes").catch(()=>[])]); put(app,dupAlert(dupMembers(C1,A1))); }
     // Ойрын 14 хоногийн баяр, амралтын өдрийн сануулга
     const H=holidays(today(),14).filter(h=>!clubOff(ci,h.date)), G=[]; H.forEach(h=>{ const g=G[G.length-1], nm=h.name.replace(/ \(.*/,""); if(g&&g.nm===nm) g.L.push(h); else G.push({nm,L:[h]}); });
     put(app,G.map((g,i)=>`<div class="alert info holr" data-hg="${i}"><b>🎉 ${esc(g.nm)}</b>: ${g.L[0].date.slice(5)}${g.L.length>1?" – "+g.L[g.L.length-1].date.slice(5):""} (${g.L[0].in===0?"өнөөдөр":g.L[0].in+" хоногийн дараа"}), бүх нийтийн амралтын өдөр.${S.assist?"":` <button class="btn sm ghost" data-hadd="${i}">Ажиллахгүй өдөр болгож, мэдэгдэл илгээх</button> <button class="btn link sm" data-hadd0="${i}">Мэдэгдэлгүй тэмдэглэх</button>`}</div>`).join(""));
@@ -4003,6 +4015,9 @@ function crossTable(title, rowsK, colsK, rowOf, colOf, items, cell){
     ${rowsK.map(r=>{ const its=items.filter(x=>rowOf(x)===r); if(!its.length) return ""; return `<tr><td><b>${esc(r)}</b></td>${colsK.map(c=>`<td class="num">${cell(its.filter(x=>colOf(x)===c))||"·"}</td>`).join("")}<td class="num"><b>${cell(its)}</b></td></tr>`; }).join("")}
   </tbody></table></div></div>`;
 }
+// Хоёр ба түүнээс олон идэвхтэй ангид давхар бүртгэлтэй хүүхдүүд
+function dupMembers(cls,ath){ const L=cls.filter(c=>!c.archived&&classStatus(c)[0]!=="done"), by=Object.fromEntries(ath.map(a=>[a.id,a])), m={}; L.forEach(c=>(c.members||[]).forEach(id=>{ if(by[id]) (m[id]=m[id]||[]).push(c); })); return Object.entries(m).filter(([,C])=>C.length>1).map(([id,C])=>({a:by[id],C})); }
+const dupAlert=D=>D.length?`<div class="alert warn dupw"><b>⚠ ${D.length} хүүхэд хэд хэдэн ангид давхар бүртгэлтэй байна.</b> Төлбөр, ирц давхардаж тооцогдохоос сэргийлж шалгана уу.<ul style="margin:6px 0 0;padding-left:18px">${D.slice(0,12).map(d=>`<li><a href="#athlete/${esc(d.a.id)}">${esc(d.a.name)}</a>: ${d.C.map(c=>`<a href="#classes/${esc(c.id)}">${esc(c.name)}</a>`).join(", ")}</li>`).join("")}${D.length>12?`<li>…өөр ${D.length-12}</li>`:""}</ul></div>`:"";
 async function archiveAthlete(a){
     const d=await store.get("archive/site-0").catch(()=>null); await store.set("archive/site-0",{src:"site",items:[...(d?.items||[]),{i:a.clubiId||a.id,k:a.clubiCode||"",l:"",f:a.name,m:a.phone||"",b:a.birthDate||(a.birthYear?a.birthYear+"-01-01":""),g:a.gender==="Эр"?"Эрэгтэй":a.gender==="Эм"?"Эмэгтэй":"",r:+a.debt||0,a:0,n:a.note||"",d:a.createdAt||"",belt:a.belt||"",ad:today()}]});
     for(const c of await store.list("classes").catch(()=>[])) if((c.members||[]).includes(a.id)) await store.set("classes/"+c.id,{members:c.members.filter(m=>m!==a.id),past:[...new Set([...(c.past||[]),a.id])]});
