@@ -14,14 +14,15 @@
 <link rel="icon" type="image/webp" href="/img/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy:#0F1E45; --navy2:#1C3170; --red:#C8102E; --paper:#F2F4F8; --card:#FFFFFF;
   --ink:#141A2E; --muted:#5A6378; --line:#D8DDE7; --ok:#1F7A45; --warn:#B7791F; --bad:#C8102E;
   --b-white:#F4F4EE; --b-yellow:#F2C230; --b-green:#2E8B4A; --b-blue:#2457B8; --b-red:#C8102E; --b-black:#151515;
-  --display:"Unbounded", "Arial Black", system-ui, sans-serif;
-  --body:"Golos Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --display:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --hero:"Unbounded", "Arial Black", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
@@ -239,6 +240,19 @@ body.app:not(.home) .reptxt{background:#12140F;color:var(--ink);border:1px solid
   body.coachside:not(.app) main, body.coachside:not(.app) footer{margin-left:232px}
   body.coachside:not(.app) .top{padding-left:232px}
 }
+/* ===== Нийтлэг цэгцлэлт: дэлгэцийн хүрээнээс гарахгүй, жигд үсэг ===== */
+body.onhome h1,body.onhome h2,.brand{font-family:var(--hero)}
+h1,h2,h3{letter-spacing:-.015em;font-weight:700}h2{font-size:clamp(1.25rem,1.05rem + .9vw,1.6rem)}h3{font-size:1.02rem}
+main,#app{max-width:100%;min-width:0}#app{overflow-wrap:break-word}
+#app input,#app select,#app textarea{max-width:100%;box-sizing:border-box;font-family:inherit}
+#app img,#app video,#app iframe{max-width:100%}
+#app .item>div,#app .sec-head>div,#app .panel,#app .row>*{min-width:0}
+#app .cta{flex-wrap:wrap}#app .sec-head{flex-wrap:wrap;gap:10px}
+#app .tabs{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex-wrap:nowrap}#app .tabs::-webkit-scrollbar{display:none}#app .tabs a{white-space:nowrap;flex:none}
+#app pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#app .item h3,#app .panel h3{overflow-wrap:anywhere}
+#app .tbl-wrap{max-width:100%;overflow-x:auto}
+.btn{font-family:inherit;font-weight:600}
 .navh{display:block;padding:10px 14px 4px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);pointer-events:none}
 .tdt{text-decoration:none;color:inherit;display:block}.tdt b,.tdt span{display:block}.tdt.hot b{color:var(--red)}body.app:not(.home) .tdt.hot b{color:#FF6B6B}
 .bar.wl{grid-template-columns:minmax(130px,190px) 1fr}.bar.wl small{display:block;font-size:.74rem;color:var(--muted);font-weight:500}
@@ -839,6 +853,7 @@ const APP_TABS={coach:[["today","Өнөөдөр"],["athletes","Гишүүд"],["
   parent:[["family","Хүүхдүүд"],["news","Мэдэгдэл"],["learn","Сургалт"],["rank","Чансаа"]],
   guest:[["home","Клуб"],["join","Элсэлт"],["login","Нэвтрэх"]]};
 function renderAppBar(route){
+  document.body.classList.toggle("onhome",["home",""].includes(String(route||"").split("/")[0]));
   if(!IS_APP) return;
   const role=S.role||"guest", tabs=(APP_TABS[role]||APP_TABS.guest).filter(([h])=>h!=="att"||CONFIG.trackAttendance);
   const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${APP_TI[k]||APP_TI.home}</svg>`;
