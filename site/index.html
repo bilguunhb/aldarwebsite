@@ -2811,11 +2811,22 @@ async function viewClasses(app, id){
       if(!confirmBox(`"${c.name}" ангийг устгах уу? Ангийн хуваарь, гишүүдийн жагсаалт устна. Тамирчдын бүртгэл хэвээр үлдэнэ.`)) return;
       await store.del("classes/"+c.id); toast("Устгалаа"); viewClasses(app); });
   };
-  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Анги</h2><p>Анги, хуваарь, багцын үнэ. Ангид тамирчдаа оноож, ажиллахгүй өдрөө тэмдэглэнэ.</p></div>
+  app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Анги</h2><p>Анги, хуваарь, багцын үнэ. Ангид тамирчдаа онооно. Ажиллахгүй өдрийг бүх ангид нэг дор доорх хэсэгт тэмдэглэнэ.</p></div>
     <a class="btn" href="#classes/new">Анги нэмэх</a></div>
+    <div class="panel" id="coffall" style="margin-bottom:14px"></div>
     <div class="cfilter"><nav class="tabs" id="cf">${[["on","Хичээллэж байгаа"],["soon","Эхлээгүй"],["done","Дууссан, идэвхгүй"],["all","Бүгд"]].map(([k,l])=>`<a href="#classes" data-f="${k}" class="${k===flt?"on":""}">${l}</a>`).join("")}</nav>
     <input type="search" id="cq" placeholder="Хайх" aria-label="Анги хайх"></div>
     <div class="grid cgrid ${vmGet("cls","grid")==="list"?"aslist":""}" id="clist"></div></section>`;
+  const drawOff=async()=>{ const ci=await clubInfo(true), box=$("#coffall"); if(!box) return; const U=(ci.offDays||[]).filter(o=>o.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)), H=holidays(today(),60).filter(h=>!clubOff(ci,h.date));
+    box.innerHTML=`<h3 style="margin:0 0 6px">Ажиллахгүй өдөр <span class="muted small">бүх ангид хамаарна</span></h3>
+      ${U.length?`<div class="cta" style="gap:6px;margin-bottom:8px">${U.map(o=>`<span class="chip warn" style="font-size:.84rem">${esc(o.date)}${o.note?" · "+esc(o.note):""} <a href="#classes" data-odel="${esc(o.date)}" title="Устгах" style="text-decoration:none;margin-left:4px">✕</a></span>`).join("")}</div>`:`<p class="small muted" style="margin:0 0 8px">Ойрын ажиллахгүй өдөр бүртгээгүй.</p>`}
+      <form id="coffa" class="cta" style="gap:8px"><input type="date" name="date" required value="${today()}" style="flex:0 1 150px"><input name="note" placeholder="Шалтгаан (жишээ: Цагаан сар, тэмцээн)" style="flex:1 1 180px"><label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="ntf" checked style="width:auto"> Мэдэгдэл илгээх</label><button class="btn sm">Нэмэх</button></form>
+      ${H.length?`<div class="cta" style="gap:6px;margin-top:8px"><span class="small muted">Ойрын баяр:</span>${H.map(h=>`<button type="button" class="btn sm ghost" data-hol="${h.date}" data-hn="${esc(h.name)}">+ ${h.date.slice(5)} ${esc(h.name)}</button>`).join("")}</div>`:""}`;
+    $("#coffa").onsubmit=async e=>{ e.preventDefault(); const d=formData(e.target); e.target.querySelector("button").disabled=true; await addOff(ci,[{date:d.date,name:d.note||"Ажиллахгүй өдөр"}],false); await store.set("club/info",{offDays:[...(ci.offDays||[]).filter(o=>o.date!==d.date),{date:d.date,note:d.note||""}]}); CLUB=null;
+      if(d.ntf) await store.add("announcements",{title:`${d.date} өдөр хичээл орохгүй`,body:d.note||"Клуб амарна.",classId:null,className:null,by:S.user.email,at:new Date().toISOString(),sent:0}); toast("Нэмлээ"); drawOff(); };
+    box.querySelectorAll("[data-odel]").forEach(x=>x.onclick=async e=>{ e.preventDefault(); await store.set("club/info",{offDays:(ci.offDays||[]).filter(o=>o.date!==x.dataset.odel)}); CLUB=null; toast("Устгалаа"); drawOff(); });
+    box.querySelectorAll("[data-hol]").forEach(b=>b.onclick=async()=>{ b.disabled=true; await addOff(ci,[{date:b.dataset.hol,name:b.dataset.hn}],false); toast("Нэмлээ"); drawOff(); }); };
+  drawOff();
   { const h=app.querySelector(".sec-head"); if(h){ h.insertAdjacentHTML("beforeend",vmTog("cls","grid")); vmBind(app,"cls",m=>$("#clist").classList.toggle("aslist",m==="list")); } }
   app.querySelectorAll("#cf a").forEach(a=>a.onclick=e=>{ e.preventDefault(); flt=a.dataset.f; sessionStorage.setItem("clsF",flt); app.querySelectorAll("#cf a").forEach(x=>x.classList.toggle("on",x===a)); draw(); });
   $("#cq").oninput=e=>{ q=e.target.value.trim().toLowerCase(); draw(); };
@@ -2893,12 +2904,7 @@ async function classDetail(app, id){
     </tbody></table></div>`:`<div class="empty">Ангид тамирчин нэмээгүй байна.</div>`}
     ${past.length?`<details class="add"><summary>Өмнө суралцаж байсан (${past.length})</summary><ul>${past.map(m=>`<li>${esc(by[m].name)} <button class="btn sm ghost" data-back="${esc(m)}">Буцааж нэмэх</button></li>`).join("")}</ul></details>`:""}
   </section>
-  <section class="sec"><h3>Ажиллахгүй өдөр</h3><p class="small muted">Баяр, тэмцээн, заал завгүй зэргээр хичээл орохгүй өдрийг тэмдэглэнэ.</p>
-    <form class="row" id="coff"><label class="l">Огноо<input type="date" name="date" required value="${today()}"></label><label class="l">Тайлбар<input name="note" placeholder="Жишээ: Цагаан сар"></label>
-      <label style="align-self:end"><input type="checkbox" name="notify" checked> Гишүүдэд мэдэгдэл илгээх</label>
-      <div style="align-self:end"><button class="btn sm" type="submit">Нэмэх</button></div></form>
-    ${off.length?`<ul class="coff">${off.map(o=>`<li><b>${esc(o.date)}</b> ${esc(o.note||"")} <button class="btn sm ghost" data-offdel="${esc(o.date)}">Хасах</button></li>`).join("")}</ul>`:""}
-  </section>`;
+  <section class="sec"><p class="small muted">Ажиллахгүй өдрийг бүх ангид нэг дор "Анги" хуудасны дээд хэсэгт тэмдэглэнэ. <a href="#classes">Анги руу</a></p>  </section>`;
   // Ангийн гишүүдийн энэ сарын төлбөр: төлөв харах, эндээс шууд "Төлсөн" гэж бүртгэх
   if(CONFIG.trackPayments&&!S.assist){ const mo=today().slice(0,7), cls1=[c];
     let cflt="all";
@@ -2922,7 +2928,7 @@ async function classDetail(app, id){
   $("#caddb").onclick=()=>{ const v=$("#cadd").value; if(!v) return toast("Тамирчин сонгоно уу"); save({members:[...mem,v],past:(c.past||[]).filter(x=>x!==v)}); };
   app.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>confirm(`${by[b.dataset.out].name}-г "${c.name}" ангиас гаргах уу?`)&&save({members:mem.filter(x=>x!==b.dataset.out),past:[...new Set([...(c.past||[]),b.dataset.out])]}));
   app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>save({members:[...mem,b.dataset.back],past:(c.past||[]).filter(x=>x!==b.dataset.back)}));
-  $("#coff").onsubmit=e=>{ e.preventDefault(); const f=formData(e.target);
+  if($("#coff")) $("#coff").onsubmit=e=>{ e.preventDefault(); const f=formData(e.target);
     if(f.notify) notifyApi.send({title:`${c.name}: ${f.date}-нд хичээл орохгүй`,body:f.note.trim(),classId:id}).then(()=>toast("Гишүүдэд мэдэгдэл илгээлээ")).catch(()=>toast("Мэдэгдэл илгээж чадсангүй"));
     save({offDays:[...(c.offDays||[]).filter(o=>o.date!==f.date),{date:f.date,note:f.note.trim()}]}); };
   app.querySelectorAll("[data-offdel]").forEach(b=>b.onclick=()=>save({offDays:(c.offDays||[]).filter(o=>o.date!==b.dataset.offdel)}));
@@ -3141,6 +3147,7 @@ async function viewHelp(app){
         const [ath,cls]=await Promise.all([activeAthletes(),store.list("classes").catch(()=>[])]); const U=[]; for(const a of ath){ if(!classOf(a,cls)) continue; const p=await store.get(`athletes/${a.id}/payments/${mo}`).catch(()=>null), exp=+(p?.expected??monthFee(a,cls)); if(exp>0&&(+p?.amount||0)<exp) U.push(a.id); }
         if(U.length){ await store.add("announcements",{title:`${mN}-р сарын төлбөрийн сануулга`,body:`${mN}-р сарын сургалтын төлбөр төлөгдөөгүй байна. Төлбөрөө төлнө үү. Асуух зүйл байвал багштай холбогдоорой.`,to:U,toLabel:`Автомат сануулга · ${U.length} хүн`,classId:null,className:null,by:S.user.email,at:new Date().toISOString(),sent:0}); toast(`Төлбөрийн автомат сануулга ${U.length} хүнд явлаа`); } } } });
   viewSched=after(viewSched,async app=>{ const U=((await clubInfo()).offDays||[]).filter(o=>o.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5); put(app,U.length?`<div class="alert warn"><b>Ажиллахгүй өдөр:</b> ${U.map(o=>esc(o.date)+(o.note?" ("+esc(o.note)+")":"")).join(" · ")}</div>`:""); });
+  viewAttendance=after(viewAttendance,async app=>{ const d=sessionStorage.getItem("attDate")||today(), o=clubOff(await clubInfo(),d); put(app,o?`<div class="alert warn"><b>${esc(d)}: клуб ажиллахгүй өдөр.</b> ${esc(o.note||"")}</div>`:""); });
   viewFamily=after(viewFamily,async app=>{ const b=await bannerStrip(); if(b) app.insertAdjacentHTML("afterbegin",b); }); }
 async function viewSettings(app){
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;
