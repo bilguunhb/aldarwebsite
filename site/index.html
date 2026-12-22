@@ -249,6 +249,10 @@ body[data-r=help] #app,body[data-r=news] #app,body[data-r=req] #app,body[data-r=
 body[data-r=today] #app,body[data-r=att] #app,body[data-r=stripes] #app,body[data-r=exams] #app,body[data-r=rank] #app,body[data-r=classes] #app,body[data-r=archive] #app,body[data-r=learn] #app,body[data-r=comps] #app,body[data-r=report] #app,body[data-r=me] #app,body[data-r=kid] #app{--pw:1000px}
 body[data-r=athletes] #app,body[data-r=pay] #app,body[data-r=sched] #app,body[data-r=fight] #app,body[data-r=club] #app,body[data-r=athlete] #app{--pw:1240px}
 @media(min-width:1000px){body.coachside:not(.app) #app{margin-left:max(232px,calc((100vw + 232px - var(--pw))/2));margin-right:auto}}
+/* Багшийн нүүр хуудас: зүүн цэстэй үед hero хэсэг цэсний баруун талын зайг бүтэн эзэлнэ */
+@media(min-width:1000px){body.coachside:not(.app)[data-r=home] #app{max-width:none;margin-left:232px;margin-right:0;padding-left:0;padding-right:0;overflow-x:hidden}
+body.coachside:not(.app)[data-r=home] #app>.hero{margin:-24px 0 32px}
+body.coachside:not(.app)[data-r=home] #app>*:not(.hero){max-width:1080px;margin-left:auto;margin-right:auto;padding-left:16px;padding-right:16px;box-sizing:border-box}}
 #app input,#app select,#app textarea{max-width:100%;box-sizing:border-box;font-family:inherit}
 #app img,#app video,#app iframe{max-width:100%}
 #app .item>div,#app .sec-head>div,#app .panel,#app .row>*{min-width:0}
