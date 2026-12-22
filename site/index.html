@@ -2578,6 +2578,7 @@ const STR_NEED=()=>CONFIG.handbook.stripes.map(x=>x.c).filter(c=>c!=="Хар");
 const stripeGot=a=>STR_NEED().filter(c=>(a.stripes||[]).some(x=>x.c===c));
 const examEligible=a=>stripeGot(a).length===STR_NEED().length;
 const eligLine=a=>{ const g=stripeGot(a), need=STR_NEED(), no=need.filter(c=>!g.includes(c)); return examEligible(a)?`<b style="color:var(--ok)">✓ Бүсний шалгалтад орох эрхтэй</b> (${need.length} туузаа бүгдийг авсан).`:`Бүсний шалгалтад орохын тулд ${need.join(", ")} туузыг авсан байна. Авсан: <b>${g.length} / ${need.length}</b>${no.length?` · үлдсэн: ${no.join(", ")}`:""}.`; };
+let STR_HASF="no"; // туузны жагсаалт: no = аваагүй (анхны), yes = авсан, all = бүгд
 let STR_PICK=new Set(), STR_GRPV=false; // туузны шалгалт: хамт шалгах хүүхдүүд (сонголт), бүлгийн горим
 const gname=a=>String(a.name||"").split(".").pop().trim().toUpperCase();
 const beltDot=b=>`<i class="bdot" title="${esc(b||"Цагаан")} бүс" style="background:var(${beltColor(b||"Цагаан")})"></i>`;
@@ -2643,7 +2644,7 @@ async function viewExamsAll(app){
       <div class="stra noprint" id="strA"></div>
       <nav class="tabs" id="strT">${(()=>{ const T=[["all","Бүгд"],...(strCls.length?strCls.map(c=>["c:"+c.id,c.name]):CONFIG.belts.filter(b=>ath.some(a=>(a.belt||"Цагаан")===b&&stripeNext(a).next)).map(b=>["b:"+b,b]))], cur=sessionStorage.getItem("strTab"); return T.map(([k,t],i)=>`<a href="#exams" data-b="${esc(k)}" class="${(cur?k===cur:!i)?"on":""}">${esc(t)}</a>`).join(""); })()}</nav>
       <div class="list" id="strL">${ath.filter(a=>stripeNext(a).next).sort((x,y)=>(stripeNext(y).req&&!stripeNext(y).has?1:0)-(stripeNext(x).req&&!stripeNext(x).has?1:0)||gname(x).localeCompare(gname(y),"mn")).map(a=>{ const N=stripeNext(a), items=N.st?N.st.items:[], ck=chkOf(a,N.next.to), n=items.filter((_,i)=>ck[i]).length;
-        return `<details class="item strrow" data-id="${esc(a.id)}" data-belt="b:${esc(N.from)}" data-cls="${strCls.filter(c=>(c.members||[]).includes(a.id)).map(c=>"c:"+c.id).join(" ")}" data-nm="${esc((a.name||"").toLowerCase())}" data-l="${esc(gname(a)[0]||"")}" style="display:block">
+        return `<details class="item strrow" data-id="${esc(a.id)}" data-belt="b:${esc(N.from)}" data-cls="${strCls.filter(c=>(c.members||[]).includes(a.id)).map(c=>"c:"+c.id).join(" ")}" data-nm="${esc((a.name||"").toLowerCase())}" data-l="${esc(gname(a)[0]||"")}" data-has="${N.has?1:0}" style="display:block">
           <summary><input type="checkbox" class="strpk" data-pk="${esc(a.id)}" ${STR_PICK.has(a.id)?"checked":""} title="Хамт шалгахаар сонгох" aria-label="Сонгох">${avatar(a,28)}<b class="strnm">${esc(a.name)}</b>${beltDot(a.belt)}${N.req&&!N.has?`<span class="chip warn" title="Бүртгүүлсэн">Б</span>`:""}<span class="strbar">${stripeBar(a)}</span>
             ${N.has?`<span class="chip ok">✓</span>`:`<span class="chip strn ${n===items.length&&n?"ok":n?"warn":""}">${n} / ${items.length}</span>`}</summary>
           <div style="margin-top:8px"><div class="small muted" style="margin-bottom:8px">${beltChip(a.belt)} ${esc(N.next.to)} тууз${N.st?" — "+esc(N.st.t):""}${N.has?` · авсан ${esc(N.has.date)}`:N.tr?` · ${esc(N.tr.date)}-нд өгсөн, дахин өгнө`:""}${N.req&&!N.has?" · бүртгүүлсэн":""}</div>${items.map((t,i)=>`<label class="strck"><input type="checkbox" data-ci="${i}" ${ck[i]||N.has?"checked":""} ${N.has?"disabled":""}><span>${esc(t)}</span></label>`).join("")}
@@ -2669,11 +2670,13 @@ async function viewExamsAll(app){
   const strF=()=>{ const k=(app.querySelector("#strT a.on")||{}).dataset?.b||"all", q=($("#strQ").value||"").trim().toLowerCase(), inK=r=>k==="all"||r.dataset.belt===k||(" "+r.dataset.cls+" ").includes(" "+k+" "), R=[...app.querySelectorAll("#strL .strrow")];
     const L=[...new Set(R.filter(inK).map(r=>r.dataset.l).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"mn")); if(strLt&&!L.includes(strLt)) strLt="";
     $("#strA").innerHTML=L.length>1?[["","Бүгд"],...L.map(l=>[l,l])].map(([l,t])=>`<button type="button" data-l="${esc(l)}" class="${strLt===l?"on":""}">${esc(t)}</button>`).join(""):""; $("#strA").querySelectorAll("button").forEach(b=>b.onclick=()=>{ strLt=b.dataset.l; strF(); });
-    let n=0; R.forEach(r=>{ const ok=STR_GRPV?STR_PICK.has(r.dataset.id):inK(r)&&(!q||r.dataset.nm.includes(q))&&(!strLt||q||r.dataset.l===strLt); r.style.display=ok?"block":"none"; if(ok) n++; if(STR_GRPV&&ok) r.open=true; }); const c=$("#strCnt"); if(c) c.textContent=STR_GRPV?"":n+" хүүхэд";
+    const hOk=r=>STR_HASF==="all"||(STR_HASF==="yes")===(r.dataset.has==="1"), B=R.filter(inK), hs=$("#strH");
+    if(hs){ hs.innerHTML=[["no","Аваагүй",B.filter(r=>r.dataset.has!=="1").length],["yes","Авсан",B.filter(r=>r.dataset.has==="1").length],["all","Бүгд",B.length]].map(([k,t,c])=>`<button type="button" data-k="${k}" class="${STR_HASF===k?"on":""}">${t} ${c}</button>`).join(""); hs.querySelectorAll("button").forEach(b=>b.onclick=()=>{ STR_HASF=b.dataset.k; strF(); }); hs.style.display=STR_GRPV?"none":""; }
+    let n=0; R.forEach(r=>{ const ok=STR_GRPV?STR_PICK.has(r.dataset.id):hOk(r)&&inK(r)&&(!q||r.dataset.nm.includes(q))&&(!strLt||q||r.dataset.l===strLt); r.style.display=ok?"block":"none"; if(ok) n++; if(STR_GRPV&&ok) r.open=true; }); const c=$("#strCnt"); if(c) c.textContent=STR_GRPV?"":n+" хүүхэд";
     $("#strL").classList.toggle("grp",STR_GRPV); ["#strQ","#strA","#strT"].forEach(x=>{ const e=$(x); if(e) e.style.display=STR_GRPV?"none":""; }); grpBar(); };
   // Хамт шалгах: гарч ирсэн хүүхдүүдийг сонгоод нэг дэлгэц дээр зэрэг дүгнэнэ
   [...STR_PICK].forEach(id=>{ if(!ath.some(a=>a.id===id&&stripeNext(a).next)) STR_PICK.delete(id); }); if(!STR_PICK.size) STR_GRPV=false;
-  $("#strL").insertAdjacentHTML("beforebegin",`<div id="strG" class="strg noprint"></div>`);
+  $("#strL").insertAdjacentHTML("beforebegin",`<div class="pseg noprint" id="strH" style="margin:0 0 8px"></div><div id="strG" class="strg noprint"></div>`);
   const pickRows=()=>[...app.querySelectorAll("#strL .strrow")].filter(r=>STR_PICK.has(r.dataset.id));
   const grpBar=()=>{ const g=$("#strG"), n=STR_PICK.size, vis=[...app.querySelectorAll("#strL .strrow")].filter(r=>r.style.display!=="none");
     g.innerHTML=STR_GRPV?`<b>Хамт шалгаж байна: ${n} хүүхэд</b><button class="btn sm ghost" id="gAll">Бүгдийн шалгуурыг чагтлах</button><button class="btn sm" id="gPass">Бүгдэд нь тууз өгөх</button><button class="btn sm ghost" id="gBack">‹ Жагсаалт руу</button><button class="btn link sm" id="gClr">Сонголтыг арилгах</button>`
