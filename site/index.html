@@ -2819,12 +2819,13 @@ async function viewClasses(app, id){
   };
   app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Анги</h2><p>Анги, хуваарь, багцын үнэ. Ангид тамирчдаа онооно. Ажиллахгүй өдрийг бүх ангид нэг дор доорх хэсэгт тэмдэглэнэ.</p></div>
     <a class="btn" href="#classes/new">Анги нэмэх</a></div>
-    <div class="panel" id="coffall" style="margin-bottom:14px"></div>
+    <details class="add" id="coffd" style="margin-bottom:14px"><summary id="coffs">Ажиллахгүй өдөр</summary><div id="coffall"></div></details>
     <div class="cfilter"><nav class="tabs" id="cf">${[["on","Хичээллэж байгаа"],["soon","Эхлээгүй"],["done","Дууссан, идэвхгүй"],["all","Бүгд"]].map(([k,l])=>`<a href="#classes" data-f="${k}" class="${k===flt?"on":""}">${l}</a>`).join("")}</nav>
     <input type="search" id="cq" placeholder="Хайх" aria-label="Анги хайх"></div>
     <div class="grid cgrid ${vmGet("cls","grid")==="list"?"aslist":""}" id="clist"></div><div id="carch" style="margin-top:18px"></div></section>`;
   const drawOff=async()=>{ const ci=await clubInfo(true), box=$("#coffall"); if(!box) return; const U=(ci.offDays||[]).filter(o=>o.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)), H=holidays(today(),60).filter(h=>!clubOff(ci,h.date));
-    box.innerHTML=`<h3 style="margin:0 0 6px">Ажиллахгүй өдөр <span class="muted small">бүх ангид хамаарна</span></h3>
+    $("#coffs").innerHTML=`Ажиллахгүй өдөр <span class="muted small" style="font-weight:400">· бүх ангид хамаарна · ${U.length?`ойрын: ${esc(U[0].date.slice(5))}${U[0].note?" "+esc(U[0].note):""}${U.length>1?` (+${U.length-1})`:""}`:"бүртгээгүй"}</span>`;
+    box.innerHTML=`
       ${U.length?`<div class="cta" style="gap:6px;margin-bottom:8px">${U.map(o=>`<span class="chip warn" style="font-size:.84rem">${esc(o.date)}${o.note?" · "+esc(o.note):""} <a href="#classes" data-odel="${esc(o.date)}" title="Устгах" style="text-decoration:none;margin-left:4px">✕</a></span>`).join("")}</div>`:`<p class="small muted" style="margin:0 0 8px">Ойрын ажиллахгүй өдөр бүртгээгүй.</p>`}
       <form id="coffa" class="cta" style="gap:8px"><input type="date" name="date" required value="${today()}" style="flex:0 1 150px"><input name="note" placeholder="Шалтгаан (жишээ: Цагаан сар, тэмцээн)" style="flex:1 1 180px"><label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="ntf" checked style="width:auto"> Мэдэгдэл илгээх</label><button class="btn sm">Нэмэх</button></form>
       ${H.length?`<div class="cta" style="gap:6px;margin-top:8px"><span class="small muted">Ойрын баяр:</span>${H.map(h=>`<button type="button" class="btn sm ghost" data-hol="${h.date}" data-hn="${esc(h.name)}">+ ${h.date.slice(5)} ${esc(h.name)}</button>`).join("")}</div>`:""}`;
