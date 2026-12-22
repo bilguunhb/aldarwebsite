@@ -321,6 +321,20 @@ details.add[open]{padding-bottom:16px}
 .beltrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0 18px}
 .beltrow div{display:grid;gap:6px;font-size:.82rem;text-align:center}
 .beltrow span{height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.12)}
+.apgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.apc{--c:hsl(var(--h) 62% 46%);position:relative;display:flex;flex-direction:column;gap:8px;min-height:150px;padding:14px;border-radius:16px;text-decoration:none;color:var(--ink);background:linear-gradient(160deg,hsl(var(--h) 70% 97%),#fff 70%);border:1px solid hsl(var(--h) 40% 86%);box-shadow:0 2px 10px rgba(16,30,70,.06);transition:transform .12s,box-shadow .12s;overflow:hidden}
+.apc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.apc:hover,.apc:active{transform:translateY(-2px);box-shadow:0 8px 22px rgba(16,30,70,.13)}
+.apc h3{margin:0;font-size:1rem;line-height:1.25;flex:1}
+.apc .apn{display:inline-block;background:var(--c);color:#fff;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px}
+.apc .apo{font-size:.72rem;color:var(--muted)}
+.apc .apb b{font-size:1.7rem;line-height:1;color:var(--c)}.apc .apb span{font-size:.8rem;color:var(--muted);margin-left:5px}
+.apc .apr{height:6px;border-radius:99px;background:hsl(var(--h) 30% 90%);overflow:hidden}.apc .apr i{display:block;height:100%;background:var(--c);border-radius:99px}
+.apc.on{border-color:var(--c);box-shadow:0 4px 18px hsl(var(--h) 60% 50% / .22)}
+.apc:not(.on){opacity:.82}.apc.all{--c:#5B6478;background:#fff;border-style:dashed}
+body.app:not(.home) .apc{background:linear-gradient(160deg,hsl(var(--h) 35% 16%),#1A1D18 75%);border-color:hsl(var(--h) 30% 26%);color:var(--ink);--c:hsl(var(--h) 80% 66%)}
+body.app:not(.home) .apc.on{--c:var(--lime);border-color:var(--lime);box-shadow:0 4px 22px rgba(205,243,92,.18)}body.app:not(.home) .apc.on .apn{color:#12140F}
+body.app:not(.home) .apc .apr{background:rgba(255,255,255,.1)}body.app:not(.home) .apc.all{background:#1A1D18;--c:#9AA290}
 .attlist{display:grid;gap:6px}
 .attrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
 .attrow input{width:22px;height:22px;flex:none;accent-color:var(--navy2)}
@@ -2751,7 +2765,12 @@ async function viewAttendance(app){
     <input type="date" id="ad" value="${date}" style="width:auto"></div>
     ${liveC.length?`<p class="small muted">Энэ өдөр хичээлтэй анги эхэндээ, цагтайгаа харагдана.</p>`:""}
     ${offs.map(([c,o])=>`<div class="alert" style="background:#FFF4E5">${esc(c.name)}: энэ өдөр хичээл орохгүй${o.note?" ("+esc(o.note)+")":""}</div>`).join("")}
-    ${liveC.length?`<div id="apick"><p class="small muted" style="margin:6px 0 10px">Ирц бүртгэх ангиа сонгоно уу.</p><div class="list">${[...liveC.map(c=>[c.id,c.name,c.days?.[wk]?"Өнөөдөр "+c.days[wk]:"Энэ өдөр хичээлгүй",(c.members||[]),!!c.days?.[wk]]),["Бүгд","Бүх гишүүд","Ангид ороогүй хүүхдүүд ч багтана",ath.map(a=>a.id),false]].map(([k,n,sub,mem,on])=>`<a class="item apc" href="#att" data-pick="${esc(k)}" style="text-decoration:none;color:inherit;${on?"border-color:var(--ok)":""}"><div style="flex:1"><h3>${esc(n)} ${on?`<span class="chip ok">Өнөөдөр</span>`:""}</h3><div class="small muted">${esc(sub)} · ${mem.length} хүүхэд</div></div><b style="font-size:1.05rem">${mem.filter(i=>present.has(i)).length}<span class="muted small"> / ${mem.length}</span></b><span class="muted">›</span></a>`).join("")}</div></div>`:""}
+    ${liveC.length?`<div id="apick"><p class="small muted" style="margin:6px 0 12px">Ирц бүртгэх ангиа сонгоно уу.</p><div class="apgrid">${[...liveC.map(c=>[c.id,c.name,c.days?.[wk]||"",(c.members||[]),!!c.days?.[wk]]),["Бүгд","Бүх гишүүд","",ath.map(a=>a.id),false]].map(([k,n,tm,mem,on],i)=>{ const pn=mem.filter(x=>present.has(x)).length, pc=mem.length?Math.round(pn/mem.length*100):0;
+      return `<a class="apc ${on?"on":""} ${k==="Бүгд"?"all":""}" href="#att" data-pick="${esc(k)}" style="--h:${[222,265,152,24,340,190,48][i%7]}">
+        <div class="apt">${on?`<span class="apn">Өнөөдөр ${esc(tm)}</span>`:`<span class="apo">${k==="Бүгд"?"Ангигүй хүүхдүүд ч багтана":"Энэ өдөр хичээлгүй"}</span>`}</div>
+        <h3>${esc(n)}</h3>
+        <div class="apb"><b>${pn}</b><span>/ ${mem.length} ирсэн</span></div>
+        <div class="apr"><i style="width:${pc}%"></i></div></a>`; }).join("")}</div></div>`:""}
     <div id="alistw"><div class="cta" id="aback" style="margin:6px 0 8px;display:none"><button class="btn sm ghost" id="abk">‹ Ангиуд</button><b id="acn"></b></div>
     <nav class="tabs" id="adv">${tabsC.map(([k,l])=>`<a href="#att" data-d="${esc(k)}" class="${k===div?"on":""}">${esc(l)}</a>`).join("")}</nav>
     <div class="cta" style="margin-bottom:10px"><button class="btn sm ghost" id="allOn">Бүгдийг чагтлах</button><button class="btn sm ghost" id="allOff">Цэвэрлэх</button></div>
