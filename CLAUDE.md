@@ -54,12 +54,12 @@ Handoff from the claude.ai project chat "HB taekwondo system", 2026-12-06. From 
 - `monthReportPanel/monthReportText`: "Сарын тайлан" for parents (kid overview, open) and coach (athlete overview): attendance, payment status, weight, level points, exams, competitions, coach notes; copy / print.
 - `attCalPanel(el,id)`: month attendance calendar on the athlete overview (coach, athlete) and the parent's kid overview (parent needs the rules change below).
 - Owner's open need (2026-12-18): attendance when he is away, and parents knowing attendance without calling. Proposed, not built: QR self check-in in the hall (new self-writable collection + rules) and/or an assistant coach (`coaches/{email}` can only be added in the Firebase console).
-- `firestore.rules`: attendance read now also `isActiveParent()` (needed for the parent report's attendance line). **Not yet published in the Firebase console** (owner's PC was offline); until then the parent report simply omits attendance.
+- `firestore.rules`: attendance read now also `isActiveParent()` (needed for the parent report's attendance line). Published 2026-12-22 16:02.
 
 ### Туузны шалгалт (2026-12-18)
 - Coach awards the stripe on the spot: `#exams` → "Туузны шалгалт (тууз өгөх)" list (belt tabs), or the athlete's Бүсний шалгалт tab. Stored on the athlete doc: `stripes:[{c:<next belt>,from:<current belt>,date,by}]` (`stripeNext`, `setStripe`, `stripeStatus`). Having the stripe for the next belt = eligible for that belt exam; shown to the athlete (exams tab) and the parent (kid overview).
 - Flow: athlete registers himself (`stripeReq`, button on his exams tab; coach list shows "Бүртгүүлсэн" first) → coach presses "Тууз өгөх" or "Дахин өгнө" (`stripeTry` with an optional note). Owner's rule: never show "тэнцээгүй" to parents; wording is "дахин бэлтгээд өгнө" + coach advice, and it says this is not a belt-exam result. Parents cannot register the child yet (parents cannot write the athlete doc).
-- `firestore.rules`: athlete self-update may not change `stripes` (in repo, **not yet published**).
+- `firestore.rules`: athlete self-update may not change `stripes` and `stripeTry`; published 2026-12-22 16:02 (console SHA-1 45b8cf46… = repo).
 
 ### Other features already live
 Exam result delete buttons; "Алдар түвшин" yearly points levels (0/30/80/160/280/450, reset on 1 January) and monthly leaderboard; YouTube event tagging, match report (scoreboard, timeline linked to the video, body map); "Сургалт" page (`courses/{c}/lessons/{l}`, YouTube lessons in sets, athletes mark lessons as seen in `athletes/{id}/meta/learn`).

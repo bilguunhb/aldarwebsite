@@ -65,6 +65,7 @@ service cloud.firestore {
       allow update: if isSelf(aid)
         && request.resource.data.belt == resource.data.belt
         && request.resource.data.get('stripes', []) == resource.data.get('stripes', [])
+        && request.resource.data.get('stripeTry', null) == resource.data.get('stripeTry', null)
         && request.resource.data.get('status', 'active') == resource.data.get('status', 'active');
 
       // Шалгалтын дүн, тэмцээний байр — зөвхөн багш оруулна
