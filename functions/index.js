@@ -153,13 +153,13 @@ exports.qpayCallback = onRequest({ region: REGION, secrets: SECRETS }, async (re
 
 /* Багш мэдэгдэл илгээнэ: бүх гишүүд эсвэл нэг анги. announcements-д хадгалж, push явуулна. */
 exports.sendNotice = onCall({ region: REGION }, async req => {
-  const { title, body, classId } = req.data || {};
+  const { title, body, classId, hasImg } = req.data || {};
   if (!req.auth || !req.auth.token.email || !(await db.doc("coaches/" + req.auth.token.email).get()).exists) throw new HttpsError("permission-denied", "Зөвхөн багш");
   if (typeof title !== "string" || !title.trim() || title.length > 120 || typeof (body || "") !== "string" || (body || "").length > 1000) throw new HttpsError("invalid-argument", "Гарчиг, текстээ шалгана уу");
   const cls = classId ? await db.doc("classes/" + classId).get() : null;
   if (classId && !cls.exists) throw new HttpsError("not-found", "Анги олдсонгүй");
   const ref = await db.collection("announcements").add({ title: title.trim(), body: (body || "").trim(), classId: classId || null,
-    className: cls ? cls.data().name : null, by: req.auth.token.email, at: FV.serverTimestamp() });
+    className: cls ? cls.data().name : null, by: req.auth.token.email, at: FV.serverTimestamp(), ...(hasImg ? { hasImg: true } : {}) });
   const sent = await push(await activeAthleteIds(classId || null), title.trim(), (body || "").trim(), "#news");
   await ref.update({ sent });
   return { id: ref.id, sent };

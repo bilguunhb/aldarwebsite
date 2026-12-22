@@ -186,6 +186,21 @@ service cloud.firestore {
       allow create: if isCoach() && request.resource.data.by == request.auth.token.email;
       allow delete: if isCoach();
       allow update: if false;
+      // Мэдэгдлийн зураг (жижигрүүлсэн, текст хэлбэрээр)
+      match /img/{i} {
+        allow read: if isCoach() || isActiveAthlete() || isActiveParent();
+        allow create, delete: if isCoach();
+      }
+    }
+
+    // Клубын танилцуулга, ажиллахгүй өдөр (club/info) ба баннер
+    match /club/{d} {
+      allow read: if signedIn();
+      allow write: if isCoach();
+    }
+    match /banners/{b} {
+      allow read: if signedIn();
+      allow write: if isCoach();
     }
 
     // Архив (хуучин гишүүд) — зөвхөн багш
