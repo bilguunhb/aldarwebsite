@@ -354,6 +354,12 @@ body.app:not(.home) .apc .apr{background:rgba(255,255,255,.1)}body.app:not(.home
 .schc{display:block;text-decoration:none;color:var(--ink);border-left:4px solid hsl(var(--h) 62% 50%);background:hsl(var(--h) 70% 96%);border-radius:8px;padding:7px 9px;margin-bottom:6px}
 .schc b{display:block;font-size:.82rem}.schc span{display:block;font-size:.82rem;line-height:1.25;overflow-wrap:anywhere}.schc small{display:block;font-size:.7rem;color:var(--muted)}
 .schc.me{outline:2px solid var(--ok)}body.app:not(.home) .schc{background:hsl(var(--h) 30% 17%)}
+.lvl{margin:10px 0 14px}.lvlg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}@media(max-width:560px){.lvlg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lvlc{position:relative;border:1px solid var(--line);border-radius:12px;padding:10px 8px 8px;text-align:center;background:var(--card);overflow:hidden}.lvlc i{position:absolute;left:0;right:0;top:0;height:6px;background:var(--bc)}
+.lvlc b{display:block;font-size:.92rem}.lvlc span{display:block;font-size:.74rem;color:var(--muted)}.lvlc em{display:inline-block;margin-top:4px;font-style:normal;font-size:.66rem;font-weight:700;background:var(--ok);color:#fff;border-radius:99px;padding:1px 8px}
+.lvlc.me{border-color:var(--ok);box-shadow:0 0 0 2px rgba(31,157,85,.25)}
+body.app:not(.home) .panel.lvl{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important}body.app:not(.home) .panel.lvl h3,body.app:not(.home) .lvlc b,body.app:not(.home) .lvlp b{color:var(--ink)!important}body.app:not(.home) .panel.lvl p,body.app:not(.home) .lvlc span,body.app:not(.home) .lvlp span{color:var(--muted)!important}body.app:not(.home) .lvlc{background:#12140F}body.app:not(.home) .lvlp span{border-color:var(--line)}
+.lvlp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lvlp span{border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--muted)}.lvlp b{color:var(--ink);margin-right:5px}
 .strck{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:.9rem}.strck input{width:20px;height:20px;flex:none;margin-top:1px}.strck:has(input:checked){border-color:var(--ok);background:rgba(31,157,85,.08)}
 .strrow summary::-webkit-details-marker{display:none}
 .attlist{display:grid;gap:6px}
@@ -3840,6 +3846,10 @@ async function viewRank(app){
   const pers=[m0,pm]; for(let y=y0;y>=2026;y--) pers.push(String(y));
   app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Чансаа: ${esc(perLabel(sel))}</h2><p>${isMonth?"Энэ сард хэн тэргүүлж байгааг харуулна. ":""}${lb?`Шинэчилсэн: ${esc(lb.updatedAt)}`:"Багш удахгүй шинэчилнэ."}</p></div>
     <select id="yr" style="width:auto">${pers.map(y=>`<option value="${y}" ${y===sel?"selected":""}>${esc(perLabel(y))}${y===m0?" (энэ сар)":""}</option>`).join("")}</select></div>
+    ${(()=>{ const myId=S.role==="athlete"?S.athleteId:null, mine=myId!=null?(tot[myId]||0):null, L=CONFIG.levels, cur=mine!=null?levelOf(mine).i:-1;
+      return `<div class="panel lvl"><h3 style="margin:0 0 4px">Алдар түвшин: хэдэн оноогоор ямар түвшинд хүрэх вэ</h3><p class="small muted" style="margin:0 0 10px">Оноог ${new Date().getFullYear()} оны турш цуглуулна. 1-р сарын 1-нд бүгд 0-ээс дахин эхэлнэ.${mine!=null?` Таны оноо: <b>${mine}</b>${levelOf(mine).next?`, ${esc(levelOf(mine).next)} түвшин хүртэл <b>${levelOf(mine).need}</b> оноо дутуу.`:"."}`:""}</p>
+        <div class="lvlg">${L.map((l,i)=>`<div class="lvlc ${i===cur?"me":""}" style="--bc:var(${beltColor(l[0])})"><i></i><b>${esc(l[0])}</b><span>${l[1]}${L[i+1]?"–"+(L[i+1][1]-1):"+"} оноо</span>${i===cur?`<em>Та энд</em>`:""}</div>`).join("")}</div>
+        <div class="lvlp small">${[["Бэлтгэлд ирэх",`+${RP.attend.pts}`],[`Сард ${RP.attend.bonusAt}+ ирэх`,`+${RP.attend.bonus}`],["Тууз авах",`+${RP.stripe}`],["Бүс ахих",`+${RP.beltUp}`],...(CONFIG.trackPayments?[["Сарын төлбөрөө бүрэн төлөх",`+${RP.pay.pts}`]]:[]),["Тэмцээнд оролцох",`+${RP.place["Оролцсон"]}`],["Хүрэл / мөнгө / алт",`+${RP.place["Хүрэл"]} / ${RP.place["Мөнгө"]} / ${RP.place["Алт"]}`],["Тулааны шинжилгээ бөглөх",`+${RP.match.pts}`],["Сэтгэлзүйн асуулга",`+${RP.mental.pts}`],["Жин бүртгэх",`+${RP.weight.pts}`]].map(([t,p])=>`<span><b>${p}</b>${t}</span>`).join("")}</div></div>`; })()}
     <nav class="tabs" id="dv">${divs.map(d=>`<a href="#rank" data-d="${d}" class="${d===div?"on":""}">${d}</a>`).join("")}</nav>
     <div id="board"></div>
     ${!isMonth?`<div id="yend"></div>`:""}
