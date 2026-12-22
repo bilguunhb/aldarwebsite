@@ -2778,6 +2778,7 @@ const PUNITS=[["month","сар"],["count","удаа"],["day","өдөр"]];
 const pLabel=p=>`${esc(p.n)} ${(PUNITS.find(u=>u[0]===(p.unit||"count"))||PUNITS[1])[1]}`;
 const CTYPES=[["fixed","Хатуу хуваарьтай"],["period","Хугацааны хязгаартай"],["count","Оролтын хязгаартай"]];
 function classStatus(c){ const t=today();
+  if(c.archived) return ["done","Архивласан"];
   if(c.closed||(c.endDate&&c.endDate<t)) return ["done","Дууссан, идэвхгүй"];
   if(c.startDate&&c.startDate>t) return ["soon","Эхлээгүй"];
   return ["on","Хичээллэж байгаа"]; }
@@ -2790,7 +2791,7 @@ async function viewClasses(app, id){
   const [list, ath]=await Promise.all([store.list("classes"), activeAthletes()]);
   let flt=sessionStorage.getItem("clsF")||"on", q="";
   const draw=()=>{
-    const rows=list.filter(c=>(flt==="all"||classStatus(c)[0]===flt)&&(!q||(c.name+" "+(c.desc||"")+" "+(c.coaches||"")).toLowerCase().includes(q)))
+    const rows=list.filter(c=>!c.archived&&(flt==="all"||classStatus(c)[0]===flt)&&(!q||(c.name+" "+(c.desc||"")+" "+(c.coaches||"")).toLowerCase().includes(q)))
       .sort((a,b)=>(a.order??99)-(b.order??99)||(a.name||"").localeCompare(b.name||""));
     $("#clist").innerHTML=rows.length?rows.map(c=>{ const [sk,sl]=classStatus(c), n=(c.members||[]).filter(m=>ath.some(a=>a.id===m)).length;
       return `<article class="panel ccard">
@@ -2807,16 +2808,21 @@ async function viewClasses(app, id){
       </article>`; }).join(""):`<div class="empty">Энэ төлөвт анги алга. "Анги нэмэх" дарж үүсгэнэ үү.</div>`;
     app.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{ const c=list.find(x=>x.id===b.dataset.copy); const {id:_,...rest}=c;
       await store.add("classes",{...rest,name:c.name+" (хуулбар)",members:[],past:[],offDays:[],createdAt:today()}); toast("Хуулбар үүслээ"); viewClasses(app); });
-    app.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ const c=list.find(x=>x.id===b.dataset.del);
-      if(!confirmBox(`"${c.name}" ангийг устгах уу? Ангийн хуваарь, гишүүдийн жагсаалт устна. Тамирчдын бүртгэл хэвээр үлдэнэ.`)) return;
+    app.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ const c=list.find(x=>x.id===b.dataset.del), n=(c.members||[]).filter(m=>ath.some(a=>a.id===m)).length;
+      if(n){ if(!confirmBox(`"${c.name}" ангид ${n} хүүхэд хичээллэж байна. Анги устахгүй, доорх "Архив" хэсэг рүү шилжинэ. Гишүүд, төлбөрийн бүртгэл хэвээр хадгалагдаж, хүссэн үедээ сэргээнэ. Архивлах уу?`)) return;
+        await store.set("classes/"+c.id,{archived:true,archivedAt:today()}); toast("Анги архивлагдлаа"); return viewClasses(app); }
+      if(!confirmBox(`"${c.name}" хоосон ангийг устгах уу?`)) return;
       await store.del("classes/"+c.id); toast("Устгалаа"); viewClasses(app); });
+    const AR=list.filter(c=>c.archived), ab=$("#carch"); if(ab){ ab.innerHTML=AR.length?`<details class="add" ${sessionStorage.getItem("clsArch")?"open":""}><summary>Архив: устгасан ангиуд (${AR.length})</summary><div class="list">${AR.map(c=>`<div class="item" style="flex-wrap:wrap;gap:8px"><div style="flex:1 1 200px"><h3>${esc(c.name)}</h3><div class="small muted">${(c.members||[]).filter(m=>ath.some(a=>a.id===m)).length} хүүхэд · архивласан ${esc(c.archivedAt||"")}</div></div><button class="btn sm" data-crest="${esc(c.id)}">Сэргээх</button><a class="btn sm ghost" href="#classes/${esc(c.id)}">Гишүүдийг харах</a><button class="btn sm ghost danger" data-chard="${esc(c.id)}">Бүрмөсөн устгах</button></div>`).join("")}</div></details>`:"";
+      ab.querySelectorAll("[data-crest]").forEach(b=>b.onclick=async()=>{ await store.set("classes/"+b.dataset.crest,{archived:false}); toast("Анги сэргээгдлээ"); viewClasses(app); });
+      ab.querySelectorAll("[data-chard]").forEach(b=>b.onclick=async()=>{ const c=list.find(x=>x.id===b.dataset.chard), n=(c.members||[]).length; if(prompt(`"${c.name}" ангийг БҮРМӨСӨН устгана. Ангийн гишүүдийн жагсаалт (${n} хүүхэд) устаж, сэргээх боломжгүй. Тамирчдын бүртгэл, төлбөрийн түүх хэвээр үлдэнэ.\nБаталгаажуулахын тулд "устгах" гэж бичнэ үү:`)!=="устгах") return toast("Устгасангүй"); await store.del("classes/"+c.id); toast("Бүрмөсөн устгалаа"); viewClasses(app); }); }
   };
   app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>Анги</h2><p>Анги, хуваарь, багцын үнэ. Ангид тамирчдаа онооно. Ажиллахгүй өдрийг бүх ангид нэг дор доорх хэсэгт тэмдэглэнэ.</p></div>
     <a class="btn" href="#classes/new">Анги нэмэх</a></div>
     <div class="panel" id="coffall" style="margin-bottom:14px"></div>
     <div class="cfilter"><nav class="tabs" id="cf">${[["on","Хичээллэж байгаа"],["soon","Эхлээгүй"],["done","Дууссан, идэвхгүй"],["all","Бүгд"]].map(([k,l])=>`<a href="#classes" data-f="${k}" class="${k===flt?"on":""}">${l}</a>`).join("")}</nav>
     <input type="search" id="cq" placeholder="Хайх" aria-label="Анги хайх"></div>
-    <div class="grid cgrid ${vmGet("cls","grid")==="list"?"aslist":""}" id="clist"></div></section>`;
+    <div class="grid cgrid ${vmGet("cls","grid")==="list"?"aslist":""}" id="clist"></div><div id="carch" style="margin-top:18px"></div></section>`;
   const drawOff=async()=>{ const ci=await clubInfo(true), box=$("#coffall"); if(!box) return; const U=(ci.offDays||[]).filter(o=>o.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)), H=holidays(today(),60).filter(h=>!clubOff(ci,h.date));
     box.innerHTML=`<h3 style="margin:0 0 6px">Ажиллахгүй өдөр <span class="muted small">бүх ангид хамаарна</span></h3>
       ${U.length?`<div class="cta" style="gap:6px;margin-bottom:8px">${U.map(o=>`<span class="chip warn" style="font-size:.84rem">${esc(o.date)}${o.note?" · "+esc(o.note):""} <a href="#classes" data-odel="${esc(o.date)}" title="Устгах" style="text-decoration:none;margin-left:4px">✕</a></span>`).join("")}</div>`:`<p class="small muted" style="margin:0 0 8px">Ойрын ажиллахгүй өдөр бүртгээгүй.</p>`}
