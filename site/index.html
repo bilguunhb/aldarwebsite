@@ -229,6 +229,17 @@ body.app:not(.home) .reptxt{background:#12140F;color:var(--ink);border:1px solid
 .attcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}.attcal u{text-decoration:none;font-size:.72rem;color:var(--muted)}
 .attcal i{font-style:normal;font-size:.82rem;padding:7px 0;border-radius:8px;background:rgba(127,127,127,.1)}.attcal i:empty{background:none}
 .attcal i.in{background:#1F9D55;color:#fff;font-weight:700}.attcal i.out{background:#C8102E;color:#fff}.attcal i.td{outline:2px solid var(--ink)}
+/* Багшийн зүүн талын байнгын цэс (өргөн дэлгэц) */
+@media(min-width:1000px){
+  body.coachside:not(.app) #mbtn{display:none}
+  body.coachside:not(.app) #nav{display:block!important;position:fixed;left:0;top:0;bottom:0;width:232px;padding:64px 8px 16px;overflow-y:auto;background:var(--navy);border-right:1px solid rgba(255,255,255,.08);box-shadow:none;border-radius:0;z-index:15;max-height:none}
+  body.coachside:not(.app) #nav a{display:block;padding:9px 14px;border-radius:8px;color:#fff;opacity:.86;font-size:.93rem}
+  body.coachside:not(.app) #nav a.on{background:rgba(255,255,255,.14);opacity:1;font-weight:700}
+  body.coachside:not(.app) #nav .navh{color:rgba(255,255,255,.5)}
+  body.coachside:not(.app) main, body.coachside:not(.app) footer{margin-left:232px}
+  body.coachside:not(.app) .top{padding-left:232px}
+}
+.navh{display:block;padding:10px 14px 4px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);pointer-events:none}
 .tdt{text-decoration:none;color:inherit;display:block}.tdt b,.tdt span{display:block}.tdt.hot b{color:var(--red)}body.app:not(.home) .tdt.hot b{color:#FF6B6B}
 .bar.wl{grid-template-columns:minmax(130px,190px) 1fr}.bar.wl small{display:block;font-size:.74rem;color:var(--muted);font-weight:500}
 body.app:not(.home) .bar .fill:not(.neg):not(.coachf){background:var(--lime)}
@@ -815,12 +826,15 @@ function renderNav(route){
   if(S.role==="guest") items.push(["join","Элсэлт"],...(CONFIG.hidePrices?[]:[["fees","Төлбөр"]]));
   if(S.role==="athlete") items.push(["belts","Бүс ба тууз"]);
   if(S.role==="athlete") items.push(["me","Миний самбар"],...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["req","Чөлөө, санал"],["learn","Сургалт"],["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"]);
-  if(S.role==="coach") items.push(["today","Өнөөдөр"],["athletes","Гишүүд"],["classes","Анги"],["news","Мэдэгдэл"],["req","Чөлөө, санал"],["learn","Сургалт"],...(CONFIG.trackAttendance?[["att","Ирц"]]:[]),...(CONFIG.trackPayments?[["pay","Төлбөр"]]:[]),["club","Клубын тэмцээн"],["comps","Тэмцээн"],["rank","Чансаа"],["report","Тайлан"],["fight","Клубын шинжилгээ"],["exams","Бүсний шалгалт"],["settings","Тохиргоо"]);
+  // Багшийн цэс: 1) клубын удирдлага (бүртгэл, ирц, төлбөр) 2) тамирчны хөгжил (шалгалт, тэмцээн, шинжилгээ)
+  if(S.role==="coach") items.push(["","Клубын удирдлага"],["today","Нүүр самбар"],...(CONFIG.trackAttendance?[["att","Ирц бүртгэл"]]:[]),["classes","Анги, хуваарь"],["athletes","Гишүүд"],["news","Мэдэгдэл"],...(CONFIG.trackPayments?[["pay","Төлбөрийн мэдээлэл"]]:[]),["req","Чөлөө, санал гомдол"],["report","Тайлан"],["settings","Тохиргоо"],
+    ["","Тамирчны хөгжил"],["exams","Бүсний шалгалт"],["fight","Клубын шинжилгээ"],["comps","Тэмцээн"],["club","Клубын тэмцээн"],["rank","Чансаа"],["learn","Сургалт"]);
   if(S.role==="parent") items.push(["family","Миний хүүхдүүд"],["learn","Сургалт"],...(CONFIG.hidePrices?[]:[["pfees","Үнэ, төлбөр"]]),...(PAY_ON()?[["qpay","Төлбөр төлөх"]]:[]),["news","Мэдэгдэл"],["req","Чөлөө, санал"],["comps","Тэмцээн"],["rank","Чансаа"],["belts","Бүс ба тууз"]);
   if(S.role==="guest") items.push(["login","Нэвтрэх"]);
-  $("#nav").innerHTML = items.map(([h,t])=>`<a href="#${h}" class="${route===h?"on":""}">${t}</a>`).join("");
+  $("#nav").innerHTML = items.map(([h,t])=>h?`<a href="#${h}" class="${route===h?"on":""}">${t}</a>`:`<span class="navh">${t}</span>`).join("");
   const cur=items.find(([h])=>h===route); $("#mcur").textContent=cur?cur[1]:"Цэс";
   menuOpen(false);
+  document.body.classList.toggle("coachside",S.role==="coach");
   if(S.role==="coach") pendingBadge();
   $("#who").innerHTML = S.user ? `${esc(S.role==="coach"?"Багш":S.role==="parent"?"Эцэг эх":"Тамирчин")}<button id="out">Гарах</button>` : "";
   const o=$("#out"); if(o) o.onclick=async()=>{ await auth.signOut(); location.hash="#home"; };
