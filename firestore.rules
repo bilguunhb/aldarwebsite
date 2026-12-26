@@ -229,5 +229,32 @@ service cloud.firestore {
       allow read: if isCoach() || isActiveAthlete() || isActiveParent();
       allow write: if isCoach();
     }
+
+    // ---------- Тэмцээний бүртгэлийн сайт (/temtseen/) ----------
+    function tAdmin() {
+      return signedIn() && (request.auth.token.email == 'bilguunhb777@gmail.com' ||
+        exists(/databases/$(database)/documents/t_admins/$(request.auth.token.email)));
+    }
+    match /t_config/{d} { allow read: if true; allow write: if tAdmin(); }
+    match /t_admins/{email} { allow read: if signedIn(); allow write: if tAdmin(); }
+    match /t_events/{e} { allow read: if true; allow write: if tAdmin(); }
+    match /t_clubs/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || tAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if tAdmin();
+    }
+    match /t_athletes/{a} {
+      allow read, update, delete: if signedIn() && (resource.data.clubId == request.auth.uid || tAdmin());
+      allow create: if signedIn() && request.resource.data.clubId == request.auth.uid;
+    }
+    // Оролцогчдын жагсаалт нийтэд нээлттэй (нэр, төрсөн он, клуб, жин)
+    match /t_entries/{n} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.clubId == request.auth.uid
+        && request.resource.data.status == 'pending' && request.resource.data.paid == false
+        && get(/databases/$(database)/documents/t_events/$(request.resource.data.eventId)).data.regOpen == true;
+      allow update: if tAdmin();
+      allow delete: if tAdmin() || (signedIn() && resource.data.clubId == request.auth.uid && resource.data.status == 'pending');
+    }
   }
 }
