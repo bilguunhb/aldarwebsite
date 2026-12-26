@@ -238,6 +238,8 @@ service cloud.firestore {
     match /t_config/{d} { allow read: if true; allow write: if tAdmin(); }
     match /t_admins/{email} { allow read: if signedIn(); allow write: if tAdmin(); }
     match /t_events/{e} { allow read: if true; allow write: if tAdmin(); }
+    match /t_pages/{pg} { allow read: if true; allow write: if tAdmin(); }
+    match /t_photos/{ph} { allow read: if true; allow write: if tAdmin(); }
     match /t_clubs/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || tAdmin());
       allow create, update: if signedIn() && request.auth.uid == uid;
