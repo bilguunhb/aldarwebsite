@@ -29,13 +29,17 @@ section{padding:54px 0}section h2{font-size:1.9rem;font-weight:800;letter-spacin
 .news time{font-size:.8rem;color:var(--mut);font-weight:600}.news h3{margin:4px 0 6px;font-size:1.05rem}.news p{margin:0 0 8px;color:#33405E;font-size:.93rem}.news a{font-size:.84rem;font-weight:600}
 .ev{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.ev .d{flex:none;width:62px;text-align:center;background:#EEF2FB;border-radius:12px;padding:7px 0;line-height:1.1}.ev .d b{display:block;font-size:1.3rem;font-weight:800;color:var(--pri)}.ev .d small{font-size:.7rem;color:var(--mut)}.ev b.n{display:block;line-height:1.3}.ev span{font-size:.84rem;color:var(--mut)}
 .band{background:linear-gradient(120deg,#0C1530,#1B3A9A);color:#fff}.band h2{color:#fff}.band .lead{color:#C9D3EE}
+.sp{cursor:default}.sp .more{margin-top:8px;font-size:.86rem;color:#33405E;border-top:1px dashed var(--line);padding-top:8px}.sp .more div{margin:2px 0}
+.star i{font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--pri)}.star h3{margin:4px 0 6px;font-size:1.1rem}.star p{margin:0 0 8px;font-size:.92rem;color:#33405E}.star a{font-size:.82rem;font-weight:600}
+.ed{margin-top:14px;background:#FFFBEA;border:1px dashed #E0B94A;border-radius:14px;padding:14px}.ed h4{margin:0 0 8px}.ed form{display:flex;gap:8px;flex-wrap:wrap}.ed input,.ed textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:9px;flex:1 1 170px;min-width:0}.ed textarea{flex-basis:100%;min-height:60px}.ed button,.xb{font:inherit;font-weight:700;border:0;border-radius:9px;padding:8px 14px;background:var(--navy);color:#fff;cursor:pointer}.xb{background:#fff;color:var(--red);border:1px solid var(--line);padding:3px 9px;font-size:.78rem;float:right}
+.abar{position:sticky;top:67px;z-index:25;background:#14213D;color:#fff;font-size:.86rem;padding:6px 12px;text-align:center}.abar a{color:#FFD772}
 .src{font-size:.78rem;color:var(--mut);margin-top:14px}
 footer{background:var(--navy);color:#B8C2DC;border-top:3px solid var(--gold);padding:26px 0;font-size:.9rem}footer a{color:#FFD772}footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
 @media(max-width:760px){.about{grid-template-columns:1fr}.hero .wrap{padding-top:36px;padding-bottom:64px}.hero img{width:120px;height:120px}nav a{padding:6px 8px;font-size:.84rem}section{padding:40px 0}}
 </style></head><body>
 <div class="draft">Туршилтын хувилбар: хорооны удирдлагаар албан ёсоор батлагдаагүй, агуулга нь шинэчлэгдэж байна.</div>
 <header class="top"><div class="wrap"><a class="brand" href="#top"><img src="logo.jpg" alt="Алдар спорт хорооны сүлд"><span>Алдар спорт хороо<small>Биеийн тамир, спорт</small></span></a>
-<nav><a href="#about">Тухай</a><a href="#sports">Спортын төрлүүд</a><a href="#news">Амжилт</a><a href="#events">Тэмцээн</a><a href="#contact">Холбоо барих</a><a class="cta" href="../temtseen/">Тэмцээний бүртгэл</a></nav></div></header>
+<nav><a href="#about">Тухай</a><a href="#sports">Спортын төрлүүд</a><a href="#stars">Алдартнууд</a><a href="#news">Амжилт</a><a href="#events">Тэмцээн</a><a href="#contact">Холбоо барих</a><a class="cta" href="../temtseen/">Тэмцээний бүртгэл</a></nav></div></header>
 <a id="top"></a>
 <div class="hero"><div class="wrap"><img src="logo-lg.jpg" alt=""><div style="flex:1 1 340px"><div class="eyebrow">Зэвсэгт хүчний спорт хороо</div><h1>Алдар спорт хороо</h1><p>Олимп, дэлхий, тивийн тэмцээний медальтнуудыг төрүүлсэн, олон төрлийн спортоор тамирчин бэлтгэдэг спорт хороо.</p><div class="row"><a class="btn gold" href="../temtseen/">Тэмцээний бүртгэл</a><a class="btn glass" href="#sports">Спортын төрлүүд</a></div></div></div></div>
 <div class="wrap"><div class="stats"><div class="stat"><b>9</b><span>Олимпын медаль</span></div><div class="stat"><b>75</b><span>Дэлхийн аваргын медаль</span></div><div class="stat"><b>45</b><span>Ази тивийн аварга</span></div><div class="stat"><b>1719</b><span>удаа дээд амжилт шинэчилсэн</span></div></div></div>
@@ -49,38 +53,74 @@ footer{background:var(--navy);color:#B8C2DC;border-top:3px solid var(--gold);pad
 <p class="src">Эх сурвалж: <a href="https://mod.gov.mn/?p=12336" target="_blank" rel="noopener">Батлан хамгаалах яам</a>, <a href="https://gogo.mn/r/2e66q" target="_blank" rel="noopener">gogo.mn</a>. Түүх, бүтцийн дэлгэрэнгүйг хорооноос авч нөхнө.</p></div>
 <div class="medals"><h3>Хорооны тамирчдын медаль</h3><table><tr><th></th><th>🥇</th><th>🥈</th><th>🥉</th></tr><tr><td>Олимпын наадам</td><td>1</td><td>4</td><td>4</td></tr><tr><td>Дэлхийн аварга</td><td>12</td><td>22</td><td>41</td></tr></table><p style="margin:12px 0 0;font-size:.9rem;opacity:.85">Ази тивийн аварга, тивийн тоглолтын аварга 45, мөнгө, хүрэл 63 медаль. 80 жилийн ойн үеийн тоо.</p></div></div></div></section>
 
-<section id="sports" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap"><h2>Спортын төрлүүд</h2><p class="lead">Тасаг бүрийн багш, хуваарь, холбоо барих мэдээллийг тухайн тасгаас авч нөхөж оруулна.</p><div class="grid g3" id="spg"></div></div></section>
+<section id="sports" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap"><h2>Спортын төрлүүд</h2><p class="lead">Тасаг бүрийн багш, хуваарь, холбоо барих мэдээллийг тухайн тасгаас авч нөхөж оруулна.</p><div class="grid g3" id="spg"></div><div id="sped"></div></div></section>
 
-<section id="news"><div class="wrap"><h2>Амжилт</h2><p class="lead">Хорооны тамирчдын сүүлийн үеийн амжилтаас.</p><div class="grid g2 news" id="nwg"></div></div></section>
+<section id="stars" style="padding-bottom:0"><div class="wrap"><h2>Алдартнууд</h2><p class="lead">Хорооны нэрийг дэлхийд гаргасан тамирчдаас.</p><div class="grid g3" id="stg"></div><div id="sted"></div></div></section>
+
+<section id="news"><div class="wrap"><h2>Амжилт</h2><p class="lead">Хорооны тамирчдын сүүлийн үеийн амжилтаас.</p><div class="grid g2 news" id="nwg"></div><div id="nwed"></div></div></section>
 
 <section id="events" class="band"><div class="wrap"><h2>Тэмцээн</h2><p class="lead">Клубууд тамирчдаа цахимаар бүртгүүлж, оролцогчид, сугалаа, үр дүнг нэг дороос харна.</p><div class="grid g2" id="evg"></div><div class="row"><a class="btn gold" href="../temtseen/">Бүх тэмцээн, бүртгэл</a></div></div></section>
 
-<section id="contact"><div class="wrap"><h2>Холбоо барих</h2><p class="lead">Хорооны ерөнхий утас, имэйлийг батлагдсаны дараа нэмнэ.</p><div class="grid g2"><div class="card"><b>Хаяг</b><p style="margin:6px 0 0">Улаанбаатар хот, Баянзүрх дүүрэг, Офицеруудын ордон, 4 давхар</p></div><div class="card"><b>Таеквондогийн тасаг</b><p style="margin:6px 0 0">Багш Х.Билгүүн · <a href="tel:91910824">9191-0824</a><br><a href="https://www.aldartkd.mn/" target="_blank" rel="noopener">www.aldartkd.mn</a></p></div></div></div></section>
+<section id="contact"><div class="wrap"><h2>Холбоо барих</h2><p class="lead">Хорооны ерөнхий утас, имэйлийг батлагдсаны дараа нэмнэ.</p><div class="grid g2" id="ctg"></div><div id="cted"></div></div></section>
 
-<footer><div class="wrap"><div>© <span id="yr"></span> Алдар спорт хороо · Туршилтын хувилбар</div><div><a href="../temtseen/">Тэмцээний бүртгэл</a> · <a href="https://www.aldartkd.mn/">Алдар Таеквондо Клуб</a></div></div></footer>
-<script>
-/* Агуулга: спортын төрлүүд ба амжилтын мэдээ. Мэдээг эх сурвалжтай нь оруулна. */
-const SPORTS=[
- ["🥋","Таеквондо","Кёруги, Пүмсэ. Бага нас, өсвөр үе, залуучууд.","#1F4FD8","https://www.aldartkd.mn/","Клубын сайт"],
- ["🥊","Бокс","Дэлхийн аваргын медальт тамирчид бэлтгэгдсэн.","#D7263D"],
- ["🤼","Чөлөөт бөх","Улсын аварга шалгаруулах тэмцээний байнгын оролцогч.","#17A673"],
- ["🏆","Үндэсний бөх","Улс, аймгийн цолтой бөхчүүд харьяалагддаг.","#0E9AB8"],
- ["🎯","Буудлага","Олимпын медальт мэргэн буучид.","#6B7280"],
- ["🏃","Хөнгөн атлетик","Гүйлт, шидэлт, харайлтын төрлүүд.","#F97316"],
- ["🚴","Дугуй","Зам болон трекийн уралдаан.","#8B3FD0"],
- ["🏀","Сагсан бөмбөг","Дугуйлан, багийн бэлтгэл.","#B7791F"]];
-const NEWS=[
- ["2026","Бүх цэргийн наадамд Алдарын бөх түрүүллээ","Цэргийн цол, чимэг олгох 35 дахь удаагийн Бүх цэргийн наадмын 256 бөхийн барилдаанд хорооны бөх, аймгийн хурц арслан Д.Алтанцоож түрүүлсэн.","https://ikon.mn/n/3o25","ikon.mn"],
- ["2026","Залуучуудын Азийн аваргаас хүрэл медаль","Хонконгт болсон 20 хүртэлх насны хөнгөн атлетикийн Ази тивийн аварга шалгаруулах тэмцээний 5000 метрийн гүйлтэд хорооны тамирчин А.Цагаадай хүрэл медаль хүртсэн.","https://ikon.mn/n/3nww","ikon.mn"],
- ["2026","Монгол цэргийн өдрийн барилдаанд үзүүрлэв","Зэвсэгт хүчний 105 жилийн ойд зориулсан 128 бөхийн барилдаанд хорооны бөх, улсын арслан Б.Орхонбаяр үзүүрлэсэн.","https://ikon.mn/n/3m16","ikon.mn"],
- ["2025","Боксын дэлхийн аваргаас мөнгөн медаль","Ливерпүүл хотод болсон боксын дэлхийн аварга шалгаруулах тэмцээний эрэгтэй 50 кг-д хорооны боксчин А.Баттулга мөнгөн медаль хүртсэн.","https://gogo.mn/r/17wj4m","gogo.mn"]];
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-document.getElementById("yr").textContent=new Date().getFullYear();
-document.getElementById("spg").innerHTML=SPORTS.map(([ic,n,d,col,url,lab])=>`<${url?`a href="${url}" target="_blank" rel="noopener"`:"div"} class="card sp"><i style="background:${col}">${ic}</i><span><b>${esc(n)}</b><span>${esc(d)}</span>${url?`<br><em>${esc(lab)} →</em>`:""}</span></${url?"a":"div"}>`).join("");
-document.getElementById("nwg").innerHTML=NEWS.map(([y,t,p,u,s])=>`<div class="card"><time>${y}</time><h3>${esc(t)}</h3><p>${esc(p)}</p><a href="${u}" target="_blank" rel="noopener">Эх сурвалж: ${esc(s)} →</a></div>`).join("");
+<footer><div class="wrap"><div>© <span id="yr"></span> Алдар спорт хороо · Туршилтын хувилбар</div><div><a href="../temtseen/">Тэмцээний бүртгэл</a> · <a href="https://www.aldartkd.mn/">Алдар Таеквондо Клуб</a> · <a href="javascript:void(0)" id="adm">Удирдлага</a></div></div></footer>
+<script type="module">
+/* Агуулга Firestore-ийн t_pages/khoroo-д хадгалагдана (нийтэд уншигдана, зөвхөн зохион байгуулагч засна). Хоосон бол доорх анхны агуулга гарна. */
+const KEY="AIzaSyDOHEfSkHD8xdRxhPMviBbGAnOlH6zptsI", PRJ="aldar-taekwondo-club", BASE=`https://firestore.googleapis.com/v1/projects/${PRJ}/databases/(default)/documents/`;
+const DEF={
+ sports:[
+  {ic:"🥋",name:"Таеквондо",desc:"Кёруги, Пүмсэ. Бага нас, өсвөр үе, залуучууд.",col:"#1F4FD8",url:"https://www.aldartkd.mn/",coach:"Х.Билгүүн",phone:"9191-0824"},
+  {ic:"🥊",name:"Бокс",desc:"Дэлхийн аваргын медальт тамирчид бэлтгэгдсэн.",col:"#D7263D"},
+  {ic:"🤼",name:"Чөлөөт бөх",desc:"Улсын аварга шалгаруулах тэмцээний байнгын оролцогч.",col:"#17A673"},
+  {ic:"🏆",name:"Үндэсний бөх",desc:"Улс, аймгийн цолтой бөхчүүд харьяалагддаг.",col:"#0E9AB8"},
+  {ic:"🎯",name:"Буудлага",desc:"Олимпын медальт мэргэн буучид.",col:"#6B7280"},
+  {ic:"🏃",name:"Хөнгөн атлетик",desc:"Гүйлт, шидэлт, харайлтын төрлүүд.",col:"#F97316"},
+  {ic:"🚴",name:"Дугуй",desc:"Зам болон трекийн уралдаан.",col:"#8B3FD0"},
+  {ic:"🏀",name:"Сагсан бөмбөг",desc:"Дугуйлан, багийн бэлтгэл.",col:"#B7791F"}],
+ stars:[
+  {sport:"Буудлага",name:"О.Гүндэгмаа",text:"Монгол Улсын Хөдөлмөрийн баатар, гавьяат тамирчин, олимпын мөнгөн медальт мэргэн бууч. 2000 оноос хорооны тамирчин, хорооны анхны эмэгтэй хурандаа.",url:"https://eagle.mn/r/weCXeeoT89p",src:"eagle.mn"},
+  {sport:"Чөлөөт бөх",name:"П.Орхон",text:"Чөлөөт бөхийн дэлхийн аварга, Монгол Улсын гавьяат тамирчин, хорооны бөх.",url:"https://ergelt.mn/news/105/single/46442",src:"ergelt.mn"},
+  {sport:"Бокс",name:"Б.Чинзориг",text:"Армийн дэлхийн аваргад түрүүлсэн боксчин. 13 настайдаа хорооны дугуйланд орж, гавьяат дасгалжуулагч А.Гантулгын шавь болсон.",url:"https://gogo.mn/r/2e66q",src:"gogo.mn"}],
+ news:[
+  {date:"2026",title:"Бүх цэргийн наадамд Алдарын бөх түрүүллээ",text:"Цэргийн цол, чимэг олгох 35 дахь удаагийн Бүх цэргийн наадмын 256 бөхийн барилдаанд хорооны бөх, аймгийн хурц арслан Д.Алтанцоож түрүүлсэн.",url:"https://ikon.mn/n/3o25",src:"ikon.mn"},
+  {date:"2026",title:"Залуучуудын Азийн аваргаас хүрэл медаль",text:"Хонконгт болсон 20 хүртэлх насны хөнгөн атлетикийн Ази тивийн аварга шалгаруулах тэмцээний 5000 метрийн гүйлтэд хорооны тамирчин А.Цагаадай хүрэл медаль хүртсэн.",url:"https://ikon.mn/n/3nww",src:"ikon.mn"},
+  {date:"2026",title:"Монгол цэргийн өдрийн барилдаанд үзүүрлэв",text:"Зэвсэгт хүчний 105 жилийн ойд зориулсан 128 бөхийн барилдаанд хорооны бөх, улсын арслан Б.Орхонбаяр үзүүрлэсэн.",url:"https://ikon.mn/n/3m16",src:"ikon.mn"},
+  {date:"2025",title:"Боксын дэлхийн аваргаас мөнгөн медаль",text:"Ливерпүүл хотод болсон боксын дэлхийн аварга шалгаруулах тэмцээний эрэгтэй 50 кг-д хорооны боксчин А.Баттулга мөнгөн медаль хүртсэн.",url:"https://gogo.mn/r/17wj4m",src:"gogo.mn"}],
+ contact:{address:"Улаанбаатар хот, Баянзүрх дүүрэг, Офицеруудын ордон, 4 давхар",phone:"",email:"",fb:""}};
+let C=JSON.parse(JSON.stringify(DEF)), ADMIN=false, fb=null;
+const $=q=>document.querySelector(q), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])), ok=u=>/^https?:\/\//.test(u||"");
+const val=v=>v==null?null:"stringValue" in v?v.stringValue:"integerValue" in v?+v.integerValue:"doubleValue" in v?v.doubleValue:"booleanValue" in v?v.booleanValue:"arrayValue" in v?(v.arrayValue.values||[]).map(val):"mapValue" in v?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,val(x)])):null;
+const xb=(k,i)=>ADMIN?`<button class="xb" data-x="${k}:${i}">Хасах</button>`:"";
+function render(){
+  $("#spg").innerHTML=C.sports.map((x,i)=>`<div class="card sp">${xb("sports",i)}<i style="background:${esc(x.col||"#1F4FD8")}">${esc(x.ic||"🏅")}</i><span style="flex:1;min-width:0"><b>${esc(x.name)}</b><span>${esc(x.desc||"")}</span>${x.coach||x.phone||x.sched?`<div class="more">${x.coach?`<div>Багш: <b style="display:inline;font-size:inherit">${esc(x.coach)}</b></div>`:""}${x.sched?`<div>Хуваарь: ${esc(x.sched)}</div>`:""}${x.phone?`<div>Утас: <a href="tel:${esc(String(x.phone).replace(/\D/g,""))}">${esc(x.phone)}</a></div>`:""}</div>`:""}${ok(x.url)?`<div style="margin-top:6px"><a href="${esc(x.url)}" target="_blank" rel="noopener"><em>Тасгийн сайт →</em></a></div>`:""}</span></div>`).join("");
+  $("#stg").innerHTML=C.stars.map((x,i)=>`<div class="card star">${xb("stars",i)}<i>${esc(x.sport||"")}</i><h3>${esc(x.name)}</h3><p>${esc(x.text||"")}</p>${ok(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Эх сурвалж: ${esc(x.src||"холбоос")} →</a>`:""}</div>`).join("");
+  $("#nwg").innerHTML=C.news.map((x,i)=>`<div class="card">${xb("news",i)}<time>${esc(x.date||"")}</time><h3>${esc(x.title)}</h3><p>${esc(x.text||"")}</p>${ok(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Эх сурвалж: ${esc(x.src||"холбоос")} →</a>`:""}</div>`).join("");
+  const c=C.contact||{}, tk=C.sports.filter(x=>x.coach||x.phone);
+  $("#ctg").innerHTML=`<div class="card"><b>Хаяг</b><p style="margin:6px 0 0">${esc(c.address||"")}</p>${c.phone?`<p style="margin:6px 0 0">Утас: <a href="tel:${esc(String(c.phone).replace(/\D/g,""))}">${esc(c.phone)}</a></p>`:""}${c.email?`<p style="margin:6px 0 0">Имэйл: <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>`:""}${ok(c.fb)?`<p style="margin:6px 0 0"><a href="${esc(c.fb)}" target="_blank" rel="noopener">Facebook хуудас</a></p>`:""}</div>`+tk.map(x=>`<div class="card"><b>${esc(x.name)}ийн тасаг</b><p style="margin:6px 0 0">${x.coach?"Багш "+esc(x.coach):""}${x.phone?` · <a href="tel:${esc(String(x.phone).replace(/\D/g,""))}">${esc(x.phone)}</a>`:""}${ok(x.url)?`<br><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url.replace(/^https?:\/\//,"").replace(/\/$/,""))}</a>`:""}</p></div>`).join("");
+  const F=(k,t,fields)=>ADMIN?`<div class="ed"><h4>${t}</h4><form data-add="${k}">${fields.map(([n,ph,ta])=>ta?`<textarea name="${n}" placeholder="${ph}"></textarea>`:`<input name="${n}" placeholder="${ph}">`).join("")}<button>Нэмэх</button></form></div>`:"";
+  $("#sped").innerHTML=F("sports","Спортын төрөл, тасаг нэмэх",[["name","Нэр *"],["ic","Тэмдэг (жишээ 🥊)"],["desc","Товч тайлбар"],["coach","Багш"],["phone","Утас"],["sched","Хуваарь"],["url","Сайтын холбоос https://"]]);
+  $("#sted").innerHTML=F("stars","Алдартан нэмэх",[["name","Нэр *"],["sport","Спортын төрөл"],["url","Эх сурвалжийн холбоос https://"],["src","Эх сурвалжийн нэр"],["text","Товч танилцуулга",1]]);
+  $("#nwed").innerHTML=F("news","Мэдээ нэмэх",[["title","Гарчиг *"],["date","Огноо (жишээ 2026-12-26)"],["url","Эх сурвалжийн холбоос https://"],["src","Эх сурвалжийн нэр"],["text","Мэдээний товч агуулга",1]]);
+  $("#cted").innerHTML=ADMIN?`<div class="ed"><h4>Холбоо барих мэдээлэл</h4><form id="cform"><input name="address" placeholder="Хаяг" value="${esc(c.address||"")}"><input name="phone" placeholder="Утас" value="${esc(c.phone||"")}"><input name="email" placeholder="Имэйл" value="${esc(c.email||"")}"><input name="fb" placeholder="Facebook холбоос https://" value="${esc(c.fb||"")}"><button>Хадгалах</button></form></div>`:"";
+  if(!ADMIN) return;
+  document.querySelectorAll("[data-x]").forEach(b=>b.onclick=async()=>{ const [k,i]=b.dataset.x.split(":"); if(!confirm("Хасах уу?")) return; C[k].splice(+i,1); await save(); });
+  document.querySelectorAll("[data-add]").forEach(f=>f.onsubmit=async e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(f).entries()); const main=d.name||d.title; if(!String(main||"").trim()) return alert("Нэр, гарчгаа бичнэ үү"); if(f.dataset.add==="sports"&&!d.col) d.col="#1F4FD8"; f.dataset.add==="news"?C.news.unshift(d):C[f.dataset.add].push(d); await save(); });
+  $("#cform").onsubmit=async e=>{ e.preventDefault(); C.contact=Object.fromEntries(new FormData(e.target).entries()); await save(); }; }
+async function save(){ try{ await fb.F.setDoc(fb.F.doc(fb.db,"t_pages","khoroo"),{sports:C.sports,stars:C.stars,news:C.news,contact:C.contact,updatedAt:new Date().toISOString()}); }catch(e){ alert("Хадгалж чадсангүй: "+e.message); } render(); }
+/* Удирдлага: Google-ээр нэвтэрч, зохион байгуулагчийн эрхтэй бол засах хэсгүүд нээгдэнэ */
+$("#adm").onclick=async()=>{ if(ADMIN) return;
+  const A=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"), F=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"), U=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+  const app=A.getApps()[0]||A.initializeApp({apiKey:KEY,authDomain:PRJ+".firebaseapp.com",projectId:PRJ}), auth=U.getAuth(app), db=F.getFirestore(app); fb={F,db};
+  await new Promise(r=>{ const off=U.onAuthStateChanged(auth,()=>{ off(); r(); }); });
+  let u=auth.currentUser; if(!u){ try{ u=(await U.signInWithPopup(auth,new U.GoogleAuthProvider())).user; }catch(e){ return alert("Нэвтэрч чадсангүй: "+e.message); } }
+  const em=(u.email||"").toLowerCase(); let isAd=em==="bilguunhb777@gmail.com"; if(!isAd){ try{ isAd=(await F.getDoc(F.doc(db,"t_admins",em))).exists(); }catch(e){} }
+  if(!isAd) return alert("Энэ хаяг засах эрхгүй байна: "+em);
+  ADMIN=true; const bar=document.createElement("div"); bar.className="abar"; bar.innerHTML=`Засварын горим: ${esc(em)}. Хэсэг бүрийн доор нэмэх талбар, карт бүр дээр "Хасах" товч гарсан.`; document.querySelector("header").after(bar); render(); };
+document.getElementById("yr").textContent=new Date().getFullYear(); render();
+fetch(BASE+"t_pages/khoroo?key="+KEY).then(r=>r.ok?r.json():null).then(j=>{ if(!j||!j.fields) return; const d=Object.fromEntries(Object.entries(j.fields).map(([k,v])=>[k,val(v)])); ["sports","stars","news"].forEach(k=>{ if(Array.isArray(d[k])) C[k]=d[k]; }); if(d.contact) C.contact=d.contact; render(); }).catch(()=>{});
 /* Тэмцээний жагсаалтыг бүртгэлийн системээс уншина (нийтэд нээлттэй мэдээлэл) */
 const MON=["1-р сар","2-р сар","3-р сар","4-р сар","5-р сар","6-р сар","7-р сар","8-р сар","9-р сар","10-р сар","11-р сар","12-р сар"], eg=document.getElementById("evg");
-fetch("https://firestore.googleapis.com/v1/projects/aldar-taekwondo-club/databases/(default)/documents/t_events?pageSize=300&key=AIzaSyDOHEfSkHD8xdRxhPMviBbGAnOlH6zptsI").then(r=>r.json()).then(j=>{
+fetch(BASE+"t_events?pageSize=300&key="+KEY).then(r=>r.json()).then(j=>{
   const E=(j.documents||[]).map(d=>({id:d.name.split("/").pop(),name:d.fields?.name?.stringValue||"",date:d.fields?.date?.stringValue||"",sport:d.fields?.sport?.stringValue||"",org:d.fields?.organizer?.stringValue||""})).filter(e=>e.date), t=new Date().toLocaleDateString("sv");
   const up=E.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)), past=E.filter(e=>e.date<t).sort((a,b)=>b.date.localeCompare(a.date)), L=[...up.slice(0,4),...past.slice(0,Math.max(0,4-up.length))];
   eg.innerHTML=L.length?L.map(e=>`<a class="card ev" href="../temtseen/#e/${encodeURIComponent(e.id)}"><span class="d"><b>${esc(e.date.slice(8,10))}</b><small>${MON[+e.date.slice(5,7)-1]} ${esc(e.date.slice(0,4))}</small></span><span><b class="n">${esc(e.name)}</b><span>${esc([e.sport,e.org].filter(Boolean).join(" · "))}${e.date>=t?" · удахгүй":""}</span></span></a>`).join(""):`<div class="card">Одоогоор зарласан тэмцээн алга.</div>`; }).catch(()=>{ eg.innerHTML=`<div class="card">Тэмцээний жагсаалтыг ачаалж чадсангүй. <a href="../temtseen/">Бүртгэлийн систем рүү очих</a></div>`; });
