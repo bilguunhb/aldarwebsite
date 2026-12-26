@@ -240,6 +240,12 @@ service cloud.firestore {
     match /t_events/{e} { allow read: if true; allow write: if tAdmin(); }
     match /t_pages/{pg} { allow read: if true; allow write: if tAdmin(); }
     match /t_photos/{ph} { allow read: if true; allow write: if tAdmin(); }
+    match /t_lic/{l} { allow read: if signedIn(); allow write: if tAdmin(); }
+    match /t_licreq/{r} {
+      allow read: if signedIn() && (resource.data.clubId == request.auth.uid || tAdmin());
+      allow create: if signedIn() && request.resource.data.clubId == request.auth.uid && request.resource.data.status == "pending";
+      allow update, delete: if tAdmin();
+    }
     match /t_clubs/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || tAdmin());
       allow create, update: if signedIn() && request.auth.uid == uid;
