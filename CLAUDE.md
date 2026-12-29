@@ -110,6 +110,19 @@ Exam result delete buttons; "Алдар түвшин" yearly points levels (0/30
 5. Fight-style analysis: owner chose the FREE way (2026-12-06), no paid AI. The coach tags the YouTube video (tactic, distance, mat position for both fighters); `styleStats/stylePanel/styleInsights` show initiate vs counter %, points by distance and by mat position, with text advice, in each bout report, each competition and the club page (branch `claude/classes`). Paid automatic AI analysis (Claude vision, ~4 500₮ per bout) is not approved; do not build it unless he asks.
 6. Owner will add the Кибон 1–4 lesson links himself in "Сургалт".
 
+## Clubi-гаас сайт руу хуулах ажлууд (owner, 2026-12-30)
+Owner: "Clubi дээр хийж байгаа, санал болгосон бүхнийг сайт дээрээ давхар оруулж хөгжүүлнэ." Build these into the site (no personal data in this repo: names, phones and Facebook names live only in Firestore/Clubi).
+1. **Эцэг эхийн холбоо барих мэдээлэл**: athlete profile fields for each parent: role (ээж/аав/асран хамгаалагч), Facebook name, chat nickname, "групп чатад байгаа" and "FB группт байгаа" flags, date checked. Coach-only. In Clubi this is kept as a note "Эцэг эхийн FB: … Чатын никнэйм: … Групп чат: … FB групп: … (огноо)".
+2. **Эцэг эхийн групп/чатын тулгалт**: coach page listing active athletes whose parents are not in the chat/group, and parents in the chat whose child is no longer active (ended, archived, contract cancelled). Rule agreed: child enrolled -> parent added; contract ended or >2 months unpaid -> parent removed (kept if a sibling is active). Monthly check in the first week.
+3. **Никнэймийн дүрэм**: "Хүүхдийн нэр + ээж/аав (+утас)"; show it in the enrolment form and in #news template text.
+4. **Давхар бүртгэл**: coach tool to find and merge duplicate athlete profiles (same name+parent or same phone); keep payment history.
+5. **Tag**: besides "Гэр бүл" add tags such as "Тамирчин", "Үнэгүй", "Шигшээ"; filter lists, discounts and announcements by tag.
+6. **Сонордуулга**: announcements by class/tag, payment reminders for athletes whose period is ending, off-day notices; show who has seen it.
+7. **Авлага**: monthly debt list; flag >2 months unpaid (cannot train under the 2027 rules); reminder button.
+8. **Ирц**: fast attendance entry by names ("бүгд ирсэн, X тасалсан" style), monthly % per athlete; Тамирчны анги rule: <75% -> next month in the 3-day class.
+9. **Архив / түр зогсолт**: ended athletes leave the active class list automatically; pause periods.
+10. **Анги хоорондын холбоо**: one announcement-only channel plus per-class chats (Бага нас, Өсвөр, Тамирчны анги) is the owner's direction for parents' communication; site #news should mirror that split.
+
 ## Goal (owner, 2026-12-22): replace Clubi with this site + phone app
 Owner pays Clubi (aldartaekwondo.clubi.mn, paid until 2027-03-02) and wants this site to fully replace it; a multi-sport tournament-registration product for other clubs comes only after that (build it inside this site first, separable later).
 Clubi admin menu (read 2026-12-22, read-only): Нүүр (stats: clients, new, active, classes, absences, monthly sales paid/unpaid, accumulated receivables) · Ирц бүртгэл (by client code, self check-in screen "Үйлчлүүлэгч бүртгүүлэх дэлгэц", pay from attendance) · Хуваарь (branch/service/class/teacher/client, Цаг авах) · Анги · Үйлчлүүлэгч (phone, name, birth date, gender, code, emergency contacts, tags, filters by balance) · Зурвас · Сонордуулга · Төлбөр (төлөлт, Авлага, QPay хүсэлтүүд, Буцаан олголт, И-Баримт) · Санал гомдол · Тайлан (ерөнхий, ангиар, багшаар, үйлчлүүлэгчээр, авлагаар, танхим, дуусаж байгаа, багшийн гүйцэтгэл, ангийн үнэлгээ) · Лог · Тохиргоо (багш with access level, үйлчилгээ, салбар, хямдрал, хувааж төлөх, ажиллахгүй өдөр, танилцуулга, баннер, үйлчлүүлэгчийн вэб).
