@@ -969,6 +969,7 @@ async function router(){
   renderNav(route);
   const app=$("#app");
   try{
+    if(S.role==="coach"&&!CLUB) await clubInfo().catch(()=>{});
     if(route==="home") return viewHome(app);
     if(route==="login") return viewLogin(app);
     if(["fees","pfees","qpay"].includes(route) && S.role!=="coach" && (CONFIG.hidePrices || (route==="qpay"&&!PAY_ON()))){ location.hash="#home"; return; }
@@ -1440,7 +1441,7 @@ function athleteFields(a={}, coach=false){
     <label class="l">Жингийн ангилал<input name="weightCat" value="${esc(a.weightCat)}" placeholder="-45 кг"></label>
     <label class="l">Утас (эцэг эхийн)<input name="phone" inputmode="tel" value="${esc(a.phone)}"></label>
     ${coach ? `<label class="l">Бүс<select name="belt">${CONFIG.belts.map(b=>`<option ${a.belt===b?"selected":""}>${b}</option>`).join("")}</select></label>` : ""}
-  </div>`;
+  </div>${coach ? `<div class="row"><label class="l">Tag (хөнгөлөлтөд, таслалаар тусгаарлана)<input name="tags" value="${esc(a.tags||"")}" placeholder="Жишээ: Гэр бүл" list="tagdl"><datalist id="tagdl">${[...new Set(((CLUB&&CLUB.discounts)||[]).map(d=>d.tag).filter(Boolean))].map(t=>`<option value="${esc(t)}">`).join("")}</datalist></label></div>` : ""}`;
 }
 
 function viewRegister(app){
@@ -3245,6 +3246,12 @@ async function viewSettings(app){
     <div class="list">${(ci.offDays||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).filter(o=>o.date>=today().slice(0,4)).map(o=>`<div class="item" style="gap:8px"><div style="flex:1"><h3>${esc(o.date)}</h3><div class="small muted">${esc(o.note||"")}</div></div><button class="btn sm ghost" data-odel="${esc(o.date)}">Устгах</button></div>`).join("")||`<div class="empty">Ажиллахгүй өдөр бүртгээгүй.</div>`}</div>
     <form id="off" class="cta" style="margin-top:10px;gap:8px;align-items:center"><label class="small" style="display:flex;align-items:center;gap:6px">Эхлэх<input type="date" name="date" required style="width:150px"></label><label class="small" style="display:flex;align-items:center;gap:6px">Дуусах<input type="date" name="to" style="width:150px"></label><input name="note" placeholder="Шалтгаан (жишээ: Цагаан сар)" style="flex:2 1 180px"><label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="ntf" style="width:auto"> Мэдэгдэл илгээх</label><button class="btn sm">Өдөр нэмэх</button></form>
     ${(()=>{ const H=holidays(today(),120).filter(h=>!clubOff(ci,h.date)); return H.length?`<p class="small muted" style="margin:12px 0 6px">Ойрын бүх нийтийн амралтын өдрүүд (дарж ажиллахгүй өдөр болгоно):</p><div class="cta" style="gap:6px">${H.map(h=>`<button type="button" class="btn sm ghost" data-hol="${h.date}" data-hn="${esc(h.name)}">+ ${h.date.slice(5)} ${esc(h.name)}</button>`).join("")}</div>`:""; })()}
+    <h3 style="margin-top:22px">Хөнгөлөлт</h3><p class="small muted" style="margin:0 0 8px">Tag-тай хүүхдийн сарын төлбөрт автоматаар тооцогдоно. Tag-ийг тамирчны мэдээлэл засах хэсэгт тавина. Нэг хүүхдэд хэд хэдэн хөнгөлөлт таарвал хамгийн ихийг нь ганцыг тооцно. Эцэг эх, тамирчинд энэ жагсаалт харагдахгүй.</p>
+    <div class="list" id="dscl">${(ci.discounts||[]).map(d=>{ const t=today(), live=(!d.from||d.from<=t)&&(!d.to||d.to>=t); return `<div class="item" style="gap:8px;flex-wrap:wrap"><div style="flex:1 1 200px"><h3>${esc(d.name)} <span class="chip ${live?"ok":"warn"}">${d.unit==="mnt"?fmt(+d.n)+"₮":(+d.n)+"%"}</span> ${live?"":`<span class="chip">Хугацаа болоогүй</span>`}</h3><div class="small muted">${esc(d.from||"")}${d.to?" – "+esc(d.to):""} · Tag: ${d.tag?"#"+esc(d.tag):"бүх хүүхэд"} · Анги: ${(d.cls||[]).length?(d.cls.map(id=>esc((scls.find(k=>k.id===id)||{}).name||"?")).join(", ")):"бүгд"}</div></div><button class="btn sm ghost" data-ddel="${esc(d.id)}">Устгах</button></div>`; }).join("")||`<div class="small muted">Одоогоор хөнгөлөлт оруулаагүй.</div>`}</div>
+    <form id="dsf" class="f panel" style="margin-top:10px"><div class="row"><label class="l">Хөнгөлөлтийн нэр *<input name="name" required maxlength="60" placeholder="Гэр бүлийн хөнгөлөлт"></label><label class="l">Хэмжээ *<input name="n" type="number" min="1" required placeholder="10"></label><label class="l">Төрөл<select name="unit"><option value="pct">% хувиар</option><option value="mnt">₮ төгрөгөөр</option></select></label></div>
+      <div class="row"><label class="l">Эхлэх огноо<input type="date" name="from"></label><label class="l">Дуусах огноо<input type="date" name="to"></label><label class="l">Tag (хоосон бол бүх хүүхэд)<input name="tag" maxlength="30" placeholder="Гэр бүл"></label></div>
+      <div class="small muted">Үйлчлэх анги (нэгийг ч сонгохгүй бол бүх ангид):</div><div class="cta" style="gap:6px">${scls.map(k=>`<label class="small" style="display:flex;align-items:center;gap:4px"><input type="checkbox" name="dcls" value="${esc(k.id)}" style="width:auto">${esc(k.name)}</label>`).join("")}</div>
+      <div><button class="btn sm">Хөнгөлөлт нэмэх</button></div></form>
     <h3 style="margin-top:22px">Төлбөрийн автомат сануулга</h3><p class="small muted" style="margin:0 0 8px">Асаасан үед сар бүрийн заасан өдрүүдэд тухайн сарын төлбөрөө төлөөгүй хүүхдүүдийн эцэг эх, тамирчинд сануулга автоматаар явна. Тэр өдөр (эсвэл дараа нь) багш сайтаа нээх үед илгээгдэнэ.</p>
     <form id="paf" class="cta" style="gap:10px;align-items:center"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="on" style="width:auto" ${ci.payAuto?.on?"checked":""}> Асаах</label><label class="small" style="display:flex;align-items:center;gap:6px">Сарын хэдний өдрүүдэд<input name="days" value="${esc((ci.payAuto?.days||[5,15,25]).join(", "))}" style="width:130px"></label><button class="btn sm">Хадгалах</button></form>
     <h3 style="margin-top:22px">Байгууллагын танилцуулга</h3><p class="small muted" style="margin:0 0 8px">Эцэг эх, тамирчдад "Мэдэгдэл" хуудсын доор харагдана.</p>
@@ -3273,6 +3280,10 @@ async function viewSettings(app){
     if(d.ntf) await store.add("announcements",{title:D.length>1?`${D[0]} – ${D[D.length-1].slice(5)} өдрүүдэд хичээл орохгүй`:`${d.date} өдөр хичээл орохгүй`,body:d.note||"Клуб амарна.",classId:null,className:null,by:S.user.email,at:new Date().toISOString(),sent:0}); toast("Нэмлээ"); viewSettings(app); }); };
   app.querySelectorAll("[data-odel]").forEach(b=>b.onclick=async()=>{ await store.set("club/info",{offDays:(ci.offDays||[]).filter(o=>o.date!==b.dataset.odel)}); toast("Устгалаа"); viewSettings(app); });
   app.querySelectorAll("[data-hol]").forEach(b=>b.onclick=async()=>{ b.disabled=true; await addOff(ci,[{date:b.dataset.hol,name:b.dataset.hn}],false); toast("Нэмлээ"); viewSettings(app); });
+  $("#dsf").onsubmit=e=>{ e.preventDefault(); const f=e.target, d=formData(f); busy(f,async()=>{ const n=Number(d.n); if(!(n>0)||(d.unit==="pct"&&n>100)) return toast("Хэмжээ буруу байна"); if(d.from&&d.to&&d.to<d.from) return toast("Дуусах огноо эхлэхээс өмнө байна");
+    const cl=[...f.querySelectorAll('[name="dcls"]:checked')].map(x=>x.value);
+    await store.set("club/info",{discounts:[...(ci.discounts||[]),{id:"d"+Date.now().toString(36),name:d.name.trim(),n,unit:d.unit==="mnt"?"mnt":"pct",from:d.from||"",to:d.to||"",tag:(d.tag||"").trim(),cls:cl}]}); CLUB=null; toast("Хөнгөлөлт нэмлээ"); viewSettings(app); }); };
+  app.querySelectorAll("[data-ddel]").forEach(x=>x.onclick=async()=>{ if(!confirm("Энэ хөнгөлөлтийг устгах уу?")) return; await store.set("club/info",{discounts:(ci.discounts||[]).filter(d=>d.id!==x.dataset.ddel)}); CLUB=null; toast("Устгалаа"); viewSettings(app); });
   $("#paf").onsubmit=async e=>{ e.preventDefault(); const f=e.target, days=[...new Set(String(f.days.value).split(/[^0-9]+/).map(Number).filter(d=>d>=1&&d<=28))].sort((a,b)=>a-b); const mo=today().slice(0,7), day=Number(today().slice(8));
     await store.set("club/info",{payAuto:{on:f.on.checked,days:days.length?days:[5,15,25]},...(f.on.checked&&!ci.payAuto?.on?{paySent:{[mo]:(days.length?days:[5,15,25]).filter(d=>d<=day)}}:{})}); toast(f.on.checked?"Автомат сануулга асаалаа":"Унтраалаа"); viewSettings(app); };
   $("#cif").onsubmit=e=>{ e.preventDefault(); const f=e.target; busy(f,async()=>{ const d=formData(f); const img=f.imgf.files[0]?await pickImg(f.imgf.files[0],1000):null; delete d.imgf;
@@ -3513,7 +3524,13 @@ function monthReportPanel(el, id, a, open){
 const feeFor = b => (CONFIG.fees.find(f=>f.belt===b)||CONFIG.fees[CONFIG.fees.length-1]).month;
 // Сарын төлбөр: хүүхдийн ангийн "1 сар" үнэ, анги байхгүй бол бүсний үнэ
 const classOf = (a,cls) => cls.find(c=>classStatus(c)[0]==="on"&&(c.members||[]).includes(a.id)&&!c.free) || cls.find(c=>(c.members||[]).includes(a.id));
-const monthFee = (a,cls) => { const c=classOf(a,cls); if(c?.free) return 0; const p=(c?.prices||[]).find(p=>(p.unit||"count")==="month"&&+p.n===1); return p?+p.price:feeFor(a.belt); };
+// Хөнгөлөлт (Тохиргоо → Хөнгөлөлт): club/info.discounts [{id,name,n,unit pct|mnt,from,to,tag,cls[]}]. Тамирчны tags-т таарсан, хугацаандаа байгаа, тухайн ангид үйлчлэх хөнгөлөлтөөс хамгийн ихийг нь ганцыг тооцно (давхардахгүй).
+const aTags = a => String(a?.tags||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+const discOf = (a,c) => { const t=today(), tg=aTags(a); return ((CLUB&&CLUB.discounts)||[]).filter(d=>(+d.n>0)&&(!d.from||d.from<=t)&&(!d.to||d.to>=t)&&(!d.tag||tg.includes(String(d.tag).trim().toLowerCase()))&&(!(d.cls||[]).length||(c&&d.cls.includes(c.id)))); };
+const discPrice = (d,price) => Math.max(0,Math.round((d.unit==="mnt"?price-(+d.n):price*(1-(+d.n)/100))/100)*100);
+const bestDisc = (a,c,price) => discOf(a,c).map(d=>({d,price:discPrice(d,price)})).sort((x,y)=>x.price-y.price)[0]||null;
+const baseFee = (a,cls) => { const c=classOf(a,cls); if(c?.free) return 0; const p=(c?.prices||[]).find(p=>(p.unit||"count")==="month"&&+p.n===1); return p?+p.price:feeFor(a.belt); };
+const monthFee = (a,cls) => { const base=baseFee(a,cls); if(!base) return base; const bd=bestDisc(a,classOf(a,cls),base); return bd?bd.price:base; };
 const payStatus = p => !p||!(+p.amount) ? ["Төлөөгүй","bad"] : (+p.amount)>=(+p.expected) ? ["Төлсөн","ok"] : ["Дутуу","warn"];
 async function viewPayments(app){
   app.innerHTML=`<div class="spin">Ачаалж байна…</div>`;

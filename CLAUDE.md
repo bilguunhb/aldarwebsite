@@ -90,6 +90,12 @@ Exam result delete buttons; "Алдар түвшин" yearly points levels (0/30
 - App Review access (2026-12-07): no reviewer account. Login page inside the app (`IS_APP`) has "Туршилтын горим (Demo)" → `localStorage['aldar-try-demo']='1'` → `TRY_DEMO` forces the demo backend (seeded fake data, demo coach/athlete/parent buttons, yellow bar with "Гарах" to leave). Review notes in app/store/listing.md.
 - Still missing for review: push notifications (needs an APNs key from the paid account; plan @capacitor-firebase/messaging) Owner enrolled in the Apple Developer Program as an Individual on 2026-12-07 21:41, waiting for approval. Android: `npx cap add android`, register an Android app in Firebase (SHA-1), Play Console $25.
 
+## Хөнгөлөлт (2026-12-29)
+- Coach sets discounts in `#settings` → "Хөнгөлөлт": stored in `club/info.discounts` [{id,name,n,unit pct|mnt,from,to,tag,cls[]}]. An athlete gets a discount when its `tags` field (comma separated, coach-only field in the athlete form) contains the discount tag, the date is in range and the class is included (empty `cls` = all classes). `monthFee()` applies the single best discount (no stacking); `baseFee()` is the undiscounted price. Mirrors Clubi's Тохиргоо → Хямдралууд.
+- Owner decisions: family discount = 10% for every child of a family with the tag "Гэр бүл", from 2027-01-01; the Тамирчны анги (6 days, 100 000₮) never gets a discount, so discounts must list classes and leave it out once that class exists. New prices from 2027-01-01: Бага нас 120 000₮, Өсвөр/залуучууд 150 000₮, Тамирчны анги 100 000₮.
+- `firestore.rules` now stops an athlete from changing their own `tags` (NOT yet published in Firebase: publish it). The QPay server function still reads the undiscounted class price.
+- `CONFIG.showAppInstall:false` hides the "Апп татах"/QR section for now; `/app/` page exists but is unlinked.
+
 ## Deploying
 - Push to `main` → Cloudflare Pages builds and publishes `site/` in about a minute. No credits; the free plan allows 500 builds a month, so there is no need to batch anymore, but avoid pushing broken work to `main` (use a branch: Cloudflare gives every other branch its own preview URL).
 - Firestore rules are not deployed by Cloudflare: when `firestore.rules` changes, publish it in the Firebase console (Firestore → Rules) or with `firebase deploy --only firestore:rules` for project `aldar-taekwondo-club`. The rules in this repo were published on 2026-12-07 (classes, invoices, notifications, tokens, announcements).
