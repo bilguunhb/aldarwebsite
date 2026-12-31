@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Таеквондын мэдлэгийн тест — Алдар Таеквондо Клуб</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--line:#262b36;--red:#e23744;--gold:#f0c36a;--green:#2fbf71;--txt:#f3f5f8;--mut:#9aa3b2;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+       background:radial-gradient(1200px 600px at 50% -10%,#1b2030 0%,var(--bg) 60%);color:var(--txt);
+       min-height:100vh;display:flex;justify-content:center;padding:18px;}
+  .wrap{width:100%;max-width:560px;}
+  header{text-align:center;padding:14px 8px 20px;}
+  .kicker{letter-spacing:3px;font-size:12px;color:var(--gold);text-transform:uppercase;font-weight:700;}
+  h1{font-size:24px;margin-top:8px;line-height:1.25;}
+  .sub{color:var(--mut);font-size:14px;margin-top:8px;}
+  .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 18px;}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .35s;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+  .qnum{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:1px;}
+  .q{font-size:19px;font-weight:600;margin:8px 0 16px;line-height:1.35;}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#1d212b;border:1.5px solid var(--line);
+       color:var(--txt);border-radius:13px;padding:14px 14px;margin-bottom:11px;font-size:16px;cursor:pointer;transition:.15s;}
+  .opt:hover{border-color:#394152;}
+  .opt .dot{width:26px;height:26px;border-radius:50%;border:2px solid #4a5366;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--mut);}
+  .opt.correct{border-color:var(--green);background:rgba(47,191,113,.12);}
+  .opt.correct .dot{border-color:var(--green);color:var(--green);}
+  .opt.wrong{border-color:var(--red);background:rgba(226,55,68,.12);}
+  .opt.wrong .dot{border-color:var(--red);color:var(--red);}
+  .opt.dim{opacity:.55;}
+  .opt[disabled]{cursor:default;}
+  .fb{margin-top:6px;padding:14px;border-radius:12px;background:#12161e;border:1px solid var(--line);font-size:15px;line-height:1.45;display:none;}
+  .fb.show{display:block;animation:fade .25s;}
+  .fb b{color:var(--gold);}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .next{margin-top:16px;width:100%;background:var(--red);color:#fff;border:none;border-radius:13px;padding:15px;font-size:17px;font-weight:700;cursor:pointer;display:none;}
+  .next.show{display:block;}
+  .next:active{transform:scale(.99);}
+  .hintbtn{background:none;border:none;color:var(--gold);font-size:13px;cursor:pointer;text-decoration:underline;margin-bottom:10px;}
+  .hint{display:none;color:var(--mut);font-size:14px;margin-bottom:12px;font-style:italic;}
+  .hint.show{display:block;}
+  /* result */
+  .result{text-align:center;display:none;}
+  .result.show{display:block;}
+  .scorebig{font-size:60px;font-weight:800;color:var(--gold);line-height:1;margin:6px 0;}
+  .scoremsg{font-size:19px;font-weight:600;margin:6px 0 4px;}
+  .scoresub{color:var(--mut);font-size:15px;margin-bottom:20px;}
+  .retry{background:var(--card);border:1.5px solid var(--gold);color:var(--gold);border-radius:13px;padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer;}
+  footer{text-align:center;color:var(--mut);font-size:12px;margin-top:22px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Алдар Таеквондо Клуб</div>
+    <h1>Таеквондын мэдлэгийн тест</h1>
+    <div class="sub">5 асуулт · Хариултаа сонгоод шалгаарай</div>
+  </header>
+  <div class="bar"><i id="prog"></i></div>
+
+  <div class="card" id="card"></div>
+
+  <div class="card result" id="result">
+    <div class="kicker">Дүн</div>
+    <div class="scorebig"><span id="sc">0</span>/5</div>
+    <div class="scoremsg" id="scmsg"></div>
+    <div class="scoresub" id="scsub"></div>
+    <button class="retry" onclick="start()">Дахин бөглөх</button>
+  </div>
+
+  <footer><a href="https://www.aldartkd.mn" style="color:var(--gold);text-decoration:none">← Алдар Таеквондо Клуб · aldartkd.mn</a></footer>
+</div>
+
+<script>
+const Q=[
+ {q:'Таеквондо спорт анх аль улсад үүссэн бэ?',
+  o:[['Солонгос',1],['Япон',0],['Хятад',0],['Тайланд',0]],
+  h:'Пүмсэ, добок зэрэг нэр томьёо энэ улсын хэлнээс гаралтай.',
+  e:'Таеквондо орчин үеийн хэлбэрээрээ Солонгост бүрэлдэн тогтсон. Нэр томьёо, ёслолын дэг нь солонгос гаралтай.'},
+ {q:'Таеквондо олимпийн АЛБАН ЁСНЫ медальт төрөл болсон жил?',
+  o:[['2000 (Сидней)',1],['1988 (Сөүл)',0],['1992 (Барселон)',0],['2004 (Афин)',0]],
+  h:'Сөүл, Барселонд үзүүлэх төрөл байсан — албан ёсны нь арай хожуу.',
+  e:'1988 Сөүл, 1992 Барселонд үзүүлэх төрөл байв. Албан ёсны медальт төрөл нь 2000 оны Сиднейгээс эхэлсэн.'},
+ {q:'"Пүмсэ" гэж юуг хэлэх вэ?',
+  o:[['Дэс дараалсан хөдөлгөөний цогц (хэв)',1],['Хоёр тамирчны тулаан',0],['Зэрэг заадаг бүс',0],['Эргэж өшиглөх өшиглөлт',0]],
+  h:'Өрсөлдөгчгүйгээр ганцаараа гүйцэтгэдэг.',
+  e:'Пүмсэ бол урьдчилан тогтсон дэс дараалсан хөдөлгөөний цогц — техник, тэнцвэр, сахилга батыг хөгжүүлдэг. Тулаан (кёруги)-аас өөр.'},
+ {q:'"Таеквондо" гэдэг үгийн утга юу вэ?',
+  o:[['Хөл, нударга, зам (арга)',1],['Хүч ба зоригийн зам',0],['Энх тайвны урлаг',0],['Дайчны сургууль',0]],
+  h:'Гурван үе: тэ + квон + до.',
+  e:'Тэ (хөл/өшиглөх) + квон (нударга/цохих) + до (зам, арга) — өөрөөр хэлбэл "хөл, гарын урлагийн зам".'},
+ {q:'Монгол анх удаа олимпод Таеквондогоор оролцох эрх авсан тамирчин хэн бэ?',
+  o:[['П.Тэмүүжин (Рио 2016)',1],['Б.Тугсбилэг',0],['Ж.Ариунбаяр',0],['Д.Батболд',0]],
+  h:'Рио 2016-гийн Азийн шалгаруулалтаас эрхээ авсан.',
+  e:'Пүрэвжавын Тэмүүжин Рио 2016-д Монголын түүхэн дэх анхны олимпийн Таеквондын эрхийг авсан тамирчин юм.'}
+];
+const LET=['А','Б','В','Г'];
+let i=0,score=0,answered=false;
+const card=document.getElementById('card'),result=document.getElementById('result'),prog=document.getElementById('prog');
+
+function start(){i=0;score=0;result.classList.remove('show');card.style.display='';render();}
+function render(){
+  answered=false;
+  prog.style.width=(i/Q.length*100)+'%';
+  const it=Q[i];
+  let html=`<div class="qnum">Асуулт ${i+1} / ${Q.length}</div><div class="q">${it.q}</div>`;
+  html+=`<button class="hintbtn" onclick="document.getElementById('hint').classList.toggle('show')">Сэжүүр харах</button>`;
+  html+=`<div class="hint" id="hint">${it.h}</div>`;
+  it.o.forEach((op,k)=>{
+    html+=`<button class="opt" data-k="${k}" onclick="pick(${k})"><span class="dot">${LET[k]}</span><span>${op[0]}</span></button>`;
+  });
+  html+=`<div class="fb" id="fb"></div>`;
+  html+=`<button class="next" id="next" onclick="next()">${i<Q.length-1?'Дараагийнх →':'Дүнг харах'}</button>`;
+  card.innerHTML=html;
+}
+function pick(k){
+  if(answered)return;answered=true;
+  const it=Q[i];const opts=card.querySelectorAll('.opt');
+  let correctIdx=it.o.findIndex(o=>o[1]===1);
+  opts.forEach((b,idx)=>{
+    b.setAttribute('disabled','');
+    if(idx===correctIdx)b.classList.add('correct');
+    else if(idx===k)b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  const ok=it.o[k][1]===1;if(ok)score++;
+  const fb=document.getElementById('fb');
+  fb.innerHTML=`<b>${ok?'Зөв! ✔':'Буруу ✘'}</b> — ${it.e}`;
+  fb.classList.add('show');
+  document.getElementById('next').classList.add('show');
+}
+function next(){ i++; if(i<Q.length)render(); else finish(); }
+function finish(){
+  prog.style.width='100%';card.style.display='none';
+  document.getElementById('sc').textContent=score;
+  const msg=document.getElementById('scmsg'),sub=document.getElementById('scsub');
+  let m,s;
+  if(score===5){m='Гайхалтай! Жинхэнэ мэдлэгтэй шүү 🥋';s='Бүх асуултад зөв хариуллаа.';}
+  else if(score>=3){m='Сайн байна! 👍';s='Цөөн хэдэн асуулт дутлаа — дахин оролдоод үз.';}
+  else {m='Эхлэл сайхан 💪';s='Бэлтгэлээ хийгээд дахин бөглөвөл илүү дээрдэнэ.';}
+  msg.textContent=m;sub.textContent=s;
+  result.classList.add('show');
+}
+start();
+</script>
+</body>
+</html>
