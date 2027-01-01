@@ -572,13 +572,13 @@ const CONFIG = {
     {k:"speed", label:"Хурд", max:10},
     {k:"bal",   label:"Тэнцвэр", max:10}
   ],
-  // Сарын төлбөр бүсээс үл хамааран нэг; "exam" — тухайн бүсэд ахих шалгалтын хураамж (гарын авлагаас)
+  // 2027.01.01-ээс: сарын суурь төлбөр 120,000₮ (Бага нас, Анхан шат); Өсвөр залуучууд 150,000₮, Элит анги 100,000₮-ийг ангийн үнээр (pricing.classes, #classes) тогтооно; "exam" — тухайн бүсэд ахих шалгалтын хураамж (гарын авлагаас)
   fees: [
-    {belt:"Цагаан", month:100000, exam:null},
-    {belt:"Шар",    month:100000, exam:70000},
-    {belt:"Ногоон", month:100000, exam:80000},
-    {belt:"Цэнхэр", month:100000, exam:90000},
-    {belt:"Улаан",  month:100000, exam:100000}
+    {belt:"Цагаан", month:120000, exam:null},
+    {belt:"Шар",    month:120000, exam:70000},
+    {belt:"Ногоон", month:120000, exam:80000},
+    {belt:"Цэнхэр", month:120000, exam:90000},
+    {belt:"Улаан",  month:120000, exam:100000}
   ],
   handbook: {
     motto: "Бие • Сэтгэл • Оюун ухаан",
@@ -649,31 +649,39 @@ const CONFIG = {
   uniform:150000,
   // Зөвхөн нэвтэрсэн эцэг эхэд харагдах үнэ, төлбөр
   parentFees: {
-    unit: "Төлбөрийг 2 сараар авна.",
-    prepay: [{months:2,off:0},{months:3,off:10},{months:6,off:15},{months:12,off:20}],
-    single: 20000,
+    unit: "Төлбөрийг оролтоор биш, сараар тооцно.",
+    single: 25000,
     rules: ["Бүх төлбөрийг зөвхөн Алдар таеквондо клубын аппликейшнээр тушаана.",
-            "Буцаалт: нэг бэлтгэлийг 20,000₮-өөр тооцож буцаалт хийнэ.",
+            "Төлбөрийг оролтоор биш, сараар тооцно.",
+            "Төлбөр буцаах тохиолдолд нэг бэлтгэлийг 25,000₮-өөр тооцно.",
+            "Оноос өмнө төлөгдөөгүй үлдсэн төлбөрийг 2027 оны шинэчилсэн үнээр тооцно.",
             "Төлбөр 2 сараас хэтэрвэл бэлтгэлд орох боломжгүй.",
-            "Төлбөрийн үлдэгдэлтэй бол тэмцээнд оролцох боломжгүй."]
+            "Төлбөрийн үлдэгдэлтэй бол тэмцээн, бүсний шалгалтад оролцох боломжгүй."]
   },
-  // Нээлттэй "Үнэ, төлбөр" хуудас — ЖИШЭЭ дүн, өөрийн шийдвэрээр засна
+  // Үнэ (2027.01.01-ээс, эзний шийдвэр). months — урьдчилж төлөх сонголтууд; off — 3, 6, 12 сарын хөнгөлөлтийн хувь (эцэг эхэд хувийг бичихгүй, зөвхөн дүнг харуулна)
   pricing: {
     classes: [
-      {id:"general", name:"Сургалтын сарын төлбөр", monthly:100000,
-       desc:"Бүсээс үл хамааран нэг үнэ. Төлбөрийг сараар тооцно.",
-       perks:["Тогтмол бэлтгэл","Туузны болон бүсний шалгалтад бэлтгэх","Клубын тэмцээн, чансаа"]},
-      // Pro team — шийдвэр гарвал hidden:false болгоно
-      {id:"pro", name:"Pro team", monthly:150000, selective:true, hidden:true,
-       desc:"Тэмцээнд төвлөрсөн шигшээ баг. Клубын чансаа, ирц, хандлагаар багш сонгоно.",
-       perks:["Нэмэлт бэлтгэл","Тэмцээний бэлтгэл, тулааны шинжилгээ","Жин, сэтгэлзүйн хяналт"]}
+      {id:"kids", name:"Бага нас (7–11 нас)", monthly:120000, months:[1,3,6,12], off:10,
+       desc:"Шар бүс, ногоон бүс, цэнхэр бүс, улаан бүс, хар бүс. Даваа, Лхагва, Баасан 09:00–10:30 эсвэл 14:00–15:30."},
+      {id:"begin", name:"Анхан шатны анги (шинэ элсэлт)", monthly:120000, months:[1,3], off:10,
+       desc:"Цагаан бүс, шар бүс. Мягмар, Пүрэв 10:30–12:00 эсвэл 14:00–15:30, Бямба 09:00–10:30. Шалгалт өгөөд үндсэн ангидаа шилжинэ."},
+      {id:"youth", name:"Өсвөр, залуучууд (12-оос дээш нас)", monthly:150000, months:[1,3,6,12], off:10,
+       desc:"Шар бүсээс хар бүс. 7 хоногт 3 өдөр."},
+      {id:"elite", name:"Элит анги (7 хоногт 6 өдөр)", monthly:100000, months:[1,3,6,12], off:0, selective:true,
+       desc:"Ирц, тэмцээний оролцоо, амжилтаар багш сонгоно. Өөрөө хөнгөлөлттэй анги тул нэмэлт хөнгөлөлтгүй. Даваа, Лхагва, Баасан 16:00–18:00, Мягмар, Пүрэв 17:30–19:30, Бямба 13:00–15:30."}
     ],
-    // Урьдчилж төлөх хямдрал (%) — ЖИШЭЭ, өөрийн шийдвэрээр засна
-    prepay: [{months:2,off:0},{months:3,off:10},{months:6,off:15},{months:12,off:20}],
-    single: 20000,
-    rules: ["Төлбөр 2 сараас хэтэрвэл бэлтгэлд орох боломжгүй.",
+    single: 25000,
+    rules: ["Төлбөрийг оролтоор биш, сараар тооцно.",
+            "Төлбөр буцаах тохиолдолд нэг бэлтгэлийг 25,000₮-өөр тооцно.",
+            "Төлбөр 2 сараас хэтэрвэл бэлтгэлд орох боломжгүй.",
             "Добокоо Алдарын апп дээрээс төлбөрөө төлж авна."]
   },
+  // Нүүр хуудасны "2026 оны амжилт" (эх сурвалж: эзний 2026 оны тэмцээний тэмдэглэл, 11 тэмцээн)
+  year2026: { comps:11, total:301, gold:145, silver:62, bronze:94,
+    tiles: [["16","Багийн дүнгийн шагнал","1-р байр 6, 2-р байр 7, 3-р байр 3"],
+            ["6","Шилдэг дасгалжуулагч","6 тэмцээнд шалгарсан"],
+            ["11","Цом","Насанд хүрэгчдийн УАШТ 3, 3х3 багийн тулааны УАШТ 8"],
+            ["5","Ази, Дэлхийн АШТ-ий эрх","2027 онд эх орноо төлөөлөх тамирчин"]] },
 
   // Чансааны оноо — эндээс өөрчилж болно
   rank: {
@@ -863,8 +871,8 @@ function seedDemo(){
   m["athletes/demo-a1/mental"].m3={date:d(114),context:"Тэмцээний өмнө",competition:"Хотын аварга",scores:{anx:4.0,conf:2.7,focus:2.7,mot:4.0,fat:3.0}};
   m["athletes/demo-a1/mental"].m4={date:d(15),context:"Тэмцээний өмнө",competition:"Клубуудын аварга",scores:{anx:2.0,conf:4.3,focus:3.7,mot:4.7,fat:2.0}};
   m["classes"]={
-    k1:{name:"Бага нас, анхан шат",desc:"6–9 нас, Цагаан–Шар бүс",coaches:"Х.Билгүүн",hall:"Алдар спорт хороо, 4-р давхар",type:"fixed",durationMin:60,capacity:20,startDate:d(120),days:{mon:"17:00",wed:"17:00",fri:"17:00"},prices:[{unit:"month",n:1,price:100000},{unit:"month",n:3,price:270000}],showPrice:true,open:true,members:["demo-a3"],past:[],offDays:[{date:d(-10),note:"Улсын баяр"}],order:1},
-    k2:{name:"Өсвөр, тулааны бэлтгэл",desc:"10–17 нас, тэмцээнд оролцогчид",coaches:"Х.Билгүүн",hall:"Алдар спорт хороо, 4-р давхар",type:"fixed",durationMin:90,capacity:25,startDate:d(200),days:{tue:"18:00",thu:"18:00",sat:"10:00"},prices:[{unit:"month",n:1,price:100000}],showPrice:true,open:true,members:["demo-a1","demo-a2"],past:[],offDays:[],order:2},
+    k1:{name:"Бага нас, анхан шат",desc:"6–9 нас, Цагаан–Шар бүс",coaches:"Х.Билгүүн",hall:"Алдар спорт хороо, 4-р давхар",type:"fixed",durationMin:60,capacity:20,startDate:d(120),days:{mon:"17:00",wed:"17:00",fri:"17:00"},prices:[{unit:"month",n:1,price:120000},{unit:"month",n:3,price:324000}],showPrice:true,open:true,members:["demo-a3"],past:[],offDays:[{date:d(-10),note:"Улсын баяр"}],order:1},
+    k2:{name:"Өсвөр, тулааны бэлтгэл",desc:"10–17 нас, тэмцээнд оролцогчид",coaches:"Х.Билгүүн",hall:"Алдар спорт хороо, 4-р давхар",type:"fixed",durationMin:90,capacity:25,startDate:d(200),days:{tue:"18:00",thu:"18:00",sat:"10:00"},prices:[{unit:"month",n:1,price:150000},{unit:"month",n:3,price:405000}],showPrice:true,open:true,members:["demo-a1","demo-a2"],past:[],offDays:[],order:2},
     k3:{name:"Зуны бааз",desc:"Бүх нас",coaches:"Х.Билгүүн",type:"period",durationMin:120,capacity:30,startDate:d(-20),endDate:d(-50),days:{mon:"10:00",tue:"10:00",wed:"10:00",thu:"10:00",fri:"10:00"},prices:[{unit:"count",n:20,price:250000}],showPrice:true,open:true,members:[],past:[],offDays:[],order:3}};
   return m;
 }
@@ -1064,6 +1072,13 @@ function viewHome(app){
     <h2>Бидний тухай</h2>
     <p class="lead">Алдар Таеквондо Клуб нь Алдар Спорт Хорооны харьяа, Монголын Таеквондогийн Холбооны гишүүн клуб юм. Бид Олимпийн төрөл болох Таеквондогоор хүүхэд, залуучуудыг бие бялдар, сахилга бат, өөртөө итгэх итгэлтэй болгон хөгжүүлдэг.</p>
     <div class="grid">${H.values.map(v=>`<div class="panel flat"><h3>${esc(v[0])}</h3><p class="small muted" style="margin:0">${esc(v[1])}</p></div>`).join("")}</div>
+  </section>
+
+  <section class="sec">
+    <h2>2026 оны амжилт</h2>
+    <p class="lead">${CONFIG.year2026.comps} тэмцээнээс нийт <b>${CONFIG.year2026.total} медаль</b>: ${CONFIG.year2026.gold} алт, ${CONFIG.year2026.silver} мөнгө, ${CONFIG.year2026.bronze} хүрэл.</p>
+    <div class="grid">${[[CONFIG.year2026.gold,"Алт","#C9971C"],[CONFIG.year2026.silver,"Мөнгө","#7C8795"],[CONFIG.year2026.bronze,"Хүрэл","#B06A2C"]].map(m=>`<div class="panel" style="text-align:center;border-top:6px solid ${m[2]}"><div style="font-size:2.6rem;font-weight:800;line-height:1.1;color:${m[2]}">${m[0]}</div><div class="small" style="font-weight:700">${m[1]}</div></div>`).join("")}</div>
+    <div class="grid" style="margin-top:14px">${CONFIG.year2026.tiles.map(t=>`<div class="panel flat"><div style="font-size:1.9rem;font-weight:800;line-height:1.1;color:var(--red)">${esc(t[0])}</div><h3 style="margin:.2em 0">${esc(t[1])}</h3><p class="small muted" style="margin:0">${esc(t[2])}</p></div>`).join("")}</div>
   </section>
 
   <section class="sec">
@@ -1332,17 +1347,18 @@ async function tabParentOverview(ctx){
   monthReportPanel(el,id,a,true); attCalPanel(el,id);
 }
 function viewParentFees(app){
-  const P=CONFIG.pricing, PF=CONFIG.parentFees, c=P.classes.find(x=>!x.hidden), H=CONFIG.handbook;
+  const P=CONFIG.pricing, PF=CONFIG.parentFees, H=CONFIG.handbook;
   const label=m=>m===12?"1 жил":m+" сар";
-  const plans=PF.prepay.map(p=>{ const full=c.monthly*p.months, total=Math.round(full*(1-p.off/100)/1000)*1000; return {...p,full,total,per:Math.round(total/p.months/100)*100,save:full-total}; });
+  const price=(c,m)=>Math.round(c.monthly*m*(m>1?1-(c.off||0)/100:1)/1000)*1000;
+  const cls=P.classes.filter(x=>!x.hidden);
   app.innerHTML=`<section class="sec"><h2>Үнэ, төлбөр</h2>
-    <p class="lead">Сургалтын төлбөр сард <b>${fmt(c.monthly)}₮</b>, бүсээс үл хамаарна. ${esc(PF.unit)}</p>
-    <div class="grid plans">${plans.map(p=>`<div class="plan">
-      <span class="plan-name">${label(p.months)}</span><span class="plan-price">${fmt(p.total)}₮</span>
-      ${p.off?`<span class="small">Сард ${fmt(p.per)}₮ ногдоно</span><span><span class="chip ok">−${p.off}%, ${fmt(p.save)}₮ хэмнэнэ</span></span>`:`<span class="small muted">Үндсэн төлбөр</span>`}</div>`).join("")}</div>
-    <p class="small">Төлбөрийг зөвхөн QPay-ээр төлнө: <a class="btn sm" href="#qpay">Төлбөр төлөх</a></p></section>
+    <p class="lead">${esc(PF.unit)} Доорх үнэ 2027 оны 1-р сарын 1-нээс мөрдөгдөнө.</p>
+    ${cls.map(c=>`<div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:2px">${esc(c.name)}${c.selective?` <span class="chip warn">Багш сонгоно</span>`:""}</h3>
+      <p class="small muted" style="margin:0 0 10px">${esc(c.desc)}</p>
+      <div class="grid plans">${c.months.map(m=>`<div class="plan"><span class="plan-name">${label(m)}</span><span class="plan-price">${fmt(price(c,m))}₮</span></div>`).join("")}</div></div>`).join("")}
+    ${PAY_ON()?`<p class="small">Төлбөрийг зөвхөн QPay-ээр төлнө: <a class="btn sm" href="#qpay">Төлбөр төлөх</a></p>`:""}</section>
   <section class="sec"><h3>Хураамж</h3><div class="tbl-wrap"><table style="min-width:0"><tbody>
-    ${H.exams.map(e=>`<tr><td>${beltChip(e.from)} → ${beltChip(e.to)} бүсний шалгалтын хураамж</td><td class="num">${e.fee?fmt(e.fee)+"₮":esc(e.feeText||"")}</td></tr>`).join("")}
+    <tr><td>Бүсний шалгалтын хураамж</td><td class="num">Шалгалт бүрийн өмнө мэдэгдэнэ</td></tr>
     <tr><td>Тэмцээний лиценз (жилд, дэвжээний хураамжаас гадна)</td><td class="num">${fmt(H.license)}₮</td></tr>
     <tr><td>Добок (таеквондо хувцас)</td><td class="num">${fmt(CONFIG.uniform)}₮</td></tr>
     <tr><td>Нэг удаагийн бэлтгэл</td><td class="num">${fmt(PF.single)}₮</td></tr>
@@ -2888,7 +2904,7 @@ async function viewClasses(app, id){
 // confirm() is blocked in some embedded browsers; fall back to "yes"
 function confirmBox(msg){ try{ return window.confirm(msg); }catch(e){ return true; } }
 function classForm(app, c){
-  const v=c||{type:"fixed",durationMin:90,startDate:today(),days:{},prices:[{unit:"month",n:1,price:100000}],showPrice:true,open:true,members:[],past:[],offDays:[]};
+  const v=c||{type:"fixed",durationMin:90,startDate:today(),days:{},prices:[{unit:"month",n:1,price:120000}],showPrice:true,open:true,members:[],past:[],offDays:[]};
   const pr=(v.prices||[]).concat([{},{}]).slice(0,Math.max(3,(v.prices||[]).length+1));
   app.innerHTML=`<section class="sec"><div class="sec-head"><div><h2>${c?"Анги засах":"Анги нэмэх"}</h2><p>Од (*) тэмдэгтэй талбарыг заавал бөглөнө.</p></div><a class="btn sm ghost" href="#classes${c?"/"+esc(c.id):""}">Буцах</a></div>
   <form class="f panel" id="cfm">
